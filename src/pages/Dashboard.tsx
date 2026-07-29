@@ -1,22 +1,63 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import {
+  Camera, ClipboardList, Calendar, Users, BarChart3,
+  Settings, RefreshCw, Wifi, WifiOff, LogOut,
+  HelpCircle, BarChart2, MessageCircle, Building2,
+  ScanLine, Pencil, FileText, X, CheckCircle2, Clock,
+  Mail, Shield,
+} from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
-import { getDB, initDB, type Client } from '../lib/db'
-import { generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
+import { initDB, type Client } from '../lib/db'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
-type DashboardProps = {
-  onRequireLogin: () => void
+
+type DashboardProps = { onRequireLogin: () => void }
+
+// ─── Animated counter 0 → target, respects prefers-reduced-motion ───────────
+function useCountUp(target: number, duration = 600, active = true) {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    if (!active) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || target === 0) {
+      setCount(target)
+      return
+    }
+    const start = performance.now()
+    let raf: number
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1)
+      setCount(Math.round(target * (1 - (1 - p) ** 3)))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration, active])
+  return count
 }
 
+// ─── Skeleton placeholder ────────────────────────────────────────────────────
+function Sk({ className = '' }: { className?: string }) {
+  return <div className={`bg-slate-200 animate-pulse rounded-xl ${className}`} />
+}
+
+// ─── Framer-motion variants ───────────────────────────────────────────────────
+const cardIn = {
+  hidden: { opacity: 0, y: 14 },
+  show:   { opacity: 1, y: 0,  transition: { duration: 0.32, ease: 'easeOut' } },
+}
+const stagger = { show: { transition: { staggerChildren: 0.05 } } }
+
+// ─── Component ────────────────────────────────────────────────────────────────
 export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const navigate = useNavigate()
+  const prefersReduced = useReducedMotion()
+
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<{ status: string; trial_end: string | null; subscription_id: string | null } | null>(null)
   const [needsOnboarding, setNeedsOnboarding] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
-  const [now, setNow] = useState(Date.now())
   const [lastClients, setLastClients] = useState<Client[]>([])
   const [scansToday, setScansToday] = useState(0)
   const [scansThisMonth, setScansThisMonth] = useState(0)
@@ -29,6 +70,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [showLogout, setShowLogout] = useState(false)
+  const [clientsLoading, setClientsLoading] = useState(true)
 
   const dismissWelcome = () => {
     localStorage.setItem('checkin_welcome_v1', 'dismissed')
@@ -42,228 +84,159 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   }
 
   const handleSignOut = async () => {
-  await supabase.auth.signOut()
-  window.location.replace(window.location.origin + '/login')
-}
+    await supabase.auth.signOut()
+    window.location.replace(window.location.origin + '/login')
+  }
 
+  // ── Session ──────────────────────────────────────────────────────────────────
   useEffect(() => {
     const loadSession = async () => {
       const { data } = await supabase.auth.getSession()
-      if (!data.session) {
-        onRequireLogin()
-        return
-      }
-      
-      // Check if user is admin FIRST
-      const isAdmin = data.session.user?.user_metadata?.is_admin === true
-      if (isAdmin) {
-        navigate('/admin', { replace: true })
-        return
-      }
-      
-      setSession(data.session)
+      if (!data.session) { onRequireLogin(); return }
 
-      // Initialiser la DB avec l'ID utilisateur Supabase
+      const isAdmin = data.session.user?.user_metadata?.is_admin === true
+      if (isAdmin) { navigate('/admin', { replace: true }); return }
+
+      setSession(data.session)
       initDB(data.session.user.id)
-      
-      // Récupérer le profil hôtel depuis Supabase
+
       const { data: hotelData, error } = await supabase
         .from('hotels')
         .select('subscription_status, trial_end, hotel_name, phone')
         .eq('user_id', data.session.user.id)
         .single()
-      
-      // Gérer l'erreur PGRST116 (not found) et autres erreurs
+
       if (error && error.code !== 'PGRST116') {
         console.error('Erreur récupération hôtel:', error)
         setNeedsOnboarding(true)
         return
       }
-      
+
       if (hotelData) {
-        // Convertir les données pour compatibilité avec le reste du code
-        setProfile({
-          status: hotelData.subscription_status,
-          trial_end: hotelData.trial_end,
-          subscription_id: null,
-        })
+        setProfile({ status: hotelData.subscription_status, trial_end: hotelData.trial_end, subscription_id: null })
         setHotelInfo(hotelData)
-        setNow(Date.now())
-        // L'onboarding est uniquement nécessaire si le nom de l'hôtel est absent
-        // (le téléphone peut être ajouté plus tard dans les Paramètres)
-        if (!hotelData.hotel_name) {
-          setNeedsOnboarding(true)
-        }
+        if (!hotelData.hotel_name) setNeedsOnboarding(true)
       } else {
-        // Hôtel non trouvé, besoin d'onboarding
         setNeedsOnboarding(true)
       }
     }
-
     void loadSession()
   }, [onRequireLogin, navigate])
 
+  // ── Clients ───────────────────────────────────────────────────────────────────
   useEffect(() => {
     const loadClients = async () => {
-      if (!session) return
+      if (!session) { setClientsLoading(false); return }
+      try {
+        const { data: hotelData } = await supabase
+          .from('hotels').select('id').eq('user_id', session.user.id).single()
+        if (!hotelData?.id) return
 
-      const { data: hotelData } = await supabase
-        .from('hotels')
-        .select('id')
-        .eq('user_id', session.user.id)
-        .single()
+        const { data: supabaseClients } = await supabase
+          .from('clients').select('*').eq('hotel_id', hotelData.id)
+          .order('created_at', { ascending: false }).limit(10)
 
-      if (!hotelData?.id) return
+        if (supabaseClients) {
+          setLastClients(supabaseClients.map(c => ({
+            id: c.id, surname: c.nom ?? '', givenNames: c.prenoms ?? '',
+            dateOfBirth: c.date_naissance ?? '', documentType: c.document_type ?? '',
+            documentNumber: c.numero_document ?? '', nationality: c.nationalite ?? '',
+            sex: '', expiryDate: c.date_expiration ?? '', roomNumber: c.chambre ?? '',
+            scanDate: c.created_at ?? '', printed: false, syncStatus: 'synced' as const,
+          })))
+        }
 
-      const { data: supabaseClients } = await supabase
-        .from('clients')
-        .select('*')
-        .eq('hotel_id', hotelData.id)
-        .order('created_at', { ascending: false })
-        .limit(10)
+        const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0)
+        const startOfMonth = new Date(); startOfMonth.setDate(1); startOfMonth.setHours(0, 0, 0, 0)
 
-      if (supabaseClients) {
-        const mapped = supabaseClients.map(c => ({
-          id: c.id,
-          surname: c.nom ?? '',
-          givenNames: c.prenoms ?? '',
-          dateOfBirth: c.date_naissance ?? '',
-          documentType: c.document_type ?? '',
-          documentNumber: c.numero_document ?? '',
-          nationality: c.nationalite ?? '',
-          sex: '',
-          expiryDate: c.date_expiration ?? '',
-          roomNumber: c.chambre ?? '',
-          scanDate: c.created_at ?? '',
-          printed: false,
-          syncStatus: 'synced' as const,
-        }))
-        setLastClients(mapped)
+        const [{ count: todayC }, { count: monthC }, { count: presentsC }] = await Promise.all([
+          supabase.from('clients').select('*', { count: 'exact', head: true })
+            .eq('hotel_id', hotelData.id).gte('created_at', startOfToday.toISOString()),
+          supabase.from('clients').select('*', { count: 'exact', head: true })
+            .eq('hotel_id', hotelData.id).gte('created_at', startOfMonth.toISOString()),
+          supabase.from('clients').select('*', { count: 'exact', head: true })
+            .eq('hotel_id', hotelData.id).eq('checkout_status', 'present'),
+        ])
+        setScansToday(todayC ?? 0)
+        setScansThisMonth(monthC ?? 0)
+        setClientsPresents(presentsC ?? 0)
+      } finally {
+        setClientsLoading(false)
       }
-
-      const startOfToday = new Date()
-      startOfToday.setHours(0, 0, 0, 0)
-
-      const startOfMonth = new Date()
-      startOfMonth.setDate(1)
-      startOfMonth.setHours(0, 0, 0, 0)
-
-      const { count: todayC } = await supabase
-        .from('clients')
-        .select('*', { count: 'exact', head: true })
-        .eq('hotel_id', hotelData.id)
-        .gte('created_at', startOfToday.toISOString())
-
-      const { count: monthC } = await supabase
-        .from('clients')
-        .select('*', { count: 'exact', head: true })
-        .eq('hotel_id', hotelData.id)
-        .gte('created_at', startOfMonth.toISOString())
-
-      const { count: presentsC } = await supabase
-        .from('clients')
-        .select('*', { count: 'exact', head: true })
-        .eq('hotel_id', hotelData.id)
-        .eq('checkout_status', 'present')
-
-      setScansToday(todayC ?? 0)
-      setScansThisMonth(monthC ?? 0)
-      setClientsPresents(presentsC ?? 0)
     }
-
     void loadClients()
   }, [session, refreshKey])
 
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(Date.now())
-    }, 60_000)
-
-    return () => window.clearInterval(timer)
-  }, [])
-
-  // Demander la permission de notification au premier chargement
+  // ── Misc ─────────────────────────────────────────────────────────────────────
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission()
     }
   }, [])
 
-
-  // Correction 1: Real-time trial countdown update
   useEffect(() => {
-    const updateCountdown = () => {
+    const update = () => {
       const trialEnd = profile?.trial_end ? new Date(profile.trial_end) : null
-      const daysLeftCalc = trialEnd
-        ? Math.max(0, Math.ceil((trialEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-        : 0
-
-      setDaysLeft(daysLeftCalc)
+      setDaysLeft(trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - Date.now()) / 86400000)) : 0)
     }
-    updateCountdown()
-    const interval = setInterval(updateCountdown, 3600000) // toutes les heures
-    return () => clearInterval(interval)
+    update()
+    const id = setInterval(update, 3600000)
+    return () => clearInterval(id)
   }, [profile])
 
+  // ── Online / offline ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    const on = () => setIsOnline(true)
+    const off = () => setIsOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
+  }, [])
 
+  // ── Derived ───────────────────────────────────────────────────────────────────
   const email = session?.user.email ?? ''
   const hotelName = hotelInfo?.hotel_name || email || 'Mon hôtel'
   const isAdmin = session?.user?.user_metadata?.is_admin === true
 
   const trialBanner = useMemo(() => {
     if (profile?.status !== 'trial' || daysLeft <= 0) return null
-
-    let text: string
-    let className: string
-    let pulse = false
-
-    if (daysLeft >= 3) {
-      text = `Il vous reste ${daysLeft} jours d'essai`
-      className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-green-50 border-green-200 text-green-700'
-    } else if (daysLeft === 2) {
-      text = 'Votre essai se termine bientôt !'
-      className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-yellow-50 border-yellow-200 text-yellow-700'
-    } else {
-      text = 'Dernier jour d\'essai !'
-      className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-red-50 border-red-200 text-red-700'
-      pulse = true
-    }
-
-    return { className, text, pulse }
+    if (daysLeft >= 3) return { text: `${daysLeft} jours d'essai restants`, cls: 'bg-blue-50 border-blue-200 text-blue-700', pulse: false }
+    if (daysLeft === 2) return { text: 'Votre essai se termine bientôt !', cls: 'bg-yellow-50 border-yellow-200 text-yellow-700', pulse: false }
+    return { text: "Dernier jour d'essai !", cls: 'bg-red-50 border-red-200 text-red-700', pulse: true }
   }, [profile, daysLeft])
 
-  // Handle different subscription statuses
-  if (profile?.status === 'expired') {
-    navigate('/subscribe', { replace: true })
-    return null
-  }
+  // ── Animated counters ─────────────────────────────────────────────────────────
+  const countToday    = useCountUp(scansToday,      600, !clientsLoading)
+  const countPresents = useCountUp(clientsPresents, 600, !clientsLoading)
+  const countMonth    = useCountUp(scansThisMonth,  600, !clientsLoading)
+
+  const stats = [
+    { icon: Calendar, value: countToday,    label: "Aujourd'hui",  color: 'text-[#1e3a8a]',  bg: 'bg-blue-50' },
+    { icon: Users,    value: countPresents, label: 'Présents',      color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { icon: BarChart3,value: countMonth,    label: 'Ce mois',       color: 'text-[#1e3a8a]',  bg: 'bg-blue-50' },
+  ]
+
+  // ── Guards ────────────────────────────────────────────────────────────────────
+  if (profile?.status === 'expired') { navigate('/subscribe', { replace: true }); return null }
 
   if (profile?.status === 'suspended') {
     return (
       <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
         {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Votre compte a été suspendu ⚠️
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Votre compte a été suspendu. Contactez-nous pour réactiver votre accès.
-          </p>
-          
-          <div className="mb-8">
-            <a 
-              href="mailto:contact@percepta.io" 
-              className="inline-flex items-center justify-center w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors"
-            >
-              📧 Contactez-nous : contact@percepta.io
-            </a>
+        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
+          <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+            <Shield size={28} className="text-red-600" />
           </div>
-          
-          <button
-            onClick={() => setShowLogout(true)}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-          >
+          <h1 className="text-xl font-bold text-gray-900 mb-3">Votre compte a été suspendu</h1>
+          <p className="text-gray-600 mb-6 leading-relaxed text-sm">
+            Contactez-nous pour réactiver votre accès.
+          </p>
+          <a href="mailto:contact@percepta.io"
+            className="flex items-center justify-center gap-2 w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-xl font-semibold hover:bg-[#162f6b] transition-colors mb-3">
+            <Mail size={16} /> contact@percepta.io
+          </a>
+          <button onClick={() => setShowLogout(true)}
+            className="w-full border border-gray-200 text-gray-600 py-3 px-6 rounded-xl font-medium hover:bg-gray-50 transition-colors text-sm">
             Déconnexion
           </button>
         </div>
@@ -271,126 +244,57 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     )
   }
 
-  // If trial is expired — redirect to subscribe
   if (profile?.status === 'trial' && (!profile.trial_end || new Date(profile.trial_end) <= new Date())) {
-    navigate('/subscribe', { replace: true })
-    return null
+    navigate('/subscribe', { replace: true }); return null
   }
 
-  // Si onboarding est nécessaire, afficher le formulaire
   if (needsOnboarding && session) {
     return (
       <div className="min-h-screen bg-[#e8f4fd] flex items-center justify-center p-4">
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
+        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full">
           <div className="text-center mb-6">
-            <img
-              src="/percepta-logo.png"
-              alt="Check-in Express by Percepta"
-              className="h-16 w-auto object-contain mx-auto mb-4"
-            />
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Bienvenue dans Check-in Express ! 
-            </h1>
-            <p className="text-gray-600">
-              Complétez vos informations pour commencer
-            </p>
+            <img src="/percepta-logo.png" alt="Check-in Express by Percepta"
+              className="h-16 w-auto object-contain mx-auto mb-4" />
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Bienvenue dans Check-in Express !</h1>
+            <p className="text-gray-600">Complétez vos informations pour commencer</p>
           </div>
-
           <form onSubmit={async (e) => {
             e.preventDefault()
-            const formData = new FormData(e.currentTarget)
-            const hotelName = formData.get('hotelName') as string
-            const phone = formData.get('phone') as string
-
-            if (!hotelName || !phone) {
-              alert('Veuillez remplir tous les champs')
-              return
-            }
-
+            const fd = new FormData(e.currentTarget)
+            const hotelNameVal = fd.get('hotelName') as string
+            const phone = fd.get('phone') as string
+            if (!hotelNameVal || !phone) { alert('Veuillez remplir tous les champs'); return }
             try {
-              const { data: existingHotel, error: checkError } = await supabase
-                .from('hotels')
-                .select('phone')
-                .eq('phone', phone)
-                .single()
-
-              if (checkError && checkError.code !== 'PGRST116') {
-                console.error('Erreur vérification téléphone:', checkError)
-                alert('Erreur lors de la vérification du téléphone')
-                return
-              }
-
-              if (existingHotel) {
-                alert('Ce numéro de téléphone est déjà associé à un compte.')
-                return
-              }
-
-              const now = new Date()
-              const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-              const { error: insertError } = await supabase
-                .from('hotels')
-                .insert({
-                  user_id: session.user.id,
-                  hotel_name: hotelName,
-                  phone: phone,
-                  subscription_status: 'trial',
-                  trial_start: now.toISOString(),
-                  trial_end: trialEnd.toISOString(),
-                })
-
+              const { data: existing, error: chk } = await supabase.from('hotels').select('phone').eq('phone', phone).single()
+              if (chk && chk.code !== 'PGRST116') { alert('Erreur lors de la vérification du téléphone'); return }
+              if (existing) { alert('Ce numéro de téléphone est déjà associé à un compte.'); return }
+              const nowDate = new Date()
+              const trialEnd = new Date(nowDate.getTime() + 7 * 24 * 60 * 60 * 1000)
+              const { error: insertError } = await supabase.from('hotels').insert({
+                user_id: session.user.id, hotel_name: hotelNameVal, phone,
+                subscription_status: 'trial', trial_start: nowDate.toISOString(), trial_end: trialEnd.toISOString(),
+              })
               if (insertError?.code === '23505') {
-                // Hotel already exists — just update name/phone
-                const { error: updateError } = await supabase
-                  .from('hotels')
-                  .update({ hotel_name: hotelName, phone: phone })
-                  .eq('user_id', session.user.id)
-                if (updateError) {
-                  console.error('Erreur:', updateError)
-                  alert('Erreur: ' + updateError.message)
-                  return
-                }
-              } else if (insertError) {
-                console.error('Erreur:', insertError)
-                alert('Erreur: ' + insertError.message)
-                return
-              }
-
+                const { error: upd } = await supabase.from('hotels').update({ hotel_name: hotelNameVal, phone }).eq('user_id', session.user.id)
+                if (upd) { alert('Erreur: ' + upd.message); return }
+              } else if (insertError) { alert('Erreur: ' + insertError.message); return }
               window.location.replace(window.location.origin + '/dashboard')
-            } catch (error) {
-              console.error('Erreur:', error)
-              alert('Erreur lors de la mise à jour')
-            }
+            } catch { alert('Erreur lors de la mise à jour') }
           }}>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nom de l'hôtel *
-              </label>
-              <input
-                type="text"
-                name="hotelName"
-                required
+              <label className="block text-sm font-medium text-gray-700 mb-2">Nom de l'hôtel *</label>
+              <input type="text" name="hotelName" required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Ex: Hôtel de la Plage"
-              />
+                placeholder="Ex: Hôtel de la Plage" />
             </div>
-
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Téléphone *
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                required
+              <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone *</label>
+              <input type="tel" name="phone" required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Ex: +221 33 123 45 67"
-              />
+                placeholder="Ex: +221 33 123 45 67" />
             </div>
-
-            <button
-              type="submit"
-              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors"
-            >
+            <button type="submit"
+              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-xl font-semibold hover:bg-[#162f6b] transition-colors">
               Commencer avec Check-in Express
             </button>
           </form>
@@ -399,152 +303,173 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     )
   }
 
+  // ── Main render ───────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-slate-50">
       {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-      <header className="flex items-center justify-between px-4 md:px-8 py-2 bg-white shadow-sm">
-            <div className="flex items-center gap-2">
-              <img
-                src="/percepta-logo.png"
-                alt="Check-in Express by Percepta"
-                className="h-8 w-auto object-contain"
-              />
-              <span className="font-bold text-blue-800 text-sm hidden sm:block">
-                Check-in Express
-              </span>
-            </div>
 
-            <div className="flex items-center gap-2">
-              {/* Indicateur réseau */}
-              <span className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
-                isOnline
-                  ? 'text-green-700 bg-green-50 border border-green-200'
-                  : 'text-red-700 bg-red-50 border border-red-200'
-              }`}>
-                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${isOnline ? 'bg-green-500' : 'bg-red-500 animate-pulse'}`} />
-                <span className="text-xs">{isOnline ? 'En ligne' : 'Hors ligne'}</span>
-              </span>
-              {/* Actualiser */}
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={isRefreshing}
-                title="Actualiser"
-                className="text-slate-500 hover:text-blue-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-              >
-                <span className={isRefreshing ? 'animate-spin inline-block' : 'inline-block'}>↻</span>
-              </button>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin')}
-                  className="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  Admin
-                </button>
-              )}
-              {/* Paramètres */}
-              <button
-                type="button"
-                onClick={() => navigate('/parametres')}
-                title="Paramètres"
-                className="text-slate-600 hover:text-blue-700 px-2 py-1.5 rounded-lg text-sm hover:bg-slate-100 transition-colors"
-              >
-                ⚙️
-              </button>
-              <button
-                onClick={() => setShowLogout(true)}
-                type="button"
-                className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium"
-              >
-                Déconnexion
-              </button>
-            </div>
-          </header>
+      {/* ── Compact sticky header ── */}
+      <header className="sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 py-2.5 bg-white shadow-sm">
+        <div className="flex items-center gap-2">
+          <img src="/percepta-logo.png" alt="Check-in Express" className="h-7 w-auto object-contain" />
+          <span className="font-bold text-[#1e3a8a] text-sm hidden sm:block">Check-in Express</span>
+        </div>
 
-      <main style={{maxWidth: "1280px", margin: "0 auto", padding: "80px 16px 40px"}} className="md:px-8">
-        {/* Hero Section */}
-        <div style={{
-          height: "180px",
-          backgroundImage: "url('/hotel-bg.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          borderRadius: "16px",
-          marginBottom: "24px",
-          position: "relative",
-          overflow: "hidden"
-        }}>
-          <div style={{
-            position: "absolute",
-            inset: 0,
-            background: "linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.55))",
-            borderRadius: "16px"
-          }} />
-          <div style={{
-            position: "absolute",
-            bottom: "20px",
-            left: 0,
-            right: 0,
-            textAlign: "center"
-          }}>
-            <h1 style={{
-              fontSize: "22px",
-              fontWeight: "800",
-              color: "white",
-              textShadow: "0 2px 12px rgba(0,0,0,0.7)",
-              margin: 0,
-              padding: "0 16px"
-            }}>
+        <div className="flex items-center gap-1">
+          {/* Network */}
+          <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full border ${
+            isOnline ? 'text-green-700 bg-green-50 border-green-200' : 'text-red-700 bg-red-50 border-red-200 animate-pulse'
+          }`}>
+            {isOnline ? <Wifi size={11} /> : <WifiOff size={11} />}
+            <span className="hidden xs:inline">{isOnline ? 'En ligne' : 'Hors ligne'}</span>
+          </span>
+
+          {/* Refresh */}
+          <button onClick={handleRefresh} disabled={isRefreshing} title="Actualiser"
+            className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+          </button>
+
+          {/* Settings */}
+          <button onClick={() => navigate('/parametres')} title="Paramètres"
+            className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+            <Settings size={15} />
+          </button>
+
+          {isAdmin && (
+            <button onClick={() => navigate('/admin')}
+              className="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+              Admin
+            </button>
+          )}
+
+          {/* Logout */}
+          <button onClick={() => setShowLogout(true)}
+            className="flex items-center gap-1.5 bg-[#1e3a8a] text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#162f6b] transition-colors">
+            <LogOut size={13} />
+            <span className="hidden sm:inline">Déconnexion</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ── Content ── */}
+      <main className="max-w-2xl mx-auto px-4 md:px-6 pb-10 pt-4">
+
+        {/* Compact hero banner */}
+        <div className="relative rounded-2xl overflow-hidden mb-4" style={{ height: 80 }}>
+          <img src="/hotel-bg.png" alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.08), rgba(0,0,0,0.62))' }} />
+          <div className="absolute inset-0 flex items-center justify-center px-4">
+            <h1 className="text-white font-bold text-base sm:text-lg truncate max-w-full"
+              style={{ textShadow: '0 1px 8px rgba(0,0,0,0.7)' }}>
               {hotelName}
             </h1>
           </div>
         </div>
 
+        {/* Trial banner */}
         {trialBanner && (
           <motion.div
-            className={trialBanner.className}
-            animate={trialBanner.pulse ? { opacity: [1, 0.75, 1] } : {}}
+            className={`border rounded-xl px-4 py-2.5 text-center text-sm font-medium mb-4 ${trialBanner.cls}`}
+            animate={trialBanner.pulse ? { opacity: [1, 0.7, 1] } : {}}
             transition={trialBanner.pulse ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : {}}
           >
             {trialBanner.text}
           </motion.div>
         )}
 
-        {/* Carte de bienvenue — visible au premier login, disparaît après dismiss */}
-        {!welcomeDismissed && lastClients.length === 0 && profile !== null && (
-          <div className="bg-white border border-blue-100 rounded-xl shadow-sm p-5 mb-6">
+        {/* ── Action buttons ── */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-5">
+          <motion.button
+            onClick={() => navigate('/scanner')}
+            whileHover={prefersReduced ? {} : { scale: 1.02 }}
+            whileTap={prefersReduced ? {} : { scale: 0.97 }}
+            className="flex-1 flex items-center justify-center gap-2.5 py-4 rounded-2xl text-white font-bold text-base sm:text-lg shadow-lg"
+            style={{ background: 'linear-gradient(135deg, #1e3a8a, #4a90d9)', boxShadow: '0 6px 20px rgba(30,58,138,0.28)' }}
+          >
+            <Camera size={22} strokeWidth={2.5} />
+            Scanner un document
+          </motion.button>
+
+          <motion.button
+            onClick={() => navigate('/fiches')}
+            whileHover={prefersReduced ? {} : { scale: 1.02 }}
+            whileTap={prefersReduced ? {} : { scale: 0.97 }}
+            className="flex items-center justify-center gap-2 py-4 px-6 rounded-2xl font-semibold text-[#1e3a8a] border-2 border-[#1e3a8a]/25 bg-white hover:bg-blue-50 hover:border-[#1e3a8a]/50 transition-colors text-sm sm:text-base"
+          >
+            <ClipboardList size={18} />
+            Fiche de contrôle
+          </motion.button>
+        </div>
+
+        {/* ── Stats strip ── */}
+        <motion.div
+          className="grid grid-cols-3 gap-2 mb-5"
+          variants={prefersReduced ? {} : stagger}
+          initial="hidden"
+          animate="show"
+        >
+          {stats.map(({ icon: Icon, value, label, color, bg }, i) => (
+            <motion.div
+              key={label}
+              variants={prefersReduced ? {} : cardIn}
+              className="bg-white rounded-2xl px-2 py-4 text-center border border-slate-100 shadow-sm hover:shadow-md transition-shadow cursor-default"
+            >
+              {clientsLoading ? (
+                <div className="flex flex-col items-center gap-2">
+                  <Sk className="w-7 h-7 !rounded-lg mx-auto" />
+                  <Sk className="w-10 h-6 mx-auto" />
+                  <Sk className="w-14 h-3 mx-auto" />
+                </div>
+              ) : (
+                <>
+                  <div className={`${bg} w-7 h-7 rounded-lg flex items-center justify-center mx-auto mb-2`}>
+                    <Icon size={15} className={color} />
+                  </div>
+                  <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
+                  <p className="text-xs text-slate-500 mt-0.5 leading-tight">{label}</p>
+                </>
+              )}
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* ── Onboarding (no scans yet, not dismissed) ── */}
+        {!welcomeDismissed && lastClients.length === 0 && profile !== null && !clientsLoading && (
+          <motion.div
+            variants={prefersReduced ? {} : cardIn}
+            initial="hidden"
+            animate="show"
+            className="bg-white border border-blue-100 rounded-2xl shadow-sm p-5 mb-5"
+          >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-lg font-bold text-blue-900">
-                  Bienvenue sur Check-in Express ! 👋
-                </h2>
-                <p className="text-sm text-slate-500 mt-0.5">
-                  3 étapes pour faire votre premier check-in en 30 secondes
-                </p>
+                <h2 className="text-base font-bold text-[#1e3a8a]">Bienvenue sur Check-in Express !</h2>
+                <p className="text-xs text-slate-500 mt-0.5">3 étapes pour votre premier check-in en 30 secondes</p>
               </div>
-              <button
-                type="button"
-                onClick={dismissWelcome}
-                className="text-slate-400 hover:text-slate-600 text-lg leading-none flex-shrink-0"
-                aria-label="Fermer"
-              >
-                ✕
+              <button onClick={dismissWelcome}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors flex-shrink-0"
+                aria-label="Fermer">
+                <X size={16} />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
               {[
-                { step: '1', icon: '📸', title: 'Scannez le document', desc: "Photographiez la pièce d'identité du client avec la caméra arrière" },
-                { step: '2', icon: '✏️', title: 'Vérifiez les données', desc: "L'OCR remplit le formulaire automatiquement — corrigez si besoin" },
-                { step: '3', icon: '🖊️', title: 'Faites signer & générez', desc: 'Le client signe sur l\'écran, la fiche PDF est créée instantanément' },
-              ].map(({ step, icon, title, desc }) => (
-                <div key={step} className="flex gap-3 bg-slate-50 rounded-lg p-3">
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center">
+                { step: '1', Icon: ScanLine,  title: 'Scannez le document',  desc: "Photographiez la pièce d'identité avec la caméra arrière" },
+                { step: '2', Icon: Pencil,    title: 'Vérifiez les données',  desc: "L'OCR remplit automatiquement — corrigez si besoin" },
+                { step: '3', Icon: FileText,  title: 'Signez & générez',      desc: 'Signature sur écran, fiche PDF créée instantanément' },
+              ].map(({ step, Icon, title, desc }) => (
+                <div key={step} className="flex gap-3 bg-slate-50 rounded-xl p-3">
+                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1e3a8a] text-white text-xs font-bold flex items-center justify-center">
                     {step}
                   </span>
-                  <div>
-                    <p className="font-semibold text-slate-800 text-sm">{icon} {title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">{desc}</p>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <Icon size={13} className="text-[#1e3a8a] flex-shrink-0" />
+                      <p className="font-semibold text-slate-800 text-xs">{title}</p>
+                    </div>
+                    <p className="text-xs text-slate-500 leading-snug">{desc}</p>
                   </div>
                 </div>
               ))}
@@ -552,214 +477,123 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <p className="text-xs text-slate-400">
-                💡 Besoin d'aide ? <a href="mailto:contact@percepta.io" className="text-blue-600 hover:underline">contact@percepta.io</a>
+                Besoin d'aide ?{' '}
+                <a href="mailto:contact@percepta.io" className="text-[#1e3a8a] hover:underline">
+                  contact@percepta.io
+                </a>
               </p>
-              <button
-                type="button"
-                onClick={() => { dismissWelcome(); navigate('/scanner') }}
-                className="w-full sm:w-auto bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-blue-900 transition-colors"
-              >
-                📸 Faire mon premier scan
+              <button onClick={() => { dismissWelcome(); navigate('/scanner') }}
+                className="flex items-center gap-2 w-full sm:w-auto bg-[#1e3a8a] text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-[#162f6b] transition-colors">
+                <Camera size={15} />
+                Faire mon premier scan
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
 
-        <section style={{display: "flex", justifyContent: "center", marginBottom: "24px"}} className="sm:mb-8 gap-3 md:gap-6">
-          <motion.button
-            type="button"
-            onClick={() => navigate('/scanner')}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            style={{
-              background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
-              borderRadius: "16px",
-              padding: "18px 40px",
-              fontSize: "18px",
-              fontWeight: "800",
-              boxShadow: "0 8px 24px rgba(30,58,138,0.35)",
-              color: "white",
-              border: "none",
-              cursor: "pointer",
-              minWidth: "280px"
-            }} className="w-full sm:max-w-sm"
-          >
-            📸 SCANNER UN DOCUMENT
-          </motion.button>
-        </section>
-
-        <section className="flex gap-3 mb-6 max-w-sm mx-auto w-full">
-          <button
-            type="button"
-            onClick={() => navigate('/fiches')}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-xl font-semibold text-sm"
-          >
-            Fiche de contrôle
-          </button>
-        </section>
-
-        <motion.div
-          className="grid grid-cols-3 gap-3 mb-8"
-          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+        {/* ── Recent clients ── */}
+        <motion.section
+          variants={prefersReduced ? {} : cardIn}
           initial="hidden"
           animate="show"
+          className="rounded-2xl border border-[#e2e8f0] bg-white shadow-sm overflow-hidden"
         >
-          {[
-            { icon: '📅', value: scansToday,      label: "Scans aujourd'hui", border: 'border-blue-100',  text: 'text-blue-700'  },
-            { icon: '🛎',  value: clientsPresents, label: 'Présents ce soir',  border: 'border-green-100', text: 'text-green-700' },
-            { icon: '📊', value: scansThisMonth,  label: 'Scans ce mois',     border: 'border-blue-100',  text: 'text-blue-700'  },
-          ].map(({ icon, value, label, border, text }) => (
-            <motion.div
-              key={label}
-              className={`bg-white rounded-xl px-3 py-5 text-center shadow-sm border ${border} flex flex-col items-center`}
-              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
-            >
-              <span className="text-2xl mb-1">{icon}</span>
-              <p className={`text-3xl font-bold ${text}`}>{value}</p>
-              <p className="text-xs text-gray-500 mt-1">{label}</p>
-            </motion.div>
-          ))}
-        </motion.div>
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
+            <Clock size={16} className="text-[#1e3a8a]" />
+            <h2 className="font-bold text-[#1e3a8a] text-sm">Derniers clients scannés</h2>
+          </div>
 
-        <section style={{
-          background: "rgba(232,244,253,0.60)",
-          backdropFilter: "blur(1px)",
-          border: "1px solid rgba(191,219,254,0.5)",
-          borderRadius: "16px",
-          padding: "24px"
-        }}>
-          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#1e3a8a", marginBottom: "16px"}}>
-            Derniers clients scannés
-          </h2>
-          {lastClients.length === 0 ? (
-            <div className="py-8 px-4 text-center">
-              <div className="text-5xl mb-3">🏨</div>
-              <h3 className="text-base font-bold text-blue-900 mb-1">
-                Aucun check-in pour l'instant
-              </h3>
-              <p className="text-sm text-slate-500 mb-6">
+          {clientsLoading ? (
+            <div className="p-5 space-y-3">
+              {[0, 1, 2].map(i => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="flex-1 space-y-2">
+                    <Sk className="h-4 w-3/4" />
+                    <Sk className="h-3 w-1/2" />
+                  </div>
+                  <Sk className="h-6 w-16 rounded-full flex-shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : lastClients.length === 0 ? (
+            <div className="py-10 px-4 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-3">
+                <Building2 size={24} className="text-[#1e3a8a]" />
+              </div>
+              <h3 className="text-sm font-bold text-[#1e3a8a] mb-1">Aucun check-in pour l'instant</h3>
+              <p className="text-xs text-slate-500 mb-5">
                 Votre historique apparaîtra ici après votre premier scan
               </p>
-
-              <div className="flex flex-col sm:flex-row justify-center gap-2 text-left max-w-md mx-auto mb-6">
-                {[
-                  { n: '1', label: 'Scannez la pièce d\'identité' },
-                  { n: '2', label: 'Vérifiez et faites signer' },
-                  { n: '3', label: 'La fiche PDF est générée' },
-                ].map(({ n, label }) => (
-                  <div key={n} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2 flex-1">
-                    <span className="w-6 h-6 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                      {n}
-                    </span>
-                    <span className="text-xs text-slate-700 font-medium">{label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => navigate('/scanner')}
-                className="bg-gradient-to-br from-blue-800 to-blue-500 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow"
-              >
-                📸 Démarrer mon premier scan
+              <button onClick={() => navigate('/scanner')}
+                className="flex items-center gap-2 mx-auto bg-gradient-to-br from-[#1e3a8a] to-[#4a90d9] text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow">
+                <Camera size={15} />
+                Démarrer mon premier scan
               </button>
             </div>
           ) : (
-            <div style={{marginTop: "24px"}}>
+            <div className="divide-y divide-slate-100">
               {lastClients.map((client, index) => {
                 const d = new Date(client.scanDate)
-                const dd = String(d.getDate()).padStart(2, '0')
-                const mm = String(d.getMonth() + 1).padStart(2, '0')
-                const yyyy = d.getFullYear()
-                const hh = String(d.getHours()).padStart(2, '0')
-                const min = String(d.getMinutes()).padStart(2, '0')
-                const badgeText = client.printed ? '✅ Imprimé' : '⏳ En attente'
+                const dateStr = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                const timeStr = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
                 return (
                   <motion.div
                     key={client.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={prefersReduced ? {} : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05, duration: 0.3, ease: 'easeOut' }}
-                    className="border border-[#e2e8f0] rounded-lg p-3 sm:p-4 flex flex-row items-center justify-between gap-2"
+                    transition={{ delay: index * 0.04, duration: 0.28, ease: 'easeOut' }}
+                    className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-[#1e293b] text-sm sm:text-base truncate">
+                      <p className="font-semibold text-[#1e293b] text-sm truncate">
                         {client.surname} {client.givenNames}
-                      </div>
-                      <div className="text-xs sm:text-sm text-[#64748b]">
-                        {dd}/{mm}/{yyyy} {hh}:{min} · Chambre {client.roomNumber}
-                      </div>
+                      </p>
+                      <p className="text-xs text-[#94a3b8] mt-0.5">
+                        {dateStr} {timeStr} · Chambre {client.roomNumber || '—'}
+                      </p>
                     </div>
-                    <div
-                      className={`text-xs font-semibold rounded-full px-2 py-1 flex-shrink-0 whitespace-nowrap ${
-                        client.printed ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3c7] text-[#92400e]'
-                      }`}
-                    >
-                      {badgeText}
-                    </div>
+                    <span className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2.5 py-1 flex-shrink-0 whitespace-nowrap ${
+                      client.printed
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}>
+                      {client.printed ? <CheckCircle2 size={11} /> : <Clock size={11} />}
+                      {client.printed ? 'Imprimé' : 'En attente'}
+                    </span>
                   </motion.div>
                 )
               })}
             </div>
           )}
-        </section>
+        </motion.section>
 
-        <footer className="mt-6 pb-6 px-2">
-          {/* Mobile : grille 2 colonnes, 3 rangées */}
-          <div className="grid grid-cols-2 gap-y-2 sm:hidden">
+        {/* ── Footer nav ── */}
+        <footer className="mt-6 pb-2">
+          <div className="flex flex-wrap justify-center items-center gap-x-1 gap-y-1">
             {[
-              { label: 'Fiches de contrôle', path: '/fiches' },
-              { label: 'Historique', path: '/historique' },
-              { label: '📊 Statistiques', path: '/stats' },
-              { label: '❓ Aide', path: '/aide' },
-              { label: 'Support', path: '/support' },
-              { label: 'CGU', path: '/cgu' },
-            ].map(({ label, path }) => (
-              <button
-                key={path}
-                type="button"
-                onClick={() => navigate(path)}
-                className="text-blue-600 hover:text-blue-800 text-sm text-center py-1 transition-colors"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Desktop : ligne horizontale avec tous les liens */}
-          <div className="hidden sm:flex flex-row flex-wrap justify-center items-center gap-x-1 gap-y-1">
-            {[
-              { label: 'Fiches de contrôle', path: '/fiches' },
-              { label: 'Historique', path: '/historique' },
-              { label: '📊 Statistiques', path: '/stats' },
-              { label: '❓ Aide', path: '/aide' },
-              { label: 'Support', path: '/support' },
-              { label: 'CGU', path: '/cgu' },
-              { label: 'Confidentialité', path: '/confidentialite' },
-              { label: 'Mentions légales', path: '/mentions-legales' },
-            ].map(({ label, path }, i, arr) => (
+              { label: 'Fiches de contrôle', path: '/fiches',     Icon: ClipboardList },
+              { label: 'Historique',          path: '/historique', Icon: Clock         },
+              { label: 'Statistiques',        path: '/stats',      Icon: BarChart2     },
+              { label: 'Aide',                path: '/aide',       Icon: HelpCircle    },
+              { label: 'Support',             path: '/support',    Icon: MessageCircle },
+              { label: 'CGU',                 path: '/cgu',        Icon: null          },
+              { label: 'Confidentialité',     path: '/confidentialite', Icon: null     },
+              { label: 'Mentions légales',    path: '/mentions-legales', Icon: null    },
+            ].map(({ label, path, Icon }, i, arr) => (
               <span key={path} className="flex items-center">
-                <button
-                  type="button"
-                  onClick={() => navigate(path)}
-                  className="text-blue-600 hover:text-blue-800 hover:underline text-sm px-1 py-0.5 transition-colors"
-                >
+                <button onClick={() => navigate(path)}
+                  className="flex items-center gap-1 text-[#1e3a8a] hover:text-[#162f6b] hover:underline text-xs px-1 py-0.5 transition-colors">
+                  {Icon && <Icon size={11} />}
                   {label}
                 </button>
-                {i < arr.length - 1 && (
-                  <span className="text-gray-300 select-none ml-1">·</span>
-                )}
+                {i < arr.length - 1 && <span className="text-slate-300 select-none ml-1 text-xs">·</span>}
               </span>
             ))}
           </div>
-
-          <p className="text-center text-xs text-gray-400 mt-3">
-            © 2026 Percepta SUARL · Tous droits réservés
-          </p>
+          <p className="text-center text-xs text-slate-400 mt-3">© 2026 Percepta SUARL · Tous droits réservés</p>
         </footer>
       </main>
     </div>
   )
 }
-

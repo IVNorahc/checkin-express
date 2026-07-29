@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react'
+import { X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -92,7 +93,7 @@ function StatusBanner({ text, type, onDismiss }: {
         : 'bg-green-50 border border-green-200 text-green-700'
     }`}>
       <span>{text}</span>
-      <button onClick={onDismiss} className="text-current opacity-50 hover:opacity-100 shrink-0 text-base leading-none">✕</button>
+      <button onClick={onDismiss} className="text-current opacity-50 hover:opacity-100 shrink-0"><X size={15} /></button>
     </div>
   )
 }

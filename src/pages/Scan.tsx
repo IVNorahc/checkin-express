@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { OCRData } from '../types/ocr'
 import AutoScanCamera from '../components/AutoScanCamera'
@@ -244,9 +245,9 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                 <button
                   type="button"
                   onClick={handleManualInput}
-                  className="w-full h-12 rounded-full bg-blue-700 text-white font-bold hover:bg-blue-800 transition-colors"
+                  className="w-full h-12 rounded-full bg-blue-700 text-white font-bold hover:bg-blue-800 transition-colors inline-flex items-center justify-center gap-2"
                 >
-                  ✏️ Saisie manuelle
+                  <Pencil size={16} /> Saisie manuelle
                 </button>
               </div>
             ) : (

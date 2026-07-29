@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Search, Calendar, Globe, BedDouble, Pencil, DoorOpen, ClipboardList, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import { getDB } from '../lib/db'
@@ -156,7 +157,7 @@ function EditModal({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div>
-            <h2 className="font-bold text-[#1e3a8a] text-base">✏️ Modifier la fiche</h2>
+            <h2 className="font-bold text-[#1e3a8a] text-base flex items-center gap-1.5"><Pencil size={14} /> Modifier la fiche</h2>
             <p className="text-xs text-gray-500 mt-0.5">{client.nom} {client.prenoms}</p>
           </div>
           <button
@@ -566,7 +567,7 @@ export default function Historique() {
         <div className="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-4 mb-5 space-y-3">
           {/* Recherche texte */}
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8] text-base pointer-events-none">🔍</span>
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8] pointer-events-none" />
             <input
               type="text"
               placeholder="Nom, prénom, chambre, n° document…"
@@ -577,9 +578,9 @@ export default function Historique() {
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#475569] text-sm"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#475569]"
               >
-                ✕
+                <X size={14} />
               </button>
             )}
           </div>
@@ -591,7 +592,7 @@ export default function Historique() {
               onChange={(e) => setDateFilter(e.target.value as typeof dateFilter)}
               className="border border-[#e2e8f0] rounded-xl px-3 py-2.5 text-sm text-[#1e293b] bg-white focus:outline-none focus:border-[#1e3a8a] transition-colors"
             >
-              <option value="all">📅 Toutes les dates</option>
+              <option value="all">Toutes les dates</option>
               <option value="today">Aujourd'hui</option>
               <option value="week">Cette semaine</option>
               <option value="month">Ce mois</option>
@@ -602,7 +603,7 @@ export default function Historique() {
               onChange={(e) => setNationaliteFilter(e.target.value)}
               className="border border-[#e2e8f0] rounded-xl px-3 py-2.5 text-sm text-[#1e293b] bg-white focus:outline-none focus:border-[#1e3a8a] transition-colors"
             >
-              <option value="">🌍 Toutes nationalités</option>
+              <option value="">Toutes nationalités</option>
               {nationalites.map(n => (
                 <option key={n} value={n}>{n}</option>
               ))}
@@ -613,7 +614,7 @@ export default function Historique() {
               onChange={(e) => setChambreFilter(e.target.value)}
               className="border border-[#e2e8f0] rounded-xl px-3 py-2.5 text-sm text-[#1e293b] bg-white focus:outline-none focus:border-[#1e3a8a] transition-colors"
             >
-              <option value="">🛏 Toutes chambres</option>
+              <option value="">Toutes chambres</option>
               {chambres.map(c => (
                 <option key={c} value={c}>Chambre {c}</option>
               ))}
@@ -707,12 +708,12 @@ export default function Historique() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {(client.checkout_status ?? 'present') === 'present' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full px-2.5 py-1">
-                          🟢 Présent
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full px-2.5 py-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" /> Présent
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
-                          ⚫ Parti
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 bg-gray-100 border border-gray-200 rounded-full px-2.5 py-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-gray-400 flex-shrink-0" /> Parti
                         </span>
                       )}
                     </td>
@@ -726,17 +727,17 @@ export default function Historique() {
                         </button>
                         <button
                           onClick={() => setEditingClient(client)}
-                          className="text-[#64748b] hover:text-[#1e3a8a] font-medium text-sm"
+                          className="text-[#64748b] hover:text-[#1e3a8a] font-medium text-sm inline-flex items-center gap-1"
                         >
-                          ✏️ Modifier
+                          <Pencil size={13} /> Modifier
                         </button>
                         {(client.checkout_status ?? 'present') === 'present' && (
                           <button
                             onClick={() => handleCheckout(client.id)}
                             disabled={checkingOut.has(client.id)}
-                            className="text-amber-600 hover:text-amber-800 font-medium text-sm disabled:opacity-50"
+                            className="text-amber-600 hover:text-amber-800 font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
                           >
-                            {checkingOut.has(client.id) ? '…' : '🚪 Départ'}
+                            {checkingOut.has(client.id) ? '…' : <><DoorOpen size={13} /> Départ</>}
                           </button>
                         )}
                       </div>
@@ -747,7 +748,9 @@ export default function Historique() {
             </table>
           ) : (
             <div className="text-center py-16 bg-white rounded-2xl border border-[#e2e8f0]">
-              <p className="text-4xl mb-4">{hasActiveFilters ? '🔍' : '📋'}</p>
+              <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-4">
+                {hasActiveFilters ? <Search size={24} className="text-[#1e3a8a]" /> : <ClipboardList size={24} className="text-[#1e3a8a]" />}
+              </div>
               <p className="font-bold text-[#1e3a8a] text-lg mb-2">
                 {hasActiveFilters ? 'Aucun résultat' : 'Aucun check-in effectué'}
               </p>
@@ -838,9 +841,9 @@ export default function Historique() {
                       </button>
                       <button
                         onClick={() => setEditingClient(client)}
-                        className="flex-1 border border-[#e2e8f0] text-[#1e293b] px-4 py-2 rounded-lg hover:bg-gray-50 text-sm font-medium"
+                        className="flex-1 border border-[#e2e8f0] text-[#1e293b] px-4 py-2 rounded-lg hover:bg-gray-50 text-sm font-medium inline-flex items-center justify-center gap-1"
                       >
-                        ✏️ Modifier
+                        <Pencil size={13} /> Modifier
                       </button>
                     </div>
                     {(client.checkout_status ?? 'present') === 'present' && (
@@ -849,7 +852,9 @@ export default function Historique() {
                         disabled={checkingOut.has(client.id)}
                         className="w-full bg-amber-50 border border-amber-200 text-amber-700 px-4 py-2 rounded-lg hover:bg-amber-100 text-sm font-medium disabled:opacity-50 transition-colors"
                       >
-                        {checkingOut.has(client.id) ? '⏳ Enregistrement…' : '🚪 Enregistrer le départ'}
+                        {checkingOut.has(client.id)
+                        ? 'Enregistrement…'
+                        : <><DoorOpen size={13} className="inline" /> Enregistrer le départ</>}
                       </button>
                     )}
                   </div>
@@ -858,7 +863,9 @@ export default function Historique() {
             </div>
           ) : (
             <div className="text-center py-16 bg-white rounded-2xl border border-[#e2e8f0]">
-              <p className="text-4xl mb-4">{hasActiveFilters ? '🔍' : '📋'}</p>
+              <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-4">
+                {hasActiveFilters ? <Search size={24} className="text-[#1e3a8a]" /> : <ClipboardList size={24} className="text-[#1e3a8a]" />}
+              </div>
               <p className="font-bold text-[#1e3a8a] text-lg mb-2">
                 {hasActiveFilters ? 'Aucun résultat' : 'Aucun check-in effectué'}
               </p>

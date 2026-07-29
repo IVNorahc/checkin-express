@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { generateFicheA6, generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
 
@@ -239,20 +240,22 @@ export default function FichesControle() {
                 Génération en cours…
               </>
             ) : (
-              <>🖨 Imprimer toutes les fiches du jour</>
+              <><Printer size={16} /> Imprimer toutes les fiches du jour</>
             )}
           </button>
           <button
             onClick={() => setShowAll(v => !v)}
             className="flex items-center gap-2 px-4 py-3 border border-[#e2e8f0] bg-white text-[#475569] font-semibold rounded-xl hover:bg-slate-50 transition-colors text-sm"
           >
-            {showAll ? '🟢 Voir uniquement les présents' : '👁 Voir tous les clients'}
+            {showAll
+              ? <><Eye size={15} /> Voir uniquement les présents</>
+              : <><EyeOff size={15} /> Voir tous les clients</>}
           </button>
         </div>
 
         {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
           <div className="mb-4 rounded-xl bg-orange-50 border border-orange-300 px-4 py-3 text-orange-700 font-medium text-sm">
-            ⏰ Impression automatique dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''}
+            <span className="inline-flex items-center gap-1.5"><Clock size={14} /> Impression automatique dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''}</span>
           </div>
         )}
 
@@ -264,7 +267,7 @@ export default function FichesControle() {
 
         {!loading && displayedClients.length === 0 && (
           <div className="text-center py-16 bg-white rounded-xl border border-[#e2e8f0]">
-            <p className="text-5xl mb-3">📋</p>
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-3"><ClipboardList size={24} className="text-[#1e3a8a]" /></div>
             <h3 className="text-lg font-semibold text-[#1e3a8a] mb-1">
               {clients.length > 0 ? 'Tous les clients sont partis' : 'Aucune fiche pour aujourd\'hui'}
             </h3>
@@ -304,7 +307,7 @@ export default function FichesControle() {
                   onClick={() => handleViewSingle(c)}
                   className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1e3a8a] border border-[#1e3a8a]/40 rounded-lg hover:bg-blue-50 transition-colors"
                 >
-                  📄 Voir la fiche PDF
+                  <FileText size={14} /> Voir la fiche PDF
                 </button>
               </div>
             ))}
