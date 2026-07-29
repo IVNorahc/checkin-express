@@ -229,33 +229,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
   // Handle different subscription statuses
   if (profile?.status === 'expired') {
-    return (
-      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
-        {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Compte désactivé 🔒
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Votre accès a expiré. Contactez l'administrateur pour réactiver votre compte.
-          </p>
-
-          <a
-            href="mailto:contact@percepta.io"
-            className="block w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors mb-4"
-          >
-            📧 Contacter l'administrateur
-          </a>
-
-          <button
-            onClick={() => setShowLogout(true)}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </div>
-    )
+    navigate('/subscribe', { replace: true })
+    return null
   }
 
   if (profile?.status === 'suspended') {
@@ -273,7 +248,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <div className="mb-8">
             <a 
               href="mailto:contact@percepta.io" 
-              className="inline-flex items-center justify-center w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors"
+              className="inline-flex items-center justify-center w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#1e40af] transition-colors"
             >
               📧 Contactez-nous : contact@percepta.io
             </a>
@@ -290,35 +265,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     )
   }
 
-  // If trial is expired, show blocking page — calcul direct pour éviter la race condition avec daysLeft
+  // Trial expired → redirect to subscribe
   if (profile?.status === 'trial' && (!profile.trial_end || new Date(profile.trial_end) <= new Date())) {
-    return (
-      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
-        {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Accès expiré 🔒
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Votre accès a expiré. Contactez l'administrateur pour renouveler votre compte.
-          </p>
-
-          <a
-            href="mailto:contact@percepta.io"
-            className="block w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors mb-4"
-          >
-            📧 Contacter l'administrateur
-          </a>
-
-          <button
-            onClick={() => setShowLogout(true)}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </div>
-    )
+    navigate('/subscribe', { replace: true })
+    return null
   }
 
   // Si onboarding est nécessaire, afficher le formulaire
@@ -417,7 +367,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
             <button
               type="submit"
-              className="w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors"
+              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#1e40af] transition-colors"
             >
               Commencer avec Check-in Express
             </button>
@@ -437,7 +387,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 alt="Check-in Express by Percepta"
                 className="h-8 w-auto object-contain"
               />
-              <span className="font-bold text-blue-800 text-sm hidden sm:block">
+              <span className="font-bold text-[#1e3a8a] text-sm hidden sm:block">
                 Check-in Express
               </span>
             </div>
@@ -483,7 +433,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               <button
                 onClick={() => setShowLogout(true)}
                 type="button"
-                className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium"
+                className="bg-[#06b6d4] text-white px-3 py-1.5 rounded-lg text-sm font-medium"
               >
                 Déconnexion
               </button>
@@ -563,7 +513,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 { step: '3', icon: '🖊️', title: 'Faites signer & générez', desc: 'Le client signe sur l\'écran, la fiche PDF est créée instantanément' },
               ].map(({ step, icon, title, desc }) => (
                 <div key={step} className="flex gap-3 bg-slate-50 rounded-lg p-3">
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center">
+                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1e3a8a] text-white text-xs font-bold flex items-center justify-center">
                     {step}
                   </span>
                   <div>
@@ -576,12 +526,12 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <p className="text-xs text-slate-400">
-                💡 Besoin d'aide ? <a href="mailto:contact@percepta.io" className="text-blue-600 hover:underline">contact@percepta.io</a>
+                💡 Besoin d'aide ? <a href="mailto:contact@percepta.io" className="text-[#06b6d4] hover:underline">contact@percepta.io</a>
               </p>
               <button
                 type="button"
                 onClick={() => { dismissWelcome(); navigate('/scanner') }}
-                className="w-full sm:w-auto bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-blue-900 transition-colors"
+                className="w-full sm:w-auto bg-[#1e3a8a] text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-[#1e40af] transition-colors"
               >
                 📸 Faire mon premier scan
               </button>
@@ -596,12 +546,12 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             style={{
-              background: "linear-gradient(135deg, #4F46E5, #7C3AED)",
+              background: "linear-gradient(135deg, #06b6d4, #3b82f6)",
               borderRadius: "16px",
               padding: "18px 40px",
               fontSize: "18px",
               fontWeight: "800",
-              boxShadow: "0 8px 24px rgba(79,70,229,0.35)",
+              boxShadow: "0 8px 24px rgba(6,182,212,0.35)",
               color: "white",
               border: "none",
               cursor: "pointer",
@@ -616,7 +566,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <button
             type="button"
             onClick={() => navigate('/fiches')}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-xl font-semibold text-sm"
+            className="flex-1 bg-[#06b6d4] hover:bg-[#0891b2] text-white py-3 px-4 rounded-xl font-semibold text-sm"
           >
             Fiche de contrôle
           </button>
@@ -624,7 +574,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
         <motion.div
           className="grid grid-cols-3 gap-3 mb-8"
-          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+          variants={{ show: { transition: { staggerChildren: 0.05 } } }}
           initial="hidden"
           animate="show"
         >
@@ -636,7 +586,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             <motion.div
               key={label}
               className={`bg-white rounded-xl px-3 py-5 text-center shadow-sm border ${border} flex flex-col items-center`}
-              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
+              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } } }}
             >
               <span className="text-2xl mb-1">{icon}</span>
               <p className={`text-3xl font-bold ${text}`}>{value}</p>
@@ -652,7 +602,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           borderRadius: "16px",
           padding: "24px"
         }}>
-          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#4F46E5", marginBottom: "16px"}}>
+          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#1e3a8a", marginBottom: "16px"}}>
             Derniers clients scannés
           </h2>
           {lastClients.length === 0 ? (
@@ -672,7 +622,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                   { n: '3', label: 'La fiche PDF est générée' },
                 ].map(({ n, label }) => (
                   <div key={n} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2 flex-1">
-                    <span className="w-6 h-6 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-[#1e3a8a] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                       {n}
                     </span>
                     <span className="text-xs text-slate-700 font-medium">{label}</span>
@@ -683,7 +633,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               <button
                 type="button"
                 onClick={() => navigate('/scanner')}
-                className="bg-gradient-to-br from-blue-800 to-blue-500 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow"
+                className="bg-gradient-to-br from-[#1e3a8a] to-[#06b6d4] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow"
               >
                 📸 Démarrer mon premier scan
               </button>
@@ -704,7 +654,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                     key={client.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05, duration: 0.3, ease: 'easeOut' }}
+                    transition={{ delay: index * 0.03, duration: 0.18, ease: 'easeOut' }}
                     className="border border-[#e2e8f0] rounded-lg p-3 sm:p-4 flex flex-row items-center justify-between gap-2"
                   >
                     <div className="flex-1 min-w-0">
@@ -744,7 +694,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 key={path}
                 type="button"
                 onClick={() => navigate(path)}
-                className="text-blue-600 hover:text-blue-800 text-sm text-center py-1 transition-colors"
+                className="text-[#06b6d4] hover:text-[#1e3a8a] text-sm text-center py-1 transition-colors"
               >
                 {label}
               </button>
@@ -767,7 +717,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 <button
                   type="button"
                   onClick={() => navigate(path)}
-                  className="text-blue-600 hover:text-blue-800 hover:underline text-sm px-1 py-0.5 transition-colors"
+                  className="text-[#06b6d4] hover:text-[#1e3a8a] hover:underline text-sm px-1 py-0.5 transition-colors"
                 >
                   {label}
                 </button>

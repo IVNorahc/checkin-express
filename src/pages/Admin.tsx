@@ -192,7 +192,7 @@ export default function Admin() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block h-8 w-8 rounded-full border-2 border-[#4F46E5] border-t-transparent animate-spin"></div>
+          <div className="inline-block h-8 w-8 rounded-full border-2 border-[#1e3a8a] border-t-transparent animate-spin"></div>
           <p className="mt-4 text-gray-600">Chargement...</p>
         </div>
       </div>
@@ -208,8 +208,8 @@ export default function Admin() {
       )}
       {/* Header */}
       <header style={{
-        background: "linear-gradient(135deg, #4F46E5, #7C3AED)",
-        boxShadow: "0 4px 16px rgba(79,70,229,0.2)"
+        background: "linear-gradient(135deg, #1e3a8a, #3b82f6, #06b6d4)",
+        boxShadow: "0 4px 16px rgba(30,58,138,0.2)"
       }}>
         <div style={{
           maxWidth: "1280px",
@@ -289,7 +289,7 @@ export default function Admin() {
         <motion.div
           style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px", marginBottom: "32px" }}
           className="lg:grid-cols-4 lg:gap-24"
-          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+          variants={{ show: { transition: { staggerChildren: 0.05 } } }}
           initial="hidden"
           animate="show"
         >
@@ -306,13 +306,13 @@ export default function Admin() {
                 backdropFilter: "blur(10px)",
                 border: "1px solid rgba(191,219,254,0.5)",
                 borderRadius: "16px",
-                boxShadow: "0 4px 16px rgba(79,70,229,0.08)",
+                boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
                 padding: "24px",
                 textAlign: "center"
               }}
-              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
+              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.18, ease: 'easeOut' } } }}
             >
-              <div style={{ color: "#4F46E5", fontWeight: "800", fontSize: "36px", marginBottom: "8px" }}>{value}</div>
+              <div style={{ color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px" }}>{value}</div>
               <div style={{ color: "#64748b", fontSize: "14px" }}>{label}</div>
             </motion.div>
           ))}
@@ -327,7 +327,7 @@ export default function Admin() {
           overflow: "hidden"
         }}>
           <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#e2e8f0]">
-            <h2 className="text-base sm:text-lg font-bold text-[#4F46E5]">Utilisateurs</h2>
+            <h2 className="text-base sm:text-lg font-bold text-[#1e3a8a]">Utilisateurs</h2>
           </div>
           
           {/* Mobile: Cards View */}
@@ -385,11 +385,11 @@ export default function Admin() {
                   </div>
                   
                   <div className="flex flex-wrap gap-2 pt-2">
-                    <button className="text-[#4F46E5] hover:underline text-xs">👁</button>
+                    <button className="text-[#1e3a8a] hover:underline text-xs">👁</button>
                     {status === 'Essai' && (
                       <button 
                         onClick={() => handleExtendTrial(profile.id)}
-                        className="text-[#4F46E5] hover:underline text-xs"
+                        className="text-[#1e3a8a] hover:underline text-xs"
                       >
                         ⏱ +7j
                       </button>
@@ -397,7 +397,7 @@ export default function Admin() {
                     {(status === 'Actif' || status === 'Essai') && (
                       <button 
                         onClick={() => handleSuspendUser(profile.id)}
-                        className="text-[#4F46E5] hover:underline text-xs"
+                        className="text-[#1e3a8a] hover:underline text-xs"
                       >
                         🚫
                       </button>
@@ -405,7 +405,7 @@ export default function Admin() {
                     {(status === 'Suspendu' || status === 'Expiré') && (
                       <button 
                         onClick={() => handleReactivateUser(profile.id)}
-                        className="text-[#4F46E5] hover:underline text-xs"
+                        className="text-[#1e3a8a] hover:underline text-xs"
                       >
                         ✅
                       </button>
@@ -433,7 +433,7 @@ export default function Admin() {
               </thead>
               <motion.tbody
                 className="bg-white divide-y divide-[#e2e8f0]"
-                variants={{ show: { transition: { staggerChildren: 0.04 } } }}
+                variants={{ show: { transition: { staggerChildren: 0.03 } } }}
                 initial="hidden"
                 animate="show"
               >
@@ -443,7 +443,7 @@ export default function Admin() {
                     <motion.tr
                       key={profile.id}
                       className="hover:bg-[#f8fafc]"
-                      variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }}
+                      variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.18 } } }}
                     >
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-[#1e293b]">
                         {profile.hotel_name || '-'}
@@ -480,11 +480,11 @@ export default function Admin() {
                         {profile.total_scans || 0}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                        <button className="text-[#4F46E5] hover:underline text-xs">👁 Voir</button>
+                        <button className="text-[#1e3a8a] hover:underline text-xs">👁 Voir</button>
                         {status === 'Essai' && (
                           <button 
                             onClick={() => handleExtendTrial(profile.id)}
-                            className="text-[#4F46E5] hover:underline text-xs"
+                            className="text-[#1e3a8a] hover:underline text-xs"
                           >
                             ⏱ +7j
                           </button>
@@ -492,7 +492,7 @@ export default function Admin() {
                         {(status === 'Actif' || status === 'Essai') && (
                           <button 
                             onClick={() => handleSuspendUser(profile.id)}
-                            className="text-[#4F46E5] hover:underline text-xs"
+                            className="text-[#1e3a8a] hover:underline text-xs"
                           >
                             🚫 Suspendre
                           </button>
@@ -500,7 +500,7 @@ export default function Admin() {
                         {(status === 'Suspendu' || status === 'Expiré') && (
                           <button 
                             onClick={() => handleReactivateUser(profile.id)}
-                            className="text-[#4F46E5] hover:underline text-xs"
+                            className="text-[#1e3a8a] hover:underline text-xs"
                           >
                             ✅ Réactiver
                           </button>

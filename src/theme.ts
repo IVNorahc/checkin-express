@@ -1,0 +1,13 @@
+export const PRIMARY       = '#1e3a8a'
+export const PRIMARY_LIGHT = '#3b82f6'
+export const ACCENT        = '#06b6d4'
+export const ACCENT_GLOW   = '#22d3ee'
+export const HIGHLIGHT     = '#f59e0b'
+export const SUCCESS       = '#10b981'
+export const BG_LIGHT      = '#f0f9ff'
+export const TEXT_DARK     = '#0f172a'
+export const TEXT_MUTED    = '#64748b'
+
+export const GRAD_HERO = 'linear-gradient(135deg, #1e3a8a, #3b82f6, #06b6d4)'
+export const GRAD_BTN  = 'linear-gradient(135deg, #06b6d4, #3b82f6)'
+export const GRAD_CTA  = 'linear-gradient(135deg, #f59e0b, #fb923c)'
