@@ -336,6 +336,96 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Before / After */}
+      <section style={{ padding: '96px 24px', background: theme.colors.creamLight }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <motion.div
+            whileInView={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 30 }}
+            viewport={{ once: true }} transition={{ duration: 0.25 }}
+            style={{ textAlign: 'center', marginBottom: 56 }}
+          >
+            <div style={{ display: 'inline-block', background: 'rgba(6,78,59,.08)', color: theme.colors.primary, borderRadius: 20, padding: '5px 16px', fontSize: 13, fontWeight: 700, marginBottom: 16 }}>
+              La différence
+            </div>
+            <h2 style={{ fontSize: 'clamp(26px, 4vw, 38px)', fontWeight: 900, color: theme.colors.textDark, margin: 0, lineHeight: 1.2 }}>
+              Le même client.<br />Deux expériences.
+            </h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            {/* "Avec" — first on mobile, right on desktop */}
+            <motion.div
+              whileInView={{ opacity: 1, x: 0 }} initial={{ opacity: 0, x: 40 }}
+              viewport={{ once: true }} transition={{ duration: 0.25, delay: 0.1 }}
+              className="order-first md:order-last"
+              style={{
+                background: theme.gradients.hero,
+                borderRadius: theme.radius.xl,
+                padding: '36px 32px',
+                boxShadow: theme.shadow.lg,
+                border: `2px solid ${theme.colors.gold}`,
+              }}
+            >
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'rgba(201,162,39,.2)', borderRadius: 20, padding: '4px 14px', marginBottom: 14 }}>
+                  <span style={{ fontSize: 12 }}>⭐</span>
+                  <span style={{ color: theme.colors.gold, fontSize: 13, fontWeight: 700 }}>Recommandé</span>
+                </div>
+                <h3 style={{ fontSize: 22, fontWeight: 900, color: theme.colors.cream, margin: 0 }}>Avec Check-in Express</h3>
+              </div>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {[
+                  "La pièce d'identité est lue automatiquement par l'IA",
+                  '30 secondes par arrivée',
+                  'Fiche de police conforme générée en PDF, archivée et retrouvable',
+                  'Zéro erreur : les données viennent du document officiel',
+                  "Le client est accueilli, pas mis en attente",
+                ].map(item => (
+                  <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                    <span style={{ width: 22, height: 22, borderRadius: '50%', background: theme.gradients.cta, color: theme.colors.primary, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0, marginTop: 2 }}>✓</span>
+                    <span style={{ color: theme.colors.cream, fontSize: 15, lineHeight: 1.6 }}>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            {/* "Sans" — second on mobile, left on desktop */}
+            <motion.div
+              whileInView={{ opacity: 1, x: 0 }} initial={{ opacity: 0, x: -40 }}
+              viewport={{ once: true }} transition={{ duration: 0.25, delay: 0.05 }}
+              className="order-last md:order-first"
+              style={{
+                background: '#F5F4F0',
+                borderRadius: theme.radius.xl,
+                padding: '36px 32px',
+                border: '1.5px solid #CCC9BE',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.05)',
+              }}
+            >
+              <div style={{ marginBottom: 24 }}>
+                <h3 style={{ fontSize: 22, fontWeight: 900, color: '#5A574F', margin: 0 }}>Aujourd'hui</h3>
+              </div>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {[
+                  "Le réceptionniste recopie chaque pièce d'identité à la main",
+                  "4 à 5 minutes par arrivée, plus long aux heures d'affluence",
+                  "Fiches de police manuscrites, difficiles à retrouver en cas de contrôle",
+                  "Erreurs de saisie sur les noms et numéros de pièce",
+                  "Le client attend au comptoir",
+                ].map(item => (
+                  <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                    <span style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(180,83,9,.1)', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0, marginTop: 2 }}>✕</span>
+                    <span style={{ color: '#7A756A', fontSize: 15, lineHeight: 1.6 }}>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+          </div>
+        </div>
+      </section>
+
       {/* How it works */}
       <section style={{ padding: '96px 24px', background: '#fff' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
