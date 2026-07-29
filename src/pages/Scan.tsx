@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { OCRData } from '../types/ocr'
 import AutoScanCamera from '../components/AutoScanCamera'
-import { theme } from '../theme'
 
 type ScanProps = {
   onBack: () => void
@@ -84,6 +83,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     }
   }
 
+  // Called by AutoScanCamera with the captured dataURL
   const handleAutoCapture = async (dataURL: string) => {
     const base64 = dataURL.split(',')[1]
     setCapturedImage(dataURL)
@@ -136,6 +136,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     setIsAnalyzing(false)
     setCanRetry(false)
     setIsServiceError(false)
+    // AutoScanCamera remounts automatically because capturedImage is now null
   }
 
   const handleRetryAnalysis = async () => {
@@ -156,113 +157,100 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     }
   }
 
-  const btnPrimary: React.CSSProperties = {
-    width: '100%', height: 56, borderRadius: 999,
-    background: theme.gradients.button, color: theme.colors.cream,
-    border: 'none', fontWeight: 700, fontSize: '16px', cursor: 'pointer',
-    boxShadow: theme.shadow.md,
-  }
-
-  const btnSecondary: React.CSSProperties = {
-    width: '100%', height: 48, borderRadius: 999,
-    background: 'transparent', color: theme.colors.primary,
-    border: `1.5px solid ${theme.colors.primary}`, fontWeight: 600,
-    fontSize: '15px', cursor: 'pointer',
-  }
-
   return (
-    <div style={{ minHeight: '100vh', background: theme.colors.creamLight }}>
-      <header style={{
-        background: theme.gradients.hero, minHeight: 64,
-        padding: '12px 20px', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-      }}>
-        <h1 style={{ color: theme.colors.cream, fontSize: '18px', fontWeight: 800, margin: 0, textAlign: 'center' }}>
-          {showVersoPrompt ? 'CNI détectée' : isVersoMode ? 'Scanner le verso' : 'Scanner un document'}
-        </h1>
-        {!showVersoPrompt && !isVersoMode && (
-          <p style={{ color: 'rgba(248,231,201,.65)', fontSize: '13px', margin: '4px 0 0', textAlign: 'center' }}>
-            Posez la pièce devant la caméra — capture automatique
-          </p>
-        )}
+    <div className="min-h-screen bg-slate-50">
+      <header className="h-16 px-4 md:px-8 flex flex-col items-center justify-center">
+        <div className="w-full text-center">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+            {showVersoPrompt ? 'CNI détectée' : isVersoMode ? 'Scanner le verso' : 'Scanner un document'}
+          </h1>
+          {!showVersoPrompt && !isVersoMode && (
+            <p className="text-sm text-gray-700">
+              Posez la pièce devant la caméra — capture automatique
+            </p>
+          )}
+        </div>
       </header>
 
-      <main style={{ padding: '16px 16px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+      <main className="px-4 md:px-8 pb-8 flex flex-col items-center gap-3 md:gap-6">
 
         {/* ── Verso prompt ──────────────────────────────────────────────── */}
         {showVersoPrompt ? (
-          <div style={{ width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-            <div style={{
-              width: 80, height: 80, borderRadius: '50%',
-              background: `rgba(16,133,95,.12)`, border: `2px solid ${theme.colors.success}`,
-              display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 32,
-            }}>
-              <svg style={{ width: 40, height: 40, color: theme.colors.success }} fill="none" stroke={theme.colors.success} viewBox="0 0 24 24">
+          <div className="w-full max-w-xl flex flex-col items-center justify-center min-h-[60vh]">
+            <div className="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center mb-8">
+              <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 style={{ fontSize: '22px', fontWeight: 800, color: theme.colors.textDark, marginBottom: 12, textAlign: 'center' }}>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-4 text-center">
               CNI détectée
             </h2>
-            <p style={{ fontSize: '16px', color: theme.colors.textMuted, marginBottom: 32, textAlign: 'center', lineHeight: 1.5 }}>
+            <p className="text-lg text-gray-700 mb-8 text-center">
               Retournez la carte pour scanner le verso
             </p>
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <button type="button" onClick={handleStartVerso} style={btnPrimary}>
-                📷 Scanner le verso
+            <div className="w-full space-y-4">
+              <button
+                type="button"
+                onClick={handleStartVerso}
+                className="w-full md:w-auto px-8 h-14 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors font-medium text-lg flex items-center justify-center gap-2"
+              >
+                Scanner le verso
               </button>
-              <button type="button" onClick={handleSkipVerso} style={btnSecondary}>
+              <button
+                type="button"
+                onClick={handleSkipVerso}
+                className="w-full md:w-auto px-8 h-12 rounded-full bg-white border border-gray-400 text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+              >
                 Passer le verso
               </button>
             </div>
           </div>
 
-        /* ── Captured image + analysis ───────────────────────────────── */
+        /* ── Captured image + analysis ───────────────────────────────────── */
         ) : capturedImage ? (
-          <div style={{ width: '100%', maxWidth: 480 }}>
+          <div className="w-full max-w-xl">
             <img
               src={capturedImage}
               alt="Capture du document"
-              style={{ width: '100%', borderRadius: 12, border: `1px solid ${theme.colors.border}` }}
+              className="w-full rounded-xl border border-gray-200"
             />
 
-            <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <div className="mt-6 flex items-center justify-center gap-3 text-gray-900">
               {isAnalyzing ? (
                 <>
-                  <span style={{
-                    display: 'inline-block', width: 20, height: 20, borderRadius: '50%',
-                    border: `2.5px solid rgba(6,78,59,.2)`,
-                    borderTop: `2.5px solid ${theme.colors.primary}`,
-                    animation: 'spin 1s linear infinite',
-                  }} />
-                  <p style={{ fontSize: '16px', fontWeight: 600, color: theme.colors.textDark, margin: 0 }}>Analyse en cours...</p>
+                  <span className="inline-block h-5 w-5 rounded-full border-2 border-blue-700 border-t-transparent animate-spin" />
+                  <p className="text-lg font-medium">Analyse en cours...</p>
                 </>
               ) : (
-                <p style={{ fontSize: '16px', fontWeight: 600, color: theme.colors.textDark, margin: 0 }}>
+                <p className="text-lg font-medium">
                   {analysisError ? 'Analyse terminée' : 'Prêt pour confirmation'}
                 </p>
               )}
             </div>
 
             {isServiceError ? (
-              <div style={{ marginTop: 16, borderRadius: 12, background: 'rgba(239,68,68,.06)', border: '1px solid rgba(239,68,68,.25)', padding: 16, textAlign: 'center' }}>
-                <p style={{ color: '#DC2626', fontWeight: 600, marginBottom: 16, fontSize: '14px', margin: '0 0 16px' }}>{analysisError}</p>
-                <button type="button" onClick={handleManualInput} style={{ ...btnPrimary, height: 48, fontSize: '15px' }}>
+              <div className="mt-4 rounded-xl bg-red-50 border border-red-300 p-4 text-center">
+                <p className="text-red-700 font-medium mb-4">{analysisError}</p>
+                <button
+                  type="button"
+                  onClick={handleManualInput}
+                  className="w-full h-12 rounded-full bg-blue-700 text-white font-bold hover:bg-blue-800 transition-colors"
+                >
                   ✏️ Saisie manuelle
                 </button>
               </div>
             ) : (
               <>
                 {analysisError && (
-                  <p style={{ marginTop: 12, fontSize: '13px', color: '#DC2626', textAlign: 'center' }}>{analysisError}</p>
+                  <p className="mt-3 text-sm text-red-500 text-center">{analysisError}</p>
                 )}
                 {canRetry && (
-                  <div style={{ marginTop: 16 }}>
+                  <div className="mt-4 flex justify-center">
                     <button
                       type="button"
                       onClick={handleRetryAnalysis}
                       disabled={isAnalyzing}
-                      style={{ ...btnSecondary, opacity: isAnalyzing ? 0.5 : 1, cursor: isAnalyzing ? 'not-allowed' : 'pointer' }}
+                      className="w-full md:w-auto px-8 h-12 rounded-full bg-white border border-gray-400 text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       Réessayer l'analyse
                     </button>
@@ -271,19 +259,19 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
               </>
             )}
 
-            <div style={{ marginTop: 16 }}>
+            <div className="mt-6 flex justify-center">
               <button
                 type="button"
                 onClick={handleRetry}
                 disabled={isAnalyzing}
-                style={{ ...btnSecondary, opacity: isAnalyzing ? 0.5 : 1, cursor: isAnalyzing ? 'not-allowed' : 'pointer' }}
+                className="w-full md:w-auto px-8 h-12 rounded-full bg-white border border-gray-400 text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Reprendre
               </button>
             </div>
           </div>
 
-        /* ── Camera view (AutoScanCamera gère son propre fond noir) ─── */
+        /* ── Camera view (auto-scan) ──────────────────────────────────────── */
         ) : (
           <AutoScanCamera
             onCapture={handleAutoCapture}
@@ -292,13 +280,6 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
           />
         )}
       </main>
-
-      <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   )
 }

@@ -3,7 +3,6 @@ import type { ErrorInfo, ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { supabase } from './lib/supabase'
-import { theme } from './theme'
 import { HotelContext, type HotelContextValue } from './contexts/HotelContext'
 import type { OCRData } from './types/ocr'
 import Login from './pages/Login'
@@ -26,8 +25,6 @@ import CGU from './pages/CGU'
 import Confidentialite from './pages/Confidentialite'
 import MentionsLegales from './pages/MentionsLegales'
 import LandingPage from './pages/LandingPage'
-import Landing from './pages/Landing'
-import Subscribe from './pages/Subscribe'
 import Layout from './components/Layout'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
@@ -50,16 +47,16 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
       return (
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', background: theme.colors.creamLight, padding: '24px',
+          justifyContent: 'center', background: '#f8fafc', padding: '24px',
         }}>
           <div style={{
             maxWidth: '480px', width: '100%', background: '#fff',
             borderRadius: '16px', padding: '40px', textAlign: 'center',
-            boxShadow: `0 4px 24px rgba(6,78,59,0.10)`,
-            border: `1px solid ${theme.colors.border}`,
+            boxShadow: '0 4px 24px rgba(30,58,138,0.10)',
+            border: '1px solid #e2e8f0',
           }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚠️</div>
-            <h2 style={{ color: theme.colors.primary, fontWeight: 800, marginBottom: '12px' }}>
+            <h2 style={{ color: '#1e3a8a', fontWeight: 800, marginBottom: '12px' }}>
               Une erreur est survenue
             </h2>
             <p style={{ color: '#64748b', marginBottom: '24px', lineHeight: 1.6 }}>
@@ -68,7 +65,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
             {this.state.message && (
               <p style={{
                 color: '#94a3b8', fontSize: '12px', fontFamily: 'monospace',
-                background: theme.colors.creamLight, borderRadius: '8px', padding: '8px 12px',
+                background: '#f1f5f9', borderRadius: '8px', padding: '8px 12px',
                 marginBottom: '24px', wordBreak: 'break-word',
               }}>
                 {this.state.message}
@@ -77,7 +74,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
             <button
               onClick={() => window.location.reload()}
               style={{
-                background: theme.gradients.button, color: theme.colors.cream, border: 'none',
+                background: '#1e3a8a', color: '#fff', border: 'none',
                 borderRadius: '10px', padding: '12px 28px',
                 fontWeight: 700, fontSize: '15px', cursor: 'pointer',
               }}
@@ -99,7 +96,7 @@ function RouteLoadingSpinner() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: theme.colors.creamLight,
+      background: "#e8f4fd",
       backgroundImage: "url('/hotel-bg.png')",
       backgroundSize: "cover",
       backgroundPosition: "center",
@@ -112,15 +109,15 @@ function RouteLoadingSpinner() {
         borderRadius: "20px",
         padding: "48px",
         textAlign: "center",
-        boxShadow: "0 20px 60px rgba(6,78,59,0.15)"
+        boxShadow: "0 20px 60px rgba(30,58,138,0.15)"
       }}>
         <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏨</div>
-        <h2 style={{ color: theme.colors.primary, fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
+        <h2 style={{ color: "#1e3a8a", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
         <p style={{ color: "#64748b", margin: "0 0 24px" }}>by Percepta</p>
         <div style={{
           width: "40px", height: "40px",
-          border: "4px solid rgba(6,78,59,0.2)",
-          borderTop: `4px solid ${theme.colors.primary}`,
+          border: "4px solid #bfdbfe",
+          borderTop: "4px solid #1e3a8a",
           borderRadius: "50%",
           animation: "spin 1s linear infinite",
           margin: "0 auto"
@@ -135,7 +132,7 @@ function BackButton() {
   return (
     <div style={{
       background: 'white',
-      borderBottom: `1px solid ${theme.colors.border}`,
+      borderBottom: '1px solid #e2e8f0',
       padding: '10px 16px',
     }}>
       <button
@@ -148,7 +145,7 @@ function BackButton() {
           gap: '6px',
           fontSize: '14px',
           fontWeight: '600',
-          color: theme.colors.primary,
+          color: '#1e3a8a',
           cursor: 'pointer',
           padding: '4px 0',
         }}
@@ -216,7 +213,7 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div style={{
-        minHeight: "100vh", background: theme.colors.creamLight,
+        minHeight: "100vh", background: "#e8f4fd",
         backgroundImage: "url('/hotel-bg.png')",
         backgroundSize: "cover", backgroundPosition: "center",
         display: "flex", alignItems: "center", justifyContent: "center"
@@ -224,14 +221,14 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
         <div style={{
           background: "rgba(255,255,255,0.95)", borderRadius: "20px",
           padding: "48px", textAlign: "center",
-          boxShadow: "0 20px 60px rgba(6,78,59,0.15)"
+          boxShadow: "0 20px 60px rgba(30,58,138,0.15)"
         }}>
           <div style={{
             width: "40px", height: "40px",
-            border: "4px solid rgba(6,78,59,0.2)", borderTop: `4px solid ${theme.colors.primary}`,
+            border: "4px solid #bfdbfe", borderTop: "4px solid #1e3a8a",
             borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto"
           }} />
-          <p style={{ color: theme.colors.primary, marginTop: "16px" }}>Vérification...</p>
+          <p style={{ color: "#1e3a8a", marginTop: "16px" }}>Vérification...</p>
         </div>
       </div>
     )
@@ -251,7 +248,7 @@ function PendingSetupScreen() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: theme.colors.creamLight,
+      background: "#e8f4fd",
       backgroundImage: "url('/hotel-bg.png')",
       backgroundSize: "cover",
       backgroundPosition: "center",
@@ -264,13 +261,13 @@ function PendingSetupScreen() {
         borderRadius: "20px",
         padding: "48px 40px",
         textAlign: "center",
-        boxShadow: "0 20px 60px rgba(6,78,59,0.15)",
+        boxShadow: "0 20px 60px rgba(30,58,138,0.15)",
         maxWidth: "420px",
         width: "100%",
         margin: "16px"
       }}>
         <div style={{ fontSize: "48px", marginBottom: "16px" }}>⏳</div>
-        <h2 style={{ color: theme.colors.primary, fontWeight: 800, fontSize: "22px", margin: "0 0 12px" }}>
+        <h2 style={{ color: "#1e3a8a", fontWeight: 800, fontSize: "22px", margin: "0 0 12px" }}>
           Compte en attente
         </h2>
         <p style={{ color: "#64748b", fontSize: "15px", lineHeight: "1.6", margin: "0 0 24px" }}>
@@ -281,8 +278,8 @@ function PendingSetupScreen() {
           href="mailto:contact@percepta.io"
           style={{
             display: "inline-block",
-            background: theme.gradients.button,
-            color: theme.colors.cream,
+            background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
+            color: "white",
             borderRadius: "10px",
             padding: "12px 28px",
             fontWeight: 700,
@@ -503,7 +500,7 @@ function AppContent() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: 0.2 }}
           style={{ minHeight: '100vh' }}
         >
       <Routes>
@@ -514,8 +511,7 @@ function AppContent() {
         <Route path="/cgu" element={<><BackButton /><CGU /></>} />
         <Route path="/confidentialite" element={<><BackButton /><Confidentialite /></>} />
         <Route path="/mentions-legales" element={<><BackButton /><MentionsLegales /></>} />
-        <Route path="/" element={<Landing />} />
-        <Route path="/subscribe" element={<Subscribe />} />
+        <Route path="/" element={<LandingPage />} />
 
         {/* ── Setup hotel (owner-only, before first hotel) ────────────────────── */}
         <Route path="/setup-hotel" element={
@@ -666,6 +662,7 @@ function AppContent() {
           </>
         } />
 
+        <Route path="/" element={<LandingPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
         </motion.div>
@@ -685,8 +682,8 @@ export default function App() {
             bottom: '16px',
             left: '50%',
             transform: 'translateX(-50%)',
-            background: theme.gradients.hero,
-            color: theme.colors.cream,
+            background: '#1e3a8a',
+            color: 'white',
             padding: '12px 20px',
             borderRadius: '12px',
             zIndex: 99999,
@@ -702,8 +699,8 @@ export default function App() {
             <button
               onClick={() => updateServiceWorker(true)}
               style={{
-                background: theme.colors.cream,
-                color: theme.colors.primary,
+                background: 'white',
+                color: '#1e3a8a',
                 border: 'none',
                 borderRadius: '8px',
                 padding: '6px 14px',
