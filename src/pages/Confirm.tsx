@@ -665,7 +665,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
         className="max-w-3xl mx-auto bg-white shadow-md rounded-xl p-4 sm:p-6 lg:p-8 border border-[#e2e8f0]"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h1 className="text-xl sm:text-2xl font-bold text-[#1e3a8a]">Confirmation des données</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#4F46E5]">Confirmation des données</h1>
           <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs sm:text-sm font-semibold ${
             confidencePercent >= 80
               ? 'bg-[#dcfce7] text-[#166534]'
@@ -696,7 +696,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                   <select
                     value={formData[key]}
                     onChange={handleFieldChange(key)}
-                    className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
+                    className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 text-base bg-white focus:border-[#4F46E5] min-h-[48px] text-[#1e293b]"
                   >
                     <option value="">— Sélectionner —</option>
                     <option value="M">M — Masculin</option>
@@ -707,7 +707,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                     type="text"
                     value={formData[key]}
                     onChange={handleFieldChange(key)}
-                    className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
+                    className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 text-base bg-white focus:border-[#4F46E5] min-h-[48px] text-[#1e293b]"
                   />
                 )}
               </motion.div>
@@ -736,7 +736,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                         <select
                           value={formData[key]}
                           onChange={handleFieldChange(key)}
-                          className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 bg-white focus:border-[#1e3a8a] text-[#1e293b]"
+                          className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 bg-white focus:border-[#4F46E5] text-[#1e293b]"
                         >
                           <option value="">— Sélectionner —</option>
                           <option value="M">M — Masculin</option>
@@ -747,7 +747,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                           type="text"
                           value={formData[key]}
                           onChange={handleFieldChange(key)}
-                          className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 bg-white focus:border-[#1e3a8a] text-[#1e293b]"
+                          className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 bg-white focus:border-[#4F46E5] text-[#1e293b]"
                         />
                       )}
                     </td>
@@ -765,7 +765,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
               id="objetVoyage"
               value={objetVoyage}
               onChange={(e) => { setObjetVoyage(e.target.value); setObjetVoyageAutre('') }}
-              className="w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
+              className="w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#4F46E5] min-h-[48px] text-[#1e293b]"
             >
               <option value="">— Sélectionner —</option>
               <option value="Tourisme">Tourisme</option>
@@ -780,7 +780,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                 value={objetVoyageAutre}
                 onChange={(e) => setObjetVoyageAutre(e.target.value)}
                 placeholder="Précisez l'objet du voyage…"
-                className="mt-2 w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
+                className="mt-2 w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#4F46E5] min-h-[48px] text-[#1e293b]"
               />
             )}
           </div>
@@ -795,7 +795,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
               required
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
-              className="w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
+              className="w-full border border-[#e2e8f0] rounded-lg px-4 py-3 text-base bg-white focus:border-[#4F46E5] min-h-[48px] text-[#1e293b]"
               placeholder="Ex: 204"
             />
             {submitted && !roomNumber.trim() && (
@@ -834,7 +834,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
             <button
               type="submit"
               disabled={isGenerating}
-              className="h-12 w-full sm:w-auto px-6 rounded-xl bg-[#1e3a8a] text-white font-bold hover:bg-[#1e40af] transition-colors text-base sm:text-sm"
+              className="h-12 w-full sm:w-auto px-6 rounded-xl bg-[#4F46E5] text-white font-bold hover:bg-[#1e40af] transition-colors text-base sm:text-sm"
             >
               {isGenerating ? 'Generation...' : '✓ CONFIRMER'}
             </button>

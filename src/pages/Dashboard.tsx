@@ -242,7 +242,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
           <a
             href="mailto:contact@percepta.io"
-            className="block w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors mb-4"
+            className="block w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors mb-4"
           >
             📧 Contacter l'administrateur
           </a>
@@ -273,7 +273,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <div className="mb-8">
             <a 
               href="mailto:contact@percepta.io" 
-              className="inline-flex items-center justify-center w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors"
+              className="inline-flex items-center justify-center w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors"
             >
               📧 Contactez-nous : contact@percepta.io
             </a>
@@ -305,7 +305,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
           <a
             href="mailto:contact@percepta.io"
-            className="block w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors mb-4"
+            className="block w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors mb-4"
           >
             📧 Contacter l'administrateur
           </a>
@@ -417,7 +417,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
             <button
               type="submit"
-              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors"
+              className="w-full bg-[#4F46E5] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#3730A3] transition-colors"
             >
               Commencer avec Check-in Express
             </button>
@@ -596,12 +596,12 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             style={{
-              background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
+              background: "linear-gradient(135deg, #4F46E5, #7C3AED)",
               borderRadius: "16px",
               padding: "18px 40px",
               fontSize: "18px",
               fontWeight: "800",
-              boxShadow: "0 8px 24px rgba(30,58,138,0.35)",
+              boxShadow: "0 8px 24px rgba(79,70,229,0.35)",
               color: "white",
               border: "none",
               cursor: "pointer",
@@ -652,7 +652,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           borderRadius: "16px",
           padding: "24px"
         }}>
-          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#1e3a8a", marginBottom: "16px"}}>
+          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#4F46E5", marginBottom: "16px"}}>
             Derniers clients scannés
           </h2>
           {lastClients.length === 0 ? (

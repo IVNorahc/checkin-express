@@ -25,6 +25,7 @@ import CGU from './pages/CGU'
 import Confidentialite from './pages/Confidentialite'
 import MentionsLegales from './pages/MentionsLegales'
 import LandingPage from './pages/LandingPage'
+import Landing from './pages/Landing'
 import Layout from './components/Layout'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
@@ -511,7 +512,7 @@ function AppContent() {
         <Route path="/cgu" element={<><BackButton /><CGU /></>} />
         <Route path="/confidentialite" element={<><BackButton /><Confidentialite /></>} />
         <Route path="/mentions-legales" element={<><BackButton /><MentionsLegales /></>} />
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<Landing />} />
 
         {/* ── Setup hotel (owner-only, before first hotel) ────────────────────── */}
         <Route path="/setup-hotel" element={
@@ -662,7 +663,6 @@ function AppContent() {
           </>
         } />
 
-        <Route path="/" element={<LandingPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
         </motion.div>
