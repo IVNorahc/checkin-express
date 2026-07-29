@@ -245,6 +245,151 @@ serve(async (req: Request) => {
         return json({ success: true, userId })
       }
 
+      // ── Paiements CRUD ──────────────────────────────────────────────────────
+
+      case 'listPaiements': {
+        const { data, error } = await admin
+          .from('paiements')
+          .select('*, hotels(hotel_name)')
+          .order('date_paiement', { ascending: false })
+        if (error) throw error
+        return json({ paiements: data ?? [] })
+      }
+
+      case 'addPaiement': {
+        const { hotel_id, montant, date_paiement, periode_debut, periode_fin, moyen, reference, note } =
+          params as Record<string, string | number | null>
+        const { data, error } = await admin
+          .from('paiements')
+          .insert({
+            hotel_id,
+            montant: Number(montant),
+            date_paiement,
+            periode_debut,
+            periode_fin,
+            moyen,
+            reference: reference || null,
+            note: note || null,
+          })
+          .select()
+          .single()
+        if (error) throw error
+        return json({ paiement: data })
+      }
+
+      case 'updatePaiement': {
+        const { id, hotel_id, montant, date_paiement, periode_debut, periode_fin, moyen, reference, note } =
+          params as Record<string, string | number | null>
+        const { error } = await admin
+          .from('paiements')
+          .update({
+            hotel_id,
+            montant: Number(montant),
+            date_paiement,
+            periode_debut,
+            periode_fin,
+            moyen,
+            reference: reference || null,
+            note: note || null,
+          })
+          .eq('id', id as string)
+        if (error) throw error
+        return json({ success: true })
+      }
+
+      case 'deletePaiement': {
+        const { id } = params as { id: string }
+        const { error } = await admin.from('paiements').delete().eq('id', id)
+        if (error) throw error
+        return json({ success: true })
+      }
+
+      case 'getRevenueKPIs': {
+        const now = new Date()
+        const today = now.toISOString().slice(0, 10)
+        const currentYear  = now.getFullYear()
+        const currentMonth = now.getMonth() // 0-based
+
+        const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`
+        const prevMonthDate   = new Date(currentYear, currentMonth - 1, 1)
+        const prevMonthStr    = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`
+
+        const { data: allPayments } = await admin
+          .from('paiements')
+          .select('id, montant, date_paiement, hotel_id, periode_fin')
+        const { data: allHotels } = await admin
+          .from('hotels')
+          .select('id, hotel_name')
+
+        const payments = allPayments ?? []
+        const hotels   = (allHotels ?? []) as { id: string; hotel_name: string }[]
+
+        const caCurrentMonth = payments
+          .filter((p: Record<string, string>) => (p.date_paiement ?? '').startsWith(currentMonthStr))
+          .reduce((s: number, p: Record<string, number>) => s + (p.montant ?? 0), 0)
+
+        const caPrevMonth = payments
+          .filter((p: Record<string, string>) => (p.date_paiement ?? '').startsWith(prevMonthStr))
+          .reduce((s: number, p: Record<string, number>) => s + (p.montant ?? 0), 0)
+
+        const caTotal = payments.reduce((s: number, p: Record<string, number>) => s + (p.montant ?? 0), 0)
+
+        // Dernière période payée par hôtel
+        const latestPeriod: Record<string, string> = {}
+        for (const p of payments as Record<string, string>[]) {
+          const hid = p.hotel_id
+          if (!latestPeriod[hid] || p.periode_fin > latestPeriod[hid]) {
+            latestPeriod[hid] = p.periode_fin
+          }
+        }
+
+        const sevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10)
+
+        const activeEntries  = Object.entries(latestPeriod).filter(([, d]) => d >= today)
+        const mrr            = activeEntries.length * 40000
+        const activeHotels   = activeEntries.length
+
+        const relanceHotels = Object.entries(latestPeriod)
+          .filter(([, d]) => d <= sevenDays)
+          .map(([hid, periodeF]) => ({
+            id:        hid,
+            hotel_name: hotels.find(h => h.id === hid)?.hotel_name ?? '—',
+            periode_fin: periodeF,
+            expired:   periodeF < today,
+          }))
+          .sort((a, b) => a.periode_fin.localeCompare(b.periode_fin))
+
+        // Graphique 12 derniers mois
+        const monthlyChart = []
+        for (let i = 11; i >= 0; i--) {
+          const d      = new Date(currentYear, currentMonth - i, 1)
+          const mKey   = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+          const label  = d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' })
+          const montant = (payments as Record<string, string | number>[])
+            .filter(p => (p.date_paiement as string ?? '').startsWith(mKey))
+            .reduce((s, p) => s + ((p.montant as number) ?? 0), 0)
+          monthlyChart.push({ month: label, montant })
+        }
+
+        const evolution =
+          caPrevMonth > 0
+            ? Math.round(((caCurrentMonth - caPrevMonth) / caPrevMonth) * 100)
+            : null
+
+        return json({
+          caCurrentMonth,
+          caPrevMonth,
+          evolution,
+          caTotal,
+          mrr,
+          activeHotels,
+          relanceHotels,
+          monthlyChart,
+        })
+      }
+
       default:
         return json({ error: 'Unknown action' }, 400)
     }

@@ -15,6 +15,7 @@ import AdminDashboard from './pages/AdminDashboard'
 import AdminAnalytics from './pages/AdminAnalytics'
 import AdminParametres from './pages/AdminParametres'
 import AdminUsers from './pages/AdminUsers'
+import AdminPaiements from './pages/AdminPaiements'
 import Historique from './pages/Historique'
 import FichesControle from './pages/FichesControle'
 import Parametres from './pages/Parametres'
@@ -555,6 +556,7 @@ function AppContent() {
         <Route path="/admin/analytics" element={<><BackButton /><AdminAnalytics /></>} />
         <Route path="/admin/parametres" element={<><BackButton /><AdminParametres /></>} />
         <Route path="/admin/users" element={<><BackButton /><AdminUsers /></>} />
+        <Route path="/admin/paiements" element={<><BackButton /><AdminPaiements /></>} />
 
         {/* ── Protected routes (owners + employees) ──────────────────────────── */}
         <Route path="/dashboard" element={

@@ -320,10 +320,11 @@ const AdminDashboard: React.FC = () => {
       <nav className="bg-white border-b border-gray-200 px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
-            { label: 'Tableau de bord', path: '/admin',           active: true },
-            { label: 'Utilisateurs',    path: '/admin/users',      active: false },
-            { label: 'Analytics',       path: '/admin/analytics',  active: false },
-            { label: 'Paramètres',      path: '/admin/parametres', active: false },
+            { label: 'Tableau de bord', path: '/admin',             active: true },
+            { label: 'Utilisateurs',    path: '/admin/users',        active: false },
+            { label: 'Analytics',       path: '/admin/analytics',    active: false },
+            { label: 'Paiements',       path: '/admin/paiements',    active: false },
+            { label: 'Paramètres',      path: '/admin/parametres',   active: false },
           ].map(item => (
             <button
               key={item.path}
