@@ -417,7 +417,30 @@ function ProtectedRouteWrapper({
           return
         }
 
-        // ── 4. New user with no hotel and no invite → pending setup ──────────────────
+        // ── 4. Nouvel utilisateur sans hôtel : auto-création si hotel_name en metadata ──
+        const hotelNameMeta = user.user_metadata?.hotel_name as string | undefined
+        if (hotelNameMeta) {
+          console.log('[Auth] hotel_name in metadata → auto-creating hotel for', user.id)
+          const now = new Date()
+          const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+          const { data: newHotel } = await supabase.from('hotels').insert({
+            user_id: user.id,
+            hotel_name: hotelNameMeta,
+            subscription_status: 'trial',
+            trial_start: now.toISOString(),
+            trial_end: trialEnd.toISOString(),
+          }).select('id, hotel_name').single()
+
+          if (newHotel) {
+            setHotelCtx({ hotelId: newHotel.id, hotelName: newHotel.hotel_name, isEmployee: false })
+            console.log('[Auth] hotel auto-created — hotel_id:', newHotel.id)
+            void logLogin(user.id, newHotel.id)
+            setIsLoading(false)
+            return
+          }
+        }
+
+        // ── 5. Aucun hôtel, aucune métadonnée → écran d'attente (filet de sécurité) ──
         console.log('[Auth] no hotel found → showing pending setup screen')
         setPendingSetup(true)
 

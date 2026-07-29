@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 
 export default function Register() {
   const navigate = useNavigate()
+  const [hotelName, setHotelName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -17,6 +18,10 @@ export default function Register() {
     e.preventDefault()
     setFeedback(null)
 
+    if (!hotelName.trim()) {
+      setFeedback({ type: 'error', text: 'Le nom de votre établissement est obligatoire.' })
+      return
+    }
     if (password !== confirmPassword) {
       setFeedback({ type: 'error', text: 'Les mots de passe ne correspondent pas.' })
       return
@@ -42,7 +47,12 @@ export default function Register() {
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: 'https://checkinexpress.app/confirm-email' },
+      options: {
+        emailRedirectTo: 'https://checkinexpress.app/confirm-email',
+        // Le nom de l'hôtel est stocké dans les métadonnées pour être
+        // lu automatiquement lors de la confirmation email
+        data: { hotel_name: hotelName.trim() },
+      },
     })
     setIsLoading(false)
 
@@ -65,7 +75,6 @@ export default function Register() {
     boxSizing: 'border-box',
     outline: 'none',
   }
-
 
   return (
     <div className="bg-hotel" style={{ minHeight: '100vh' }}>
@@ -122,7 +131,7 @@ export default function Register() {
               </h2>
               <p style={{ color: '#64748b', fontSize: '16px', marginBottom: '24px', lineHeight: '1.5' }}>
                 Un email de confirmation a été envoyé à <strong>{email}</strong>.<br />
-                Cliquez sur le lien dans l'email pour activer votre compte et démarrer votre essai gratuit.
+                Cliquez sur le lien pour activer votre compte et démarrer votre essai gratuit de 7 jours.
               </p>
               <div style={{
                 background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)',
@@ -163,7 +172,21 @@ export default function Register() {
               </div>
 
               <form onSubmit={handleSubmit}>
+                {/* Nom de l'établissement — collecté ici pour créer l'hôtel automatiquement après confirmation */}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.05, ease: 'easeOut' }} style={{ marginBottom: '14px' }}>
+                  <input
+                    type="text"
+                    placeholder="Nom de votre établissement"
+                    value={hotelName}
+                    onChange={(e) => setHotelName(e.target.value)}
+                    required
+                    style={inputStyle}
+                    onFocus={(e) => { e.target.style.borderColor = '#1e3a8a' }}
+                    onBlur={(e) => { e.target.style.borderColor = '#bfdbfe' }}
+                  />
+                </motion.div>
+
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.1, ease: 'easeOut' }} style={{ marginBottom: '14px' }}>
                   <input
                     type="email"
                     placeholder="Email professionnel"
@@ -176,7 +199,7 @@ export default function Register() {
                   />
                 </motion.div>
 
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.1, ease: 'easeOut' }} style={{ marginBottom: '14px' }}>
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.15, ease: 'easeOut' }} style={{ marginBottom: '14px' }}>
                   <input
                     type="password"
                     placeholder="Mot de passe (min. 8 caractères)"
@@ -189,7 +212,7 @@ export default function Register() {
                   />
                 </motion.div>
 
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.15, ease: 'easeOut' }} style={{ marginBottom: '16px' }}>
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.2, ease: 'easeOut' }} style={{ marginBottom: '16px' }}>
                   <input
                     type="password"
                     placeholder="Confirmer le mot de passe"
@@ -203,7 +226,7 @@ export default function Register() {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.2, ease: 'easeOut' }}
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.25, ease: 'easeOut' }}
                   style={{
                     marginBottom: '16px', padding: '12px 14px',
                     background: acceptedTerms ? 'rgba(22,163,74,0.06)' : 'rgba(232,244,253,0.60)',
@@ -227,7 +250,7 @@ export default function Register() {
                   </label>
                 </motion.div>
 
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.25, ease: 'easeOut' }}>
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.3, ease: 'easeOut' }}>
                   <motion.button
                     type="submit"
                     disabled={isLoading || !acceptedTerms}
@@ -247,7 +270,7 @@ export default function Register() {
                         <span style={{ display: 'inline-block', width: '16px', height: '16px', border: '2px solid white', borderTop: '2px solid transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
                         Création...
                       </span>
-                    ) : 'Créer mon compte — Essai 7 jours offerts'}
+                    ) : "Commencer l'essai gratuit — 7 jours offerts"}
                   </motion.button>
                 </motion.div>
               </form>

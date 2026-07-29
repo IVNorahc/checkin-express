@@ -89,8 +89,9 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         })
         setHotelInfo(hotelData)
         setNow(Date.now())
-        // Vérifier si les informations de base sont manquantes
-        if (!hotelData.hotel_name || !hotelData.phone) {
+        // L'onboarding est uniquement nécessaire si le nom de l'hôtel est absent
+        // (le téléphone peut être ajouté plus tard dans les Paramètres)
+        if (!hotelData.hotel_name) {
           setNeedsOnboarding(true)
         }
       } else {

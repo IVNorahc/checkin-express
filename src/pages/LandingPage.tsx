@@ -51,16 +51,26 @@ function Nav({ onDemoClick }: { onDemoClick: () => void }) {
             Check-in Express
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <a
             href="/login"
-            className={`text-sm font-semibold px-4 py-2 rounded-lg transition-colors ${scrolled ? 'text-[#1e3a8a] hover:bg-blue-50' : 'text-white hover:bg-white/10'}`}
+            className={`text-sm font-semibold px-3 py-2 rounded-lg transition-colors ${scrolled ? 'text-[#1e3a8a] hover:bg-blue-50' : 'text-white hover:bg-white/10'}`}
           >
             Se connecter
           </a>
+          <a
+            href="/register"
+            className={`text-sm font-bold px-3 py-2 rounded-lg border transition-colors hidden sm:inline-block ${
+              scrolled
+                ? 'border-[#1e3a8a] text-[#1e3a8a] hover:bg-blue-50'
+                : 'border-white/60 text-white hover:bg-white/10'
+            }`}
+          >
+            Essai gratuit
+          </a>
           <button
             onClick={onDemoClick}
-            className={`text-sm font-bold px-4 py-2 rounded-lg transition-colors ${
+            className={`text-sm font-bold px-3 py-2 rounded-lg transition-colors ${
               scrolled
                 ? 'bg-[#1e3a8a] text-white hover:bg-[#162d6b]'
                 : 'bg-white text-[#1e3a8a] hover:bg-blue-50'
@@ -108,15 +118,15 @@ function Hero({ onDemoClick }: { onDemoClick: () => void }) {
             Demander une démo →
           </button>
           <a
-            href="/login"
-            className="px-8 py-4 rounded-xl bg-white/10 border border-white/30 text-white font-semibold text-base sm:text-lg hover:bg-white/20 transition-colors"
+            href="/register"
+            className="px-8 py-4 rounded-xl bg-white/10 border border-white/40 text-white font-semibold text-base sm:text-lg hover:bg-white/20 transition-colors"
           >
-            Se connecter
+            Essayer gratuitement
           </a>
         </div>
 
         <p className="mt-5 text-sm text-blue-200">
-          Démonstration personnalisée · Sans engagement · Réponse sous 24h
+          ✓ 7 jours d'essai &nbsp;·&nbsp; ✓ Sans carte bancaire &nbsp;·&nbsp; ✓ Démonstration sur demande
         </p>
 
         <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">

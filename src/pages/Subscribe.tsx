@@ -3,25 +3,28 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { motion } from 'framer-motion'
 
-const LEMON_URL = 'https://checkin-express.lemonsqueezy.com/checkout/buy/00847c55-3cff-475c-8c02-0c31c2b3cb02?checkout[custom][plan]=unique'
+const CONTACT_SUBJECT = encodeURIComponent('Activation de mon abonnement Check-in Express')
+const CONTACT_HREF = `mailto:perceptasn@gmail.com?subject=${CONTACT_SUBJECT}`
 
 export default function Subscribe() {
   const navigate = useNavigate()
   const [userEmail, setUserEmail] = useState<string | null>(null)
-  const [waiting, setWaiting] = useState(false)
+  const [hotelName, setHotelName] = useState<string | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) return
       setUserEmail(data.session.user.email ?? null)
 
-      // Redirect if active trial
       const { data: hotel } = await supabase
         .from('hotels')
-        .select('subscription_status, trial_end')
+        .select('subscription_status, trial_end, hotel_name')
         .eq('user_id', data.session.user.id)
         .single()
 
+      if (hotel?.hotel_name) setHotelName(hotel.hotel_name)
+
+      // Rediriger si l'essai est encore actif
       if (
         hotel?.subscription_status === 'trial' &&
         hotel.trial_end &&
@@ -29,31 +32,13 @@ export default function Subscribe() {
       ) {
         navigate('/dashboard', { replace: true })
       }
+
+      // Rediriger si l'abonnement est actif
+      if (['starter', 'business', 'active', 'unique'].includes(hotel?.subscription_status ?? '')) {
+        navigate('/dashboard', { replace: true })
+      }
     }).catch(() => {})
   }, [navigate])
-
-  const handleSubscribe = () => {
-    const url = userEmail
-      ? `${LEMON_URL}&checkout[email]=${encodeURIComponent(userEmail)}`
-      : LEMON_URL
-    window.open(url, '_blank')
-    setWaiting(true)
-  }
-
-  const handleRefresh = async () => {
-    const { data } = await supabase.auth.getSession()
-    if (!data.session) { navigate('/login'); return }
-    const { data: hotel } = await supabase
-      .from('hotels')
-      .select('subscription_status')
-      .eq('user_id', data.session.user.id)
-      .single()
-    if (['starter', 'business', 'active', 'unique'].includes(hotel?.subscription_status ?? '')) {
-      navigate('/dashboard')
-    } else {
-      alert('Paiement non encore détecté. Réessayez dans quelques secondes.')
-    }
-  }
 
   const features = [
     'Scans illimités',
@@ -64,6 +49,11 @@ export default function Subscribe() {
     'Conformité RGPD',
     'Support prioritaire',
   ]
+
+  const contactBody = encodeURIComponent(
+    `Bonjour,\n\nJe souhaite activer mon abonnement Check-in Express.\n\nÉtablissement : ${hotelName ?? '—'}\nEmail : ${userEmail ?? '—'}\n\nMerci de me contacter pour finaliser l'activation.\n\nCordialement`
+  )
+  const contactHrefFull = `mailto:perceptasn@gmail.com?subject=${CONTACT_SUBJECT}&body=${contactBody}`
 
   return (
     <div style={{
@@ -112,25 +102,23 @@ export default function Subscribe() {
                 fontSize: 13,
                 fontWeight: 700,
               }}>
-                Votre essai est terminé
+                Votre période d'essai est terminée
               </span>
             </div>
 
-            {/* Title */}
-            <h1 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, color: '#1e293b', margin: '0 0 20px' }}>
-              Check-in Express
+            <h1 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, color: '#1e293b', margin: '0 0 8px' }}>
+              Continuez avec Check-in Express
             </h1>
+            <p style={{ textAlign: 'center', color: '#64748b', fontSize: 14, margin: '0 0 24px', lineHeight: '1.5' }}>
+              Vos données sont conservées. Contactez-nous pour activer votre abonnement et reprendre immédiatement.
+            </p>
 
             {/* Price */}
             <div style={{ textAlign: 'center', marginBottom: 4 }}>
-              <span style={{ fontSize: 52, fontWeight: 900, color: '#1e3a8a', lineHeight: 1 }}>40 000 FCFA</span>
+              <span style={{ fontSize: 48, fontWeight: 900, color: '#1e3a8a', lineHeight: 1 }}>40 000 FCFA</span>
             </div>
-            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 14, marginBottom: 8 }}>
-              /mois
-            </div>
-            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12, marginBottom: 28 }}>
-              (~61 €)
-            </div>
+            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 14, marginBottom: 8 }}>/mois</div>
+            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12, marginBottom: 28 }}>(~61 €)</div>
 
             {/* Features */}
             <ul style={{ listStyle: 'none', margin: '0 0 28px', padding: 0 }}>
@@ -146,10 +134,10 @@ export default function Subscribe() {
               ))}
             </ul>
 
-            {/* CTA Button */}
-            <motion.button
-              onClick={handleSubscribe}
-              whileHover={{ scale: 1.03, boxShadow: '0 8px 28px rgba(30,58,138,0.35)', transition: { duration: 0.12 } }}
+            {/* CTA */}
+            <motion.a
+              href={contactHrefFull}
+              whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
               whileTap={{ scale: 0.97 }}
               style={{
                 display: 'block', width: '100%',
@@ -158,48 +146,44 @@ export default function Subscribe() {
                 padding: '16px', fontSize: 17, fontWeight: 800,
                 cursor: 'pointer', marginBottom: 12,
                 boxShadow: '0 6px 20px rgba(30,58,138,0.3)',
+                textAlign: 'center', textDecoration: 'none',
+                boxSizing: 'border-box',
               }}
             >
-              Souscrire maintenant
-            </motion.button>
+              📧 Activer mon abonnement
+            </motion.a>
 
-            {/* Security */}
-            <p style={{ textAlign: 'center', fontSize: 13, color: '#94A3B8', margin: 0 }}>
-              🔒 Paiement sécurisé via Lemon Squeezy · Annulation à tout moment
+            <p style={{ textAlign: 'center', fontSize: 13, color: '#94A3B8', margin: '0 0 16px' }}>
+              Réponse sous 24h · Activation immédiate · Données conservées
             </p>
 
-            {/* Refresh after payment */}
-            {waiting && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18 }}
-                style={{ marginTop: 20, padding: '14px', background: 'rgba(232,244,253,0.8)', borderRadius: 12, textAlign: 'center', border: '1px solid #bfdbfe' }}
-              >
-                <p style={{ color: '#1e3a8a', fontWeight: 600, margin: '0 0 10px', fontSize: 14 }}>
-                  Une fois votre paiement effectué :
-                </p>
-                <motion.button
-                  onClick={handleRefresh}
-                  whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
-                  whileTap={{ scale: 0.97 }}
-                  style={{
-                    background: 'linear-gradient(135deg, #1e3a8a, #4a90d9)',
-                    color: 'white', border: 'none', borderRadius: 10,
-                    padding: '10px 24px', fontSize: 14, fontWeight: 700, cursor: 'pointer',
-                  }}
+            {/* WhatsApp alternative */}
+            <div style={{
+              background: 'rgba(22,163,74,0.06)', border: '1px solid rgba(22,163,74,0.2)',
+              borderRadius: 12, padding: '14px 16px', textAlign: 'center',
+            }}>
+              <p style={{ margin: 0, fontSize: 13, color: '#166534' }}>
+                Ou contactez-nous directement sur{' '}
+                <a
+                  href="https://wa.me/221711279503?text=Bonjour%2C%20je%20souhaite%20activer%20mon%20abonnement%20Check-in%20Express."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#15803d', fontWeight: 700, textDecoration: 'underline' }}
                 >
-                  Actualiser mon accès
-                </motion.button>
-              </motion.div>
-            )}
+                  WhatsApp +221 71 127 95 03
+                </a>
+              </p>
+            </div>
           </div>
 
-          {/* Contact */}
+          {/* Déconnexion */}
           <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <a href="mailto:perceptasn@gmail.com" style={{ color: '#64748b', fontSize: 13, textDecoration: 'none' }}>
-              Des questions ? perceptasn@gmail.com
-            </a>
+            <button
+              onClick={() => { supabase.auth.signOut().then(() => { window.location.href = '/login' }) }}
+              style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              Se déconnecter
+            </button>
           </div>
         </motion.div>
       </div>
