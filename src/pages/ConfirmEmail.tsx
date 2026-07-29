@@ -3,30 +3,53 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BackButton from '../components/BackButton'
 
-async function createHotelForNewUser(userId: string, hotelName: string): Promise<void> {
-  // Vérifier si un hôtel existe déjà pour cet utilisateur
-  const { data: existing } = await supabase
+// Fallback client-side: cree l'hotel si le trigger PostgreSQL ne l'a pas fait
+// (hotel_name stocke dans user_metadata au moment du signUp)
+async function ensureHotelExists(userId: string, hotelName: string): Promise<void> {
+  console.log('[ConfirmEmail] ensureHotelExists — userId:', userId, '| hotelName:', hotelName)
+
+  // Verifier si le trigger a deja cree l'hotel
+  const { data: existing, error: lookupErr } = await supabase
     .from('hotels')
     .select('id')
     .eq('user_id', userId)
     .maybeSingle()
 
-  if (existing) return // Hôtel déjà créé (double-clic sur le lien par exemple)
+  if (lookupErr) {
+    console.warn('[ConfirmEmail] lookup error (non-bloquant):', lookupErr.message)
+  }
+
+  if (existing) {
+    console.log('[ConfirmEmail] hotel deja existant (cree par trigger) — id:', existing.id)
+    return
+  }
+
+  console.log('[ConfirmEmail] hotel absent — creation fallback client-side')
 
   const now = new Date()
   const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
 
-  const { error } = await supabase.from('hotels').insert({
-    user_id: userId,
-    hotel_name: hotelName,
-    subscription_status: 'trial',
-    trial_start: now.toISOString(),
-    trial_end: trialEnd.toISOString(),
-  })
+  const { data: created, error: insertErr } = await supabase
+    .from('hotels')
+    .insert({
+      user_id: userId,
+      hotel_name: hotelName,
+      subscription_status: 'trial',
+      trial_start: now.toISOString(),
+      trial_end: trialEnd.toISOString(),
+    })
+    .select('id')
+    .single()
 
-  if (error && error.code !== '23505') {
-    // 23505 = unique constraint : hôtel créé entre temps, pas grave
-    console.error('[ConfirmEmail] hotel insert error:', error)
+  if (insertErr) {
+    if (insertErr.code === '23505') {
+      // Unique constraint: cree entre temps (race condition), pas grave
+      console.log('[ConfirmEmail] hotel cree en parallele (23505), OK')
+    } else {
+      console.error('[ConfirmEmail] echec creation hotel:', insertErr.code, insertErr.message)
+    }
+  } else {
+    console.log('[ConfirmEmail] hotel cree en fallback — id:', created?.id)
   }
 }
 
@@ -38,17 +61,20 @@ const ConfirmEmail = () => {
 
   useEffect(() => {
     const confirmEmail = async () => {
+      console.log('[ConfirmEmail] debut de confirmation — hash:', window.location.hash.slice(0, 40), '| search:', window.location.search.slice(0, 80))
+
       const hashParams = new URLSearchParams(window.location.hash.substring(1))
-      const accessToken = hashParams.get('access_token')
+      const accessToken  = hashParams.get('access_token')
       const refreshToken = hashParams.get('refresh_token')
 
       const tokenHash = searchParams.get('token_hash')
-      const token = searchParams.get('token')
+      const token     = searchParams.get('token')
       const queryType = searchParams.get('type')
 
       try {
         // Cas 1 : access_token dans le hash (Supabase v1 / implicit flow)
         if (accessToken && refreshToken) {
+          console.log('[ConfirmEmail] cas 1 : setSession via hash tokens')
           const { error } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
@@ -58,6 +84,7 @@ const ConfirmEmail = () => {
 
         // Cas 2 : token_hash dans la query (PKCE flow — Supabase v2)
         else if (tokenHash) {
+          console.log('[ConfirmEmail] cas 2 : verifyOtp via token_hash')
           const { error } = await supabase.auth.verifyOtp({
             token_hash: tokenHash,
             type: 'email',
@@ -67,6 +94,7 @@ const ConfirmEmail = () => {
 
         // Cas 3 : token classique
         else if (token) {
+          console.log('[ConfirmEmail] cas 3 : verifyOtp via token classique')
           const { error } = await supabase.auth.verifyOtp({
             token,
             type: (queryType as any) || 'signup',
@@ -75,8 +103,9 @@ const ConfirmEmail = () => {
           if (error) throw error
         }
 
-        // Après vérification (ou si la session PKCE a déjà été échangée automatiquement)
+        // Lire la session apres verification
         const { data: { session } } = await supabase.auth.getSession()
+        console.log('[ConfirmEmail] session apres verification — user.id:', session?.user?.id ?? 'null', '| email_confirmed_at:', session?.user?.email_confirmed_at ?? 'null')
 
         if (!session?.user?.email_confirmed_at) {
           setStatus('error')
@@ -84,17 +113,23 @@ const ConfirmEmail = () => {
           return
         }
 
-        // Créer l'hôtel automatiquement si un nom est stocké dans les métadonnées
+        // Le trigger PostgreSQL a deja cree l'hotel.
+        // ensureHotelExists sert de filet de securite si le trigger n'est pas installe.
         const hotelName = session.user.user_metadata?.hotel_name as string | undefined
+        console.log('[ConfirmEmail] hotel_name dans metadata:', hotelName ?? '(absent)')
+
         if (hotelName) {
-          await createHotelForNewUser(session.user.id, hotelName)
+          await ensureHotelExists(session.user.id, hotelName)
+        } else {
+          console.warn('[ConfirmEmail] pas de hotel_name en metadata — l\'hotel devra etre cree manuellement')
         }
 
+        console.log('[ConfirmEmail] succes — redirection vers /dashboard dans 1200ms')
         setStatus('success')
         setTimeout(() => navigate('/dashboard', { replace: true }), 1200)
 
       } catch (err: any) {
-        console.error('[ConfirmEmail] error:', err)
+        console.error('[ConfirmEmail] erreur:', err)
         setStatus('error')
         setErrorMsg(err?.message || 'Erreur lors de la confirmation')
       }
