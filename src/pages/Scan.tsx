@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { supabase } from '../lib/supabase'
 import type { OCRData } from '../types/ocr'
 import AutoScanCamera from '../components/AutoScanCamera'
@@ -158,7 +159,12 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="min-h-screen bg-slate-50"
+    >
       <header className="h-16 px-4 md:px-8 flex flex-col items-center justify-center">
         <div className="w-full text-center">
           <h1 className="text-xl md:text-2xl font-bold text-gray-900">
@@ -189,20 +195,24 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
               Retournez la carte pour scanner le verso
             </p>
             <div className="w-full space-y-4">
-              <button
+              <motion.button
                 type="button"
                 onClick={handleStartVerso}
+                whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
+                whileTap={{ scale: 0.97 }}
                 className="w-full md:w-auto px-8 h-14 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors font-medium text-lg flex items-center justify-center gap-2"
               >
                 Scanner le verso
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={handleSkipVerso}
+                whileHover={{ scale: 1.02, transition: { duration: 0.12 } }}
+                whileTap={{ scale: 0.97 }}
                 className="w-full md:w-auto px-8 h-12 rounded-full bg-white border border-gray-400 text-gray-700 hover:bg-gray-50 transition-colors font-medium"
               >
                 Passer le verso
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -280,6 +290,6 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
           />
         )}
       </main>
-    </div>
+    </motion.div>
   )
 }

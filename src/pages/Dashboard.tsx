@@ -213,49 +213,29 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const trialBanner = useMemo(() => {
     if (profile?.status !== 'trial' || daysLeft <= 0) return null
 
-    const text = `Il vous reste ${daysLeft} jour${daysLeft > 1 ? 's' : ''} · 10 scans · Fiches PDF incluses`
-
+    let text: string
     let className: string
-    if (daysLeft > 3) {
+    let pulse = false
+
+    if (daysLeft >= 3) {
+      text = `Il vous reste ${daysLeft} jours d'essai`
       className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-green-50 border-green-200 text-green-700'
-    } else if (daysLeft >= 2) {
-      className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-orange-50 border-orange-200 text-orange-700'
+    } else if (daysLeft === 2) {
+      text = 'Votre essai se termine bientôt !'
+      className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-yellow-50 border-yellow-200 text-yellow-700'
     } else {
+      text = 'Dernier jour d\'essai !'
       className = 'border rounded-lg px-4 py-3 text-center text-sm font-medium mb-4 bg-red-50 border-red-200 text-red-700'
+      pulse = true
     }
 
-    return { className, text }
+    return { className, text, pulse }
   }, [profile, daysLeft])
 
   // Handle different subscription statuses
   if (profile?.status === 'expired') {
-    return (
-      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
-        {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Compte désactivé 🔒
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Votre accès a expiré. Contactez l'administrateur pour réactiver votre compte.
-          </p>
-
-          <a
-            href="mailto:contact@percepta.io"
-            className="block w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors mb-4"
-          >
-            📧 Contacter l'administrateur
-          </a>
-
-          <button
-            onClick={() => setShowLogout(true)}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </div>
-    )
+    navigate('/subscribe', { replace: true })
+    return null
   }
 
   if (profile?.status === 'suspended') {
@@ -290,35 +270,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     )
   }
 
-  // If trial is expired, show blocking page — calcul direct pour éviter la race condition avec daysLeft
+  // If trial is expired — redirect to subscribe
   if (profile?.status === 'trial' && (!profile.trial_end || new Date(profile.trial_end) <= new Date())) {
-    return (
-      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
-        {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
-        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Accès expiré 🔒
-          </h1>
-          <p className="text-gray-600 mb-8 leading-relaxed">
-            Votre accès a expiré. Contactez l'administrateur pour renouveler votre compte.
-          </p>
-
-          <a
-            href="mailto:contact@percepta.io"
-            className="block w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#162f6b] transition-colors mb-4"
-          >
-            📧 Contacter l'administrateur
-          </a>
-
-          <button
-            onClick={() => setShowLogout(true)}
-            className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </div>
-    )
+    navigate('/subscribe', { replace: true })
+    return null
   }
 
   // Si onboarding est nécessaire, afficher le formulaire
@@ -369,17 +324,33 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 return
               }
 
-              const { error } = await supabase
+              const now = new Date()
+              const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+              const { error: insertError } = await supabase
                 .from('hotels')
-                .upsert({
+                .insert({
                   user_id: session.user.id,
                   hotel_name: hotelName,
-                  phone: phone
-                }, { onConflict: 'user_id' })
+                  phone: phone,
+                  subscription_status: 'trial',
+                  trial_start: now.toISOString(),
+                  trial_end: trialEnd.toISOString(),
+                })
 
-              if (error) {
-                console.error('Erreur:', error)
-                alert('Erreur: ' + error.message)
+              if (insertError?.code === '23505') {
+                // Hotel already exists — just update name/phone
+                const { error: updateError } = await supabase
+                  .from('hotels')
+                  .update({ hotel_name: hotelName, phone: phone })
+                  .eq('user_id', session.user.id)
+                if (updateError) {
+                  console.error('Erreur:', updateError)
+                  alert('Erreur: ' + updateError.message)
+                  return
+                }
+              } else if (insertError) {
+                console.error('Erreur:', insertError)
+                alert('Erreur: ' + insertError.message)
                 return
               }
 
@@ -529,9 +500,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </div>
 
         {trialBanner && (
-          <div className={trialBanner.className}>
+          <motion.div
+            className={trialBanner.className}
+            animate={trialBanner.pulse ? { opacity: [1, 0.75, 1] } : {}}
+            transition={trialBanner.pulse ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : {}}
+          >
             {trialBanner.text}
-          </div>
+          </motion.div>
         )}
 
         {/* Carte de bienvenue — visible au premier login, disparaît après dismiss */}

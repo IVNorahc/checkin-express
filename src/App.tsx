@@ -25,6 +25,8 @@ import CGU from './pages/CGU'
 import Confidentialite from './pages/Confidentialite'
 import MentionsLegales from './pages/MentionsLegales'
 import LandingPage from './pages/LandingPage'
+import Register from './pages/Register'
+import Subscribe from './pages/Subscribe'
 import Layout from './components/Layout'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
@@ -506,6 +508,8 @@ function AppContent() {
       <Routes>
         {/* ── Public routes ──────────────────────────────────────────────────── */}
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/subscribe" element={<Subscribe />} />
         <Route path="/confirm-email" element={<><BackButton /><ConfirmEmail /></>} />
         <Route path="/confirm-email-pending" element={<><BackButton /><ConfirmEmail /></>} />
         <Route path="/cgu" element={<><BackButton /><CGU /></>} />

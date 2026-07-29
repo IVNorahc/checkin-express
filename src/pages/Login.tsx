@@ -149,9 +149,9 @@ export default function Login() {
       <div className="bg-overlay" style={{minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center"}}>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
           style={{
             background: "rgba(255,255,255,0.95)",
             backdropFilter: "blur(1px)",
@@ -166,9 +166,9 @@ export default function Login() {
 
           <div className="flex flex-col items-center mb-4">
             <motion.img
-              initial={{ scale: 0.8, opacity: 0 }}
+              initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
               src="/percepta-logo.png"
               alt="Check-in Express by Percepta"
               className="h-24 w-auto object-contain mx-auto mb-2"
@@ -265,9 +265,11 @@ export default function Login() {
                 Se souvenir de moi
               </label>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={isLoading}
+                whileHover={!isLoading ? { scale: 1.03, transition: { duration: 0.12 } } : {}}
+                whileTap={!isLoading ? { scale: 0.97 } : {}}
                 style={{
                   background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
                   color: "white",
@@ -279,7 +281,6 @@ export default function Login() {
                   border: "none",
                   fontSize: "15px",
                   cursor: "pointer",
-                  transition: "all 0.3s ease"
                 }}
               >
                 {isLoading ? (
@@ -298,7 +299,7 @@ export default function Login() {
                 ) : (
                   'Se connecter'
                 )}
-              </button>
+              </motion.button>
             </form>
           ) : (
             <>
@@ -411,6 +412,16 @@ export default function Login() {
             <span style={{color: "#64748b", fontSize:"12px"}}>🔒 Sécurisé</span>
             <span style={{color: "#64748b", fontSize:"12px"}}>🇪🇺 RGPD</span>
             <span style={{color: "#64748b", fontSize:"12px"}}>⚡ Rapide</span>
+          </div>
+
+          <div style={{textAlign: "center", marginTop: "14px"}}>
+            <button
+              type="button"
+              onClick={() => window.location.href = '/register'}
+              style={{background: "none", border: "none", color: "#4a90d9", fontWeight: "600", fontSize: "14px", cursor: "pointer"}}
+            >
+              Pas encore de compte ? S'inscrire →
+            </button>
           </div>
 
         </motion.div>
