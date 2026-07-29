@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { getDB, initDB, type Client } from '../lib/db'
+import { theme } from '../theme'
 import { generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 type DashboardProps = {
@@ -235,7 +236,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
   if (profile?.status === 'suspended') {
     return (
-      <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FDF6EA] flex items-center justify-center p-4">
         {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
         <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">
@@ -248,7 +249,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <div className="mb-8">
             <a 
               href="mailto:contact@percepta.io" 
-              className="inline-flex items-center justify-center w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#1e40af] transition-colors"
+              className="inline-flex items-center justify-center w-full bg-[#064E3B] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#053C2E] transition-colors"
             >
               📧 Contactez-nous : contact@percepta.io
             </a>
@@ -274,7 +275,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   // Si onboarding est nécessaire, afficher le formulaire
   if (needsOnboarding && session) {
     return (
-      <div className="min-h-screen bg-[#e8f4fd] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FDF6EA] flex items-center justify-center p-4">
         <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full">
           <div className="text-center mb-6">
             <img
@@ -347,7 +348,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 type="text"
                 name="hotelName"
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
                 placeholder="Ex: Hôtel de la Plage"
               />
             </div>
@@ -360,14 +361,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 type="tel"
                 name="phone"
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#064E3B]"
                 placeholder="Ex: +221 33 123 45 67"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#1e40af] transition-colors"
+              className="w-full bg-[#064E3B] text-white py-3 px-6 rounded-lg font-semibold hover:bg-[#053C2E] transition-colors"
             >
               Commencer avec Check-in Express
             </button>
@@ -378,7 +379,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#FDF6EA]">
       {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
       <header className="flex items-center justify-between px-4 md:px-8 py-2 bg-white shadow-sm">
             <div className="flex items-center gap-2">
@@ -387,7 +388,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 alt="Check-in Express by Percepta"
                 className="h-8 w-auto object-contain"
               />
-              <span className="font-bold text-[#1e3a8a] text-sm hidden sm:block">
+              <span className="font-bold text-[#064E3B] text-sm hidden sm:block">
                 Check-in Express
               </span>
             </div>
@@ -408,7 +409,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 onClick={handleRefresh}
                 disabled={isRefreshing}
                 title="Actualiser"
-                className="text-slate-500 hover:text-blue-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                className="text-slate-500 hover:text-[#064E3B] p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
               >
                 <span className={isRefreshing ? 'animate-spin inline-block' : 'inline-block'}>↻</span>
               </button>
@@ -426,14 +427,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 type="button"
                 onClick={() => navigate('/parametres')}
                 title="Paramètres"
-                className="text-slate-600 hover:text-blue-700 px-2 py-1.5 rounded-lg text-sm hover:bg-slate-100 transition-colors"
+                className="text-slate-600 hover:text-[#064E3B] px-2 py-1.5 rounded-lg text-sm hover:bg-slate-100 transition-colors"
               >
                 ⚙️
               </button>
               <button
                 onClick={() => setShowLogout(true)}
                 type="button"
-                className="bg-[#06b6d4] text-white px-3 py-1.5 rounded-lg text-sm font-medium"
+                className="bg-[#10855F] text-white px-3 py-1.5 rounded-lg text-sm font-medium"
               >
                 Déconnexion
               </button>
@@ -486,10 +487,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
         {/* Carte de bienvenue — visible au premier login, disparaît après dismiss */}
         {!welcomeDismissed && lastClients.length === 0 && profile !== null && (
-          <div className="bg-white border border-blue-100 rounded-xl shadow-sm p-5 mb-6">
+          <div className="bg-white border border-[#E5D9BF] rounded-xl shadow-sm p-5 mb-6">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-lg font-bold text-blue-900">
+                <h2 className="text-lg font-bold text-[#0A2E23]">
                   Bienvenue sur Check-in Express ! 👋
                 </h2>
                 <p className="text-sm text-slate-500 mt-0.5">
@@ -512,8 +513,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 { step: '2', icon: '✏️', title: 'Vérifiez les données', desc: "L'OCR remplit le formulaire automatiquement — corrigez si besoin" },
                 { step: '3', icon: '🖊️', title: 'Faites signer & générez', desc: 'Le client signe sur l\'écran, la fiche PDF est créée instantanément' },
               ].map(({ step, icon, title, desc }) => (
-                <div key={step} className="flex gap-3 bg-slate-50 rounded-lg p-3">
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#1e3a8a] text-white text-xs font-bold flex items-center justify-center">
+                <div key={step} className="flex gap-3 bg-[#FDF6EA] rounded-lg p-3">
+                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-[#064E3B] text-white text-xs font-bold flex items-center justify-center">
                     {step}
                   </span>
                   <div>
@@ -526,12 +527,12 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <p className="text-xs text-slate-400">
-                💡 Besoin d'aide ? <a href="mailto:contact@percepta.io" className="text-[#06b6d4] hover:underline">contact@percepta.io</a>
+                💡 Besoin d'aide ? <a href="mailto:contact@percepta.io" className="text-[#10855F] hover:underline">contact@percepta.io</a>
               </p>
               <button
                 type="button"
                 onClick={() => { dismissWelcome(); navigate('/scanner') }}
-                className="w-full sm:w-auto bg-[#1e3a8a] text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-[#1e40af] transition-colors"
+                className="w-full sm:w-auto bg-[#064E3B] text-white text-sm font-bold px-5 py-2.5 rounded-lg hover:bg-[#053C2E] transition-colors"
               >
                 📸 Faire mon premier scan
               </button>
@@ -546,13 +547,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             style={{
-              background: "linear-gradient(135deg, #06b6d4, #3b82f6)",
+              background: theme.gradients.cta,
               borderRadius: "16px",
               padding: "18px 40px",
               fontSize: "18px",
               fontWeight: "800",
-              boxShadow: "0 8px 24px rgba(6,182,212,0.35)",
-              color: "white",
+              boxShadow: theme.shadow.gold,
+              color: theme.colors.primary,
               border: "none",
               cursor: "pointer",
               minWidth: "280px"
@@ -566,7 +567,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <button
             type="button"
             onClick={() => navigate('/fiches')}
-            className="flex-1 bg-[#06b6d4] hover:bg-[#0891b2] text-white py-3 px-4 rounded-xl font-semibold text-sm"
+            className="flex-1 bg-[#10855F] hover:bg-[#0A6B52] text-white py-3 px-4 rounded-xl font-semibold text-sm"
           >
             Fiche de contrôle
           </button>
@@ -579,9 +580,9 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           animate="show"
         >
           {[
-            { icon: '📅', value: scansToday,      label: "Scans aujourd'hui", border: 'border-blue-100',  text: 'text-blue-700'  },
+            { icon: '📅', value: scansToday,      label: "Scans aujourd'hui", border: 'border-[#E5D9BF]',  text: 'text-[#064E3B]'  },
             { icon: '🛎',  value: clientsPresents, label: 'Présents ce soir',  border: 'border-green-100', text: 'text-green-700' },
-            { icon: '📊', value: scansThisMonth,  label: 'Scans ce mois',     border: 'border-blue-100',  text: 'text-blue-700'  },
+            { icon: '📊', value: scansThisMonth,  label: 'Scans ce mois',     border: 'border-[#E5D9BF]',  text: 'text-[#064E3B]'  },
           ].map(({ icon, value, label, border, text }) => (
             <motion.div
               key={label}
@@ -596,19 +597,19 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </motion.div>
 
         <section style={{
-          background: "rgba(232,244,253,0.60)",
+          background: "rgba(253,246,234,0.60)",
           backdropFilter: "blur(1px)",
-          border: "1px solid rgba(191,219,254,0.5)",
+          border: `1px solid ${theme.colors.border}`,
           borderRadius: "16px",
           padding: "24px"
         }}>
-          <h2 style={{fontSize: "18px", fontWeight: "bold", color: "#1e3a8a", marginBottom: "16px"}}>
+          <h2 style={{fontSize: "18px", fontWeight: "bold", color: theme.colors.primary, marginBottom: "16px"}}>
             Derniers clients scannés
           </h2>
           {lastClients.length === 0 ? (
             <div className="py-8 px-4 text-center">
               <div className="text-5xl mb-3">🏨</div>
-              <h3 className="text-base font-bold text-blue-900 mb-1">
+              <h3 className="text-base font-bold text-[#0A2E23] mb-1">
                 Aucun check-in pour l'instant
               </h3>
               <p className="text-sm text-slate-500 mb-6">
@@ -621,8 +622,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                   { n: '2', label: 'Vérifiez et faites signer' },
                   { n: '3', label: 'La fiche PDF est générée' },
                 ].map(({ n, label }) => (
-                  <div key={n} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2 flex-1">
-                    <span className="w-6 h-6 rounded-full bg-[#1e3a8a] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  <div key={n} className="flex items-center gap-2 bg-[#FDF6EA] rounded-lg px-3 py-2 flex-1">
+                    <span className="w-6 h-6 rounded-full bg-[#064E3B] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                       {n}
                     </span>
                     <span className="text-xs text-slate-700 font-medium">{label}</span>
@@ -633,7 +634,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               <button
                 type="button"
                 onClick={() => navigate('/scanner')}
-                className="bg-gradient-to-br from-[#1e3a8a] to-[#06b6d4] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow"
+                className="bg-gradient-to-br from-[#064E3B] to-[#10855F] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md hover:shadow-lg transition-shadow"
               >
                 📸 Démarrer mon premier scan
               </button>
@@ -694,7 +695,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 key={path}
                 type="button"
                 onClick={() => navigate(path)}
-                className="text-[#06b6d4] hover:text-[#1e3a8a] text-sm text-center py-1 transition-colors"
+                className="text-[#10855F] hover:text-[#064E3B] text-sm text-center py-1 transition-colors"
               >
                 {label}
               </button>
@@ -717,7 +718,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 <button
                   type="button"
                   onClick={() => navigate(path)}
-                  className="text-[#06b6d4] hover:text-[#1e3a8a] hover:underline text-sm px-1 py-0.5 transition-colors"
+                  className="text-[#10855F] hover:text-[#064E3B] hover:underline text-sm px-1 py-0.5 transition-colors"
                 >
                   {label}
                 </button>

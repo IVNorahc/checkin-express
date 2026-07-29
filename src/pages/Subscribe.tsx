@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { motion } from 'framer-motion'
-import { GRAD_CTA, ACCENT, SUCCESS } from '../theme'
+import { theme } from '../theme'
 
 const LEMON_URL = "https://checkin-express.lemonsqueezy.com/checkout/buy/00847c55-3cff-475c-8c02-0c31c2b3cb02?checkout[custom][plan]=unique"
 
@@ -54,7 +54,7 @@ export default function Subscribe() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #EFF6FF, #E0F2FE)',
+      background: theme.gradients.cream,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -74,18 +74,18 @@ export default function Subscribe() {
 
         {/* Card */}
         <div style={{
-          background: '#fff',
-          border: `2px solid ${ACCENT}`,
+          background: theme.colors.surface,
+          border: `2px solid ${theme.colors.primary}`,
           borderRadius: 24,
           padding: '36px 32px',
-          boxShadow: '0 8px 40px rgba(6,182,212,0.18)',
+          boxShadow: theme.shadow.lg,
         }}>
           {/* Badge */}
           <div style={{ textAlign: 'center', marginBottom: 20 }}>
             <span style={{
               display: 'inline-block',
-              background: '#FEF3C7',
-              color: '#92400E',
+              background: theme.colors.cream,
+              color: theme.colors.primary,
               borderRadius: 20,
               padding: '5px 16px',
               fontSize: 13,
@@ -96,14 +96,14 @@ export default function Subscribe() {
           </div>
 
           {/* Title */}
-          <h1 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, color: '#0F172A', margin: '0 0 20px' }}>
+          <h1 style={{ textAlign: 'center', fontSize: 26, fontWeight: 900, color: theme.colors.textDark, margin: '0 0 20px' }}>
             Check-in Express
           </h1>
 
           {/* Price */}
           <div style={{ textAlign: 'center', marginBottom: 6 }}>
-            <span style={{ fontSize: 52, fontWeight: 900, color: '#1e3a8a', lineHeight: 1 }}>40 000 FCFA</span>
-            <span style={{ fontSize: 18, color: '#64748B', marginLeft: 4 }}>/mois</span>
+            <span style={{ fontSize: 52, fontWeight: 900, color: theme.colors.primary, lineHeight: 1 }}>40 000 FCFA</span>
+            <span style={{ fontSize: 18, color: theme.colors.textMuted, marginLeft: 4 }}>/mois</span>
           </div>
           <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 14, marginBottom: 28 }}>
             ≈ 61 € / mois
@@ -117,11 +117,11 @@ export default function Subscribe() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '9px 0',
-                borderBottom: '1px solid #F1F5F9',
+                borderBottom: `1px solid ${theme.colors.border}`,
                 fontSize: 15,
-                color: '#1e293b',
+                color: theme.colors.textDark,
               }}>
-                <span style={{ color: SUCCESS, fontWeight: 700, flexShrink: 0 }}>✓</span>
+                <span style={{ color: theme.colors.success, fontWeight: 700, flexShrink: 0 }}>✓</span>
                 {f}
               </li>
             ))}
@@ -130,13 +130,13 @@ export default function Subscribe() {
           {/* CTA Button */}
           <motion.button
             onClick={handleSubscribe}
-            whileHover={{ scale: 1.02, boxShadow: '0 12px 30px rgba(245,158,11,.4)', transition: { duration: 0.12 } }}
+            whileHover={{ scale: 1.02, boxShadow: theme.shadow.gold, transition: { duration: 0.12 } }}
             whileTap={{ scale: 0.97 }}
             style={{
               display: 'block',
               width: '100%',
-              background: GRAD_CTA,
-              color: '#fff',
+              background: theme.gradients.cta,
+              color: theme.colors.primary,
               border: 'none',
               borderRadius: 14,
               padding: '16px',
@@ -144,7 +144,7 @@ export default function Subscribe() {
               fontWeight: 800,
               cursor: 'pointer',
               marginBottom: 12,
-              boxShadow: '0 6px 20px rgba(245,158,11,.3)',
+              boxShadow: '0 6px 20px rgba(201,162,39,.3)',
             }}
           >
             Souscrire maintenant
@@ -161,16 +161,16 @@ export default function Subscribe() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18 }}
-              style={{ marginTop: 20, padding: '14px', background: '#EFF6FF', borderRadius: 12, textAlign: 'center' }}
+              style={{ marginTop: 20, padding: '14px', background: theme.colors.creamLight, borderRadius: 12, textAlign: 'center', border: `1px solid ${theme.colors.border}` }}
             >
-              <p style={{ color: '#1e3a8a', fontWeight: 600, margin: '0 0 10px', fontSize: 14 }}>
+              <p style={{ color: theme.colors.primary, fontWeight: 600, margin: '0 0 10px', fontSize: 14 }}>
                 Une fois votre paiement effectué :
               </p>
               <button
                 onClick={handleRefresh}
                 style={{
-                  background: '#1e3a8a',
-                  color: '#fff',
+                  background: theme.gradients.button,
+                  color: theme.colors.cream,
                   border: 'none',
                   borderRadius: 10,
                   padding: '10px 24px',
@@ -189,7 +189,7 @@ export default function Subscribe() {
         <div style={{ textAlign: 'center', marginTop: 20 }}>
           <a
             href="mailto:perceptasn@gmail.com"
-            style={{ color: '#94A3B8', fontSize: 13, textDecoration: 'none' }}
+            style={{ color: theme.colors.textMuted, fontSize: 13, textDecoration: 'none' }}
           >
             Des questions ? perceptasn@gmail.com
           </a>

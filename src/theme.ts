@@ -1,13 +1,35 @@
-export const PRIMARY       = '#1e3a8a'
-export const PRIMARY_LIGHT = '#3b82f6'
-export const ACCENT        = '#06b6d4'
-export const ACCENT_GLOW   = '#22d3ee'
-export const HIGHLIGHT     = '#f59e0b'
-export const SUCCESS       = '#10b981'
-export const BG_LIGHT      = '#f0f9ff'
-export const TEXT_DARK     = '#0f172a'
-export const TEXT_MUTED    = '#64748b'
-
-export const GRAD_HERO = 'linear-gradient(135deg, #1e3a8a, #3b82f6, #06b6d4)'
-export const GRAD_BTN  = 'linear-gradient(135deg, #06b6d4, #3b82f6)'
-export const GRAD_CTA  = 'linear-gradient(135deg, #f59e0b, #fb923c)'
+export const theme = {
+  colors: {
+    primary:      '#064E3B',
+    primaryHover: '#053C2E',
+    primaryLight: '#0A6B52',
+    accent:       '#10855F',
+    cream:        '#F8E7C9',
+    creamLight:   '#FDF6EA',
+    creamDark:    '#EBD4A9',
+    gold:         '#C9A227',
+    goldLight:    '#E0BE55',
+    surface:      '#FFFFFF',
+    border:       '#E5D9BF',
+    textDark:     '#0A2E23',
+    textMuted:    '#6B7C74',
+    success:      '#10855F',
+    warning:      '#C9A227',
+    danger:       '#B45309',
+  },
+  gradients: {
+    hero:    'linear-gradient(135deg, #064E3B, #0A6B52)',
+    button:  'linear-gradient(135deg, #064E3B, #10855F)',
+    cta:     'linear-gradient(135deg, #C9A227, #E0BE55)',
+    surface: 'linear-gradient(160deg, #FFFFFF, #FDF6EA)',
+    cream:   'linear-gradient(135deg, #F8E7C9, #FDF6EA)',
+  },
+  radius: { sm: '10px', md: '16px', lg: '20px', xl: '28px', pill: '999px' },
+  shadow: {
+    sm:   '0 2px 8px rgba(6,78,59,0.06)',
+    md:   '0 8px 24px rgba(6,78,59,0.10)',
+    lg:   '0 20px 48px rgba(6,78,59,0.16)',
+    glow: '0 8px 32px rgba(6,78,59,0.28)',
+    gold: '0 8px 28px rgba(201,162,39,0.35)',
+  },
+}
