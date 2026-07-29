@@ -56,7 +56,13 @@ interface RevenueKPIs {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const MOYENS = ['Wave', 'Orange Money', 'Virement', 'Espèces', 'Autre'] as const
+const MOYENS: { value: string; label: string }[] = [
+  { value: 'Wave',         label: 'Wave' },
+  { value: 'Orange Money', label: 'Orange Money' },
+  { value: 'Virement',     label: 'Virement' },
+  { value: 'Especes',      label: 'Espèces' },
+  { value: 'Autre',        label: 'Autre' },
+]
 
 function fmtFCFA(n: number): string {
   return new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'
@@ -504,7 +510,7 @@ export default function AdminPaiements() {
                       required
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#1e3a8a]"
                     >
-                      {MOYENS.map(m => <option key={m} value={m}>{m}</option>)}
+                      {MOYENS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </div>
 
@@ -668,14 +674,18 @@ const MOYEN_COLORS: Record<string, string> = {
   'Wave':         'bg-blue-100 text-blue-700',
   'Orange Money': 'bg-orange-100 text-orange-700',
   'Virement':     'bg-indigo-100 text-indigo-700',
-  'Espèces':      'bg-green-100 text-green-700',
+  'Especes':      'bg-green-100 text-green-700',
   'Autre':        'bg-gray-100 text-gray-600',
+}
+
+const MOYEN_LABELS: Record<string, string> = {
+  'Especes': 'Espèces',
 }
 
 function MoyenBadge({ moyen }: { moyen: string }) {
   return (
     <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${MOYEN_COLORS[moyen] ?? 'bg-gray-100 text-gray-600'}`}>
-      {moyen}
+      {MOYEN_LABELS[moyen] ?? moyen}
     </span>
   )
 }
