@@ -42,7 +42,7 @@ const FAQ_ITEMS: FaqItem[] = [
     icon: '💳',
     question: "Comment changer mon abonnement ?",
     answer:
-      "Allez dans Paramètres puis cliquez sur « Gérer mon abonnement ». Vous serez redirigé vers Lemon Squeezy où vous pouvez passer au plan supérieur, modifier votre cycle de facturation ou annuler votre abonnement. Les changements prennent effet immédiatement.",
+      "Contactez-nous par email à perceptasn@gmail.com (objet : « Activation de mon abonnement Check-in Express ») ou via WhatsApp au +221 71 127 95 03. Nous activons votre abonnement sous 24 heures.",
   },
   {
     id: 6,

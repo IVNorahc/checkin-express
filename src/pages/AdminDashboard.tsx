@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Building2, Users, Camera, TrendingUp, Clock, AlertCircle, BarChart2, Settings } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import { formatFCFA } from '../utils/currency'
 
 // ── API helper ─────────────────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ interface DetailedKPIs {
   business: number
   todayScans: number
   monthScans: number
-  monthlyRevenue: string
+  monthlyRevenue: number
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -416,10 +417,10 @@ const AdminDashboard: React.FC = () => {
             />
             <KPICard
               title="Revenus/mois"
-              value={kpis ? `${kpis.monthlyRevenue} €` : '— €'}
+              value={kpis ? formatFCFA(kpis.monthlyRevenue) : '— FCFA'}
               icon={<TrendingUp className="w-5 h-5" />}
               color="emerald"
-              sub="Starter 49,99 € · Business 89,99 €"
+              sub="40 000 FCFA × abonnés actifs"
               loading={kpisLoading}
             />
           </div>

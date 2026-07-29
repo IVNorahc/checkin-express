@@ -170,7 +170,7 @@ serve(async (req: Request) => {
           business,
           todayScans: todayScans ?? 0,
           monthScans: monthScans ?? 0,
-          monthlyRevenue: (starter * 49.99 + business * 89.99).toFixed(2),
+          monthlyRevenue: (starter + business) * 40000,
         })
       }
 

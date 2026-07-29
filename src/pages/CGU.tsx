@@ -135,8 +135,7 @@ export default function CGU() {
             </p>
             <ul>
               <li><strong>Essai gratuit</strong> : 7 jours, accès complet, sans carte bancaire requise ;</li>
-              <li><strong>Starter</strong> : 49,99 €/mois — 200 scans/mois inclus ;</li>
-              <li><strong>Business</strong> : 89,99 €/mois — scans illimités.</li>
+              <li><strong>Check-in Express</strong> : 40 000 FCFA/mois — scans illimités, toutes fonctionnalités incluses.</li>
             </ul>
             <p>
               Le paiement est mensuel, prélevé à date anniversaire de la souscription. En cas de

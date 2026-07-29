@@ -117,8 +117,7 @@ export default function Subscribe() {
             <div style={{ textAlign: 'center', marginBottom: 4 }}>
               <span style={{ fontSize: 48, fontWeight: 900, color: '#1e3a8a', lineHeight: 1 }}>40 000 FCFA</span>
             </div>
-            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 14, marginBottom: 8 }}>/mois</div>
-            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12, marginBottom: 28 }}>(~61 €)</div>
+            <div style={{ textAlign: 'center', color: '#94A3B8', fontSize: 14, marginBottom: 28 }}>/mois</div>
 
             {/* Features */}
             <ul style={{ listStyle: 'none', margin: '0 0 28px', padding: 0 }}>
