@@ -264,20 +264,20 @@ function PendingSetupScreen() {
         padding: "48px 40px",
         textAlign: "center",
         boxShadow: "0 20px 60px rgba(30,58,138,0.15)",
-        maxWidth: "420px",
+        maxWidth: "440px",
         width: "100%",
         margin: "16px"
       }}>
-        <div style={{ fontSize: "48px", marginBottom: "16px" }}>⏳</div>
+        <div style={{ fontSize: "48px", marginBottom: "16px" }}>🔐</div>
         <h2 style={{ color: "#1e3a8a", fontWeight: 800, fontSize: "22px", margin: "0 0 12px" }}>
-          Compte en attente
+          Votre accès n'est pas encore activé
         </h2>
         <p style={{ color: "#64748b", fontSize: "15px", lineHeight: "1.6", margin: "0 0 24px" }}>
-          Votre compte est en attente de configuration.<br />
-          Contactez l'administrateur pour activer votre accès.
+          Votre compte a bien été créé, mais il doit être rattaché à un établissement avant de pouvoir être utilisé.
+          Contactez-nous et nous l'activons rapidement.
         </p>
         <a
-          href="mailto:contact@percepta.io"
+          href="mailto:perceptasn@gmail.com?subject=Activation%20de%20mon%20compte%20Check-in%20Express"
           style={{
             display: "inline-block",
             background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
