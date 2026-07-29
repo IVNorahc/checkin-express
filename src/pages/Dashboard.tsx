@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import {
   Camera, ClipboardList, Calendar, Users, BarChart3,
   Settings, RefreshCw, Wifi, WifiOff, LogOut,
@@ -43,11 +43,11 @@ function Sk({ className = '' }: { className?: string }) {
 }
 
 // ─── Framer-motion variants ───────────────────────────────────────────────────
-const cardIn = {
+const cardIn: Variants = {
   hidden: { opacity: 0, y: 14 },
   show:   { opacity: 1, y: 0,  transition: { duration: 0.32, ease: 'easeOut' } },
 }
-const stagger = { show: { transition: { staggerChildren: 0.05 } } }
+const stagger: Variants = { show: { transition: { staggerChildren: 0.05 } } }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Dashboard({ onRequireLogin }: DashboardProps) {
@@ -409,7 +409,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           initial="hidden"
           animate="show"
         >
-          {stats.map(({ icon: Icon, value, label, color, bg }, i) => (
+          {stats.map(({ icon: Icon, value, label, color, bg }) => (
             <motion.div
               key={label}
               variants={prefersReduced ? {} : cardIn}
