@@ -8,6 +8,7 @@
   type MouseEvent,
   type TouchEvent,
 } from 'react'
+import { motion } from 'framer-motion'
 import { jsPDF } from 'jspdf'
 import { supabase } from '../lib/supabase'
 import { getDB, initDB } from '../lib/db'
@@ -657,7 +658,12 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
 
   return (
     <div className="min-h-screen py-4 sm:py-8 px-4">
-      <div className="max-w-3xl mx-auto bg-white shadow-md rounded-xl p-4 sm:p-6 lg:p-8 border border-[#e2e8f0]">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="max-w-3xl mx-auto bg-white shadow-md rounded-xl p-4 sm:p-6 lg:p-8 border border-[#e2e8f0]"
+      >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1e3a8a]">Confirmation des données</h1>
           <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs sm:text-sm font-semibold ${
@@ -671,9 +677,18 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
 
         <form onSubmit={handleSubmit} className="mt-4 sm:mt-6 space-y-4 sm:space-y-6">
           {/* Mobile: Cards view - Desktop: Table view */}
-          <div className="sm:hidden space-y-3">
+          <motion.div
+            className="sm:hidden space-y-3"
+            variants={{ show: { transition: { staggerChildren: 0.05 } } }}
+            initial="hidden"
+            animate="show"
+          >
             {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
-              <div key={key} className="bg-[#f8fafc] rounded-lg p-3">
+              <motion.div
+                key={key}
+                className="bg-[#f8fafc] rounded-lg p-3"
+                variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } } }}
+              >
                 <label className="block text-xs font-semibold text-[#64748b] mb-1">
                   {fieldLabels[key]}
                 </label>
@@ -695,16 +710,24 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                     className="w-full border border-[#e2e8f0] rounded-lg px-3 py-2 text-base bg-white focus:border-[#1e3a8a] min-h-[48px] text-[#1e293b]"
                   />
                 )}
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           {/* Desktop Table View */}
           <div className="hidden sm:block overflow-x-auto rounded-lg border border-[#e2e8f0]">
             <table className="w-full text-sm">
-              <tbody>
+              <motion.tbody
+                variants={{ show: { transition: { staggerChildren: 0.05 } } }}
+                initial="hidden"
+                animate="show"
+              >
                 {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
-                  <tr key={key} className="border-b border-[#e2e8f0] last:border-b-0">
+                  <motion.tr
+                    key={key}
+                    className="border-b border-[#e2e8f0] last:border-b-0"
+                    variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }}
+                  >
                     <th className="w-1/3 text-left font-semibold text-[#64748b] bg-[#f8fafc] px-4 py-3">
                       {fieldLabels[key]}
                     </th>
@@ -728,9 +751,9 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                         />
                       )}
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
-              </tbody>
+              </motion.tbody>
             </table>
           </div>
 
@@ -832,7 +855,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
             </p>
           )}
         </form>
-      </div>
+      </motion.div>
     </div>
   )
 }

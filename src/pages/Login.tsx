@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { motion } from 'framer-motion'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -147,20 +148,27 @@ export default function Login() {
     <div className="bg-hotel" style={{minHeight:"100vh"}}>
       <div className="bg-overlay" style={{minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center"}}>
 
-        <div style={{
-          background: "rgba(255,255,255,0.95)",
-          backdropFilter: "blur(1px)",
-          borderRadius: "20px",
-          padding: "24px",
-          width: "100%",
-          margin: "16px",
-          maxWidth: "420px",
-          boxShadow: "0 20px 60px rgba(30,58,138,0.15)",
-          border: "1px solid rgba(191,219,254,0.5)"
-        }} className="sm:p-8 sm:mx-auto sm:max-w-md">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          style={{
+            background: "rgba(255,255,255,0.95)",
+            backdropFilter: "blur(1px)",
+            borderRadius: "20px",
+            padding: "24px",
+            width: "100%",
+            margin: "16px",
+            maxWidth: "420px",
+            boxShadow: "0 20px 60px rgba(30,58,138,0.15)",
+            border: "1px solid rgba(191,219,254,0.5)"
+          }} className="sm:p-8 sm:mx-auto sm:max-w-md">
 
           <div className="flex flex-col items-center mb-4">
-            <img
+            <motion.img
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
               src="/percepta-logo.png"
               alt="Check-in Express by Percepta"
               className="h-24 w-auto object-contain mx-auto mb-2"
@@ -405,7 +413,7 @@ export default function Login() {
             <span style={{color: "#64748b", fontSize:"12px"}}>⚡ Rapide</span>
           </div>
 
-        </div>
+        </motion.div>
       </div>
 
       <style>{`

@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { getDB, initDB, type Client } from '../lib/db'
@@ -589,9 +590,11 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         )}
 
         <section style={{display: "flex", justifyContent: "center", marginBottom: "24px"}} className="sm:mb-8 gap-3 md:gap-6">
-          <button
+          <motion.button
             type="button"
             onClick={() => navigate('/scanner')}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             style={{
               background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
               borderRadius: "16px",
@@ -606,7 +609,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             }} className="w-full sm:max-w-sm"
           >
             📸 SCANNER UN DOCUMENT
-          </button>
+          </motion.button>
         </section>
 
         <section className="flex gap-3 mb-6 max-w-sm mx-auto w-full">
@@ -619,23 +622,28 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           </button>
         </section>
 
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-white rounded-xl px-3 py-5 text-center shadow-sm border border-blue-100 flex flex-col items-center">
-            <span className="text-2xl mb-1">📅</span>
-            <p className="text-3xl font-bold text-blue-700">{scansToday}</p>
-            <p className="text-xs text-gray-500 mt-1">Scans aujourd'hui</p>
-          </div>
-          <div className="bg-white rounded-xl px-3 py-5 text-center shadow-sm border border-green-100 flex flex-col items-center">
-            <span className="text-2xl mb-1">🛎</span>
-            <p className="text-3xl font-bold text-green-700">{clientsPresents}</p>
-            <p className="text-xs text-gray-500 mt-1">Présents ce soir</p>
-          </div>
-          <div className="bg-white rounded-xl px-3 py-5 text-center shadow-sm border border-blue-100 flex flex-col items-center">
-            <span className="text-2xl mb-1">📊</span>
-            <p className="text-3xl font-bold text-blue-700">{scansThisMonth}</p>
-            <p className="text-xs text-gray-500 mt-1">Scans ce mois</p>
-          </div>
-        </div>
+        <motion.div
+          className="grid grid-cols-3 gap-3 mb-8"
+          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+          initial="hidden"
+          animate="show"
+        >
+          {[
+            { icon: '📅', value: scansToday,      label: "Scans aujourd'hui", border: 'border-blue-100',  text: 'text-blue-700'  },
+            { icon: '🛎',  value: clientsPresents, label: 'Présents ce soir',  border: 'border-green-100', text: 'text-green-700' },
+            { icon: '📊', value: scansThisMonth,  label: 'Scans ce mois',     border: 'border-blue-100',  text: 'text-blue-700'  },
+          ].map(({ icon, value, label, border, text }) => (
+            <motion.div
+              key={label}
+              className={`bg-white rounded-xl px-3 py-5 text-center shadow-sm border ${border} flex flex-col items-center`}
+              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
+            >
+              <span className="text-2xl mb-1">{icon}</span>
+              <p className={`text-3xl font-bold ${text}`}>{value}</p>
+              <p className="text-xs text-gray-500 mt-1">{label}</p>
+            </motion.div>
+          ))}
+        </motion.div>
 
         <section style={{
           background: "rgba(232,244,253,0.60)",
@@ -682,7 +690,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             </div>
           ) : (
             <div style={{marginTop: "24px"}}>
-              {lastClients.map((client) => {
+              {lastClients.map((client, index) => {
                 const d = new Date(client.scanDate)
                 const dd = String(d.getDate()).padStart(2, '0')
                 const mm = String(d.getMonth() + 1).padStart(2, '0')
@@ -692,8 +700,11 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                 const badgeText = client.printed ? '✅ Imprimé' : '⏳ En attente'
 
                 return (
-                  <div
+                  <motion.div
                     key={client.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05, duration: 0.3, ease: 'easeOut' }}
                     className="border border-[#e2e8f0] rounded-lg p-3 sm:p-4 flex flex-row items-center justify-between gap-2"
                   >
                     <div className="flex-1 min-w-0">
@@ -711,7 +722,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                     >
                       {badgeText}
                     </div>
-                  </div>
+                  </motion.div>
                 )
               })}
             </div>

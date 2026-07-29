@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import { motion } from 'framer-motion'
 
 type Profile = {
   id: string
@@ -285,77 +286,37 @@ export default function Admin() {
         )}
 
         {/* KPI Cards */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, 1fr)",
-          gap: "16px",
-          marginBottom: "32px"
-        }} className="lg:grid-cols-4 lg:gap-24">
-          <div style={{
-            background: "rgba(255,255,255,0.9)",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(191,219,254,0.5)",
-            borderRadius: "16px",
-            boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
-            padding: "24px",
-            textAlign: "center"
-          }}>
-            <div style={{color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px"}}>
-              {stats.total}
-            </div>
-            <div style={{color: "#64748b", fontSize: "14px"}}>
-              Total inscrits
-            </div>
-          </div>
-          <div style={{
-            background: "rgba(255,255,255,0.9)",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(191,219,254,0.5)",
-            borderRadius: "16px",
-            boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
-            padding: "24px",
-            textAlign: "center"
-          }}>
-            <div style={{color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px"}}>
-              {stats.trial}
-            </div>
-            <div style={{color: "#64748b", fontSize: "14px"}}>
-              En essai (live)
-            </div>
-          </div>
-          <div style={{
-            background: "rgba(255,255,255,0.9)",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(191,219,254,0.5)",
-            borderRadius: "16px",
-            boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
-            padding: "24px",
-            textAlign: "center"
-          }}>
-            <div style={{color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px"}}>
-              {stats.active}
-            </div>
-            <div style={{color: "#64748b", fontSize: "14px"}}>
-              Actifs (payants)
-            </div>
-          </div>
-          <div style={{
-            background: "rgba(255,255,255,0.9)",
-            backdropFilter: "blur(10px)",
-            border: "1px solid rgba(191,219,254,0.5)",
-            borderRadius: "16px",
-            boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
-            padding: "24px",
-            textAlign: "center"
-          }}>
-            <div style={{color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px"}}>
-              {stats.expired}
-            </div>
-            <div style={{color: "#64748b", fontSize: "14px"}}>
-              Expirés
-            </div>
-          </div>
-        </div>
+        <motion.div
+          style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px", marginBottom: "32px" }}
+          className="lg:grid-cols-4 lg:gap-24"
+          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+          initial="hidden"
+          animate="show"
+        >
+          {[
+            { value: stats.total,   label: 'Total inscrits'   },
+            { value: stats.trial,   label: 'En essai (live)'  },
+            { value: stats.active,  label: 'Actifs (payants)' },
+            { value: stats.expired, label: 'Expirés'          },
+          ].map(({ value, label }) => (
+            <motion.div
+              key={label}
+              style={{
+                background: "rgba(255,255,255,0.9)",
+                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(191,219,254,0.5)",
+                borderRadius: "16px",
+                boxShadow: "0 4px 16px rgba(30,58,138,0.08)",
+                padding: "24px",
+                textAlign: "center"
+              }}
+              variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
+            >
+              <div style={{ color: "#1e3a8a", fontWeight: "800", fontSize: "36px", marginBottom: "8px" }}>{value}</div>
+              <div style={{ color: "#64748b", fontSize: "14px" }}>{label}</div>
+            </motion.div>
+          ))}
+        </motion.div>
 
         {/* Users Table */}
         <div style={{
@@ -470,11 +431,20 @@ export default function Admin() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-[#64748b] uppercase tracking-wider border-b border-[#e2e8f0]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-[#e2e8f0]">
+              <motion.tbody
+                className="bg-white divide-y divide-[#e2e8f0]"
+                variants={{ show: { transition: { staggerChildren: 0.04 } } }}
+                initial="hidden"
+                animate="show"
+              >
                 {profiles.map((profile) => {
                   const status = getStatus(profile)
                   return (
-                    <tr key={profile.id} className="hover:bg-[#f8fafc]">
+                    <motion.tr
+                      key={profile.id}
+                      className="hover:bg-[#f8fafc]"
+                      variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }}
+                    >
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-[#1e293b]">
                         {profile.hotel_name || '-'}
                       </td>
@@ -536,10 +506,10 @@ export default function Admin() {
                           </button>
                         )}
                       </td>
-                    </tr>
+                    </motion.tr>
                   )
                 })}
-              </tbody>
+              </motion.tbody>
             </table>
           </div>
         </div>

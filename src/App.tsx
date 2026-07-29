@@ -1,6 +1,7 @@
 import { Component, useEffect, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { supabase } from './lib/supabase'
 import { HotelContext, type HotelContextValue } from './contexts/HotelContext'
 import type { OCRData } from './types/ocr'
@@ -474,6 +475,7 @@ async function logLogin(userId: string, hotelId: string) {
 }
 
 function AppContent() {
+  const location = useLocation()
   const [ocrData, setOCRData] = useState<OCRData | null>(() => {
     try {
       const stored = sessionStorage.getItem(OCR_SESSION_KEY)
@@ -492,6 +494,15 @@ function AppContent() {
 
   return (
     <HotelContext.Provider value={hotelCtx}>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          style={{ minHeight: '100vh' }}
+        >
       <Routes>
         {/* ── Public routes ──────────────────────────────────────────────────── */}
         <Route path="/login" element={<Login />} />
@@ -654,6 +665,8 @@ function AppContent() {
         <Route path="/" element={<LandingPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+        </motion.div>
+      </AnimatePresence>
     </HotelContext.Provider>
   )
 }
