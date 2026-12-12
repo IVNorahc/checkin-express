@@ -1,6 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import {
+  BackgroundDecor,
+  DotCluster,
+  FeatureIcon,
+  HeroIllustration,
+  PaperStackIllustration,
+  PhoneSuccessIllustration,
+} from '../components/landing/Illustrations'
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -75,8 +83,21 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center text-center px-4 pt-16 bg-gradient-to-b from-cream to-white">
-      <div className="relative z-10 max-w-3xl mx-auto py-24">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 pt-16 bg-gradient-to-b from-cream to-white">
+      {/* décorations discrètes */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute -left-32 top-24 h-80 w-80 rounded-full bg-cream-dark opacity-30" />
+        <div className="absolute -right-20 bottom-24 h-64 w-64 rounded-full bg-cream-dark opacity-30" />
+        <DotCluster className="absolute left-[4%] bottom-28 hidden w-16 lg:block" />
+        <DotCluster className="absolute right-[46%] top-28 hidden w-14 lg:block" />
+      </div>
+
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
+        <div className="mx-auto w-full max-w-[280px] sm:max-w-sm lg:order-last lg:max-w-none">
+          <HeroIllustration className="h-auto w-full" />
+        </div>
+
+        <div className="text-center lg:text-left">
         <div className="inline-flex items-center gap-2 bg-burnt/10 border border-burnt/30 rounded-full px-4 py-1.5 text-burnt text-sm font-semibold mb-6">
           <span className="w-2 h-2 rounded-full bg-burnt animate-pulse" />
           Essai gratuit 7 jours — sans carte bancaire
@@ -86,11 +107,11 @@ function Hero() {
           L'enregistrement hôtelier intelligent
         </h1>
 
-        <p className="text-base sm:text-xl text-muted mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-xl text-muted mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
           Scannez les pièces d'identité, générez les fiches de police et gérez vos check-ins en quelques secondes.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
           <a
             href="/register"
             className="px-8 py-4 rounded-xl bg-burnt text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-burnt-dark hover:shadow-xl"
@@ -106,7 +127,7 @@ function Hero() {
         </div>
 
 
-        <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+        <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center lg:text-left">
           {[
             { value: '30s', label: 'Check-in complet' },
             { value: '100%', label: 'Conforme RGPD' },
@@ -119,9 +140,10 @@ function Hero() {
             </div>
           ))}
         </div>
+        </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 animate-bounce sm:block">
         <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
@@ -134,8 +156,9 @@ function Hero() {
 
 function ProblemSolution() {
   return (
-    <section className="py-20 px-4 bg-cream">
-      <div className="max-w-5xl mx-auto">
+    <section className="relative overflow-hidden py-20 px-4 bg-cream">
+      <BackgroundDecor variant="b" />
+      <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
             Fini la paperasse manuelle
@@ -148,10 +171,8 @@ function ProblemSolution() {
         <div className="grid sm:grid-cols-2 gap-6">
           {/* Avant */}
           <div className="bg-white rounded-2xl border-2 border-danger/30 p-6 sm:p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-danger/10 flex items-center justify-center text-xl">😩</div>
-              <h3 className="font-bold text-lg text-danger">Avant</h3>
-            </div>
+            <PaperStackIllustration className="mx-auto mb-6 h-36 w-auto max-w-full" />
+            <h3 className="mb-6 font-bold text-lg text-danger">Avant</h3>
             <ul className="space-y-4">
               {[
                 'Saisie manuelle des informations client',
@@ -172,10 +193,8 @@ function ProblemSolution() {
 
           {/* Après */}
           <div className="bg-white rounded-2xl border-2 border-success/30 p-6 sm:p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center text-xl">🚀</div>
-              <h3 className="font-bold text-lg text-success">Après Check-in Express</h3>
-            </div>
+            <PhoneSuccessIllustration className="mx-auto mb-6 h-36 w-auto max-w-full" />
+            <h3 className="mb-6 font-bold text-lg text-success">Après Check-in Express</h3>
             <ul className="space-y-4">
               {[
                 'Scan automatique de la pièce d\'identité',
@@ -204,21 +223,21 @@ function ProblemSolution() {
 function Features({ onDemoClick }: { onDemoClick: () => void }) {
   const features = [
     {
-      icon: '📷',
+      icon: 'scan' as const,
       title: 'Scan',
       subtitle: 'Lecture automatique des pièces d\'identité',
       description: 'Photographiez la pièce d\'identité du client. Check-in Express extrait instantanément nom, prénom, date de naissance, nationalité et numéro de document.',
       bullets: ['CNI, passeport, titre de séjour', 'Précision de lecture > 95%', 'Fonctionne même sur photos floues'],
     },
     {
-      icon: '📄',
+      icon: 'pdf' as const,
       title: 'Fiches PDF',
       subtitle: 'Format réglementaire officiel',
       description: 'La fiche de police est générée automatiquement au format réglementaire. Signature électronique du client incluse. Exportez en PDF en un clic.',
       bullets: ['Format conforme gendarmerie', 'Signature électronique intégrée', 'Archivage automatique 5 ans'],
     },
     {
-      icon: '📤',
+      icon: 'export' as const,
       title: 'Export SYNEXIE',
       subtitle: 'Transmission gendarmerie en 1 clic',
       description: 'Envoyez vos fiches directement au système SYNEXIE de la gendarmerie nationale. Aucune ressaisie, aucun déplacement.',
@@ -227,8 +246,9 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
   ]
 
   return (
-    <section className="py-20 px-4 bg-white">
-      <div className="max-w-5xl mx-auto">
+    <section className="relative overflow-hidden py-20 px-4 bg-white">
+      <BackgroundDecor variant="a" />
+      <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
             Tout ce dont votre hôtel a besoin
@@ -242,9 +262,11 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           {features.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-cream-dark bg-cream p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-burnt hover:shadow-md"
+              className="rounded-2xl border border-cream-dark bg-white p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-burnt hover:shadow-md"
             >
-              <div className="text-4xl mb-4">{f.icon}</div>
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-burnt/10">
+                <FeatureIcon kind={f.icon} />
+              </div>
               <h3 className="font-extrabold text-ink text-lg mb-1">{f.title}</h3>
               <p className="text-xs font-semibold text-burnt uppercase tracking-wide mb-3">{f.subtitle}</p>
               <p className="text-sm text-muted mb-5 leading-relaxed">{f.description}</p>
