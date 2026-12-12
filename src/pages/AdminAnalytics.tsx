@@ -108,7 +108,7 @@ const AdminAnalytics: React.FC = () => {
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6]">
+      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-brand to-[#3b82f6]">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
             <img src="/percepta-logo.png" className="h-8 w-auto object-contain" alt="Percepta" />
@@ -124,7 +124,7 @@ const AdminAnalytics: React.FC = () => {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-gray-200 px-4">
+      <nav className="bg-white border-b border-slate-200 px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
             { label: 'Tableau de bord', path: '/admin' },
@@ -137,8 +137,8 @@ const AdminAnalytics: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 item.active
-                  ? 'border-[#1e3a8a] text-[#1e3a8a]'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-brand text-brand'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
               {item.label}
@@ -153,19 +153,19 @@ const AdminAnalytics: React.FC = () => {
         {/* Toolbar */}
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Analyses de la plateforme</h2>
-            <p className="text-sm text-gray-500 mt-0.5">Données des 3 derniers mois</p>
+            <h2 className="text-xl font-bold text-slate-900">Analyses de la plateforme</h2>
+            <p className="text-sm text-slate-500 mt-0.5">Données des 3 derniers mois</p>
           </div>
           <div className="flex gap-2">
             <select
               value={hotelFilter}
               onChange={e => setHotelFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
             >
               <option value="all">Tous les hôtels</option>
               {hotels.map(h => <option key={h.id} value={h.id}>{h.hotel_name}</option>)}
             </select>
-            <button onClick={fetchAll} className="px-4 py-2 bg-[#1e3a8a] text-white text-sm rounded-lg hover:bg-blue-800">
+            <button onClick={fetchAll} className="px-4 py-2 bg-brand text-white text-sm rounded-lg hover:bg-brand/90">
               ↻ Actualiser
             </button>
           </div>
@@ -178,32 +178,32 @@ const AdminAnalytics: React.FC = () => {
         {/* Résumé */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           {[
-            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-blue-600' },
+            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-brand' },
             { label: 'Scans ce mois',         value: totals.scansMonth,   color: 'text-purple-600' },
             { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-orange-600' },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-gray-200 p-5 text-center">
+            <div key={s.label} className="bg-white rounded-xl border border-slate-200 p-5 text-center">
               {loading
-                ? <div className="h-8 bg-gray-200 rounded w-16 mx-auto animate-pulse" />
+                ? <div className="h-8 bg-slate-200 rounded w-16 mx-auto animate-pulse" />
                 : <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
               }
-              <p className="text-xs text-gray-500 mt-1">{s.label}</p>
+              <p className="text-xs text-slate-500 mt-1">{s.label}</p>
             </div>
           ))}
         </div>
 
         {loading ? (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#1e3a8a]" />
-            <p className="text-sm text-gray-500 mt-3">Chargement des données…</p>
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand" />
+            <p className="text-sm text-slate-500 mt-3">Chargement des données…</p>
           </div>
         ) : (
           <div className="space-y-6">
 
             {/* Inscriptions par semaine */}
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h3 className="font-semibold text-gray-900 mb-1">Inscriptions par semaine</h3>
-              <p className="text-xs text-gray-400 mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
+              <h3 className="font-semibold text-slate-900 mb-1">Inscriptions par semaine</h3>
+              <p className="text-xs text-slate-400 mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
               {weeklyData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
@@ -218,16 +218,16 @@ const AdminAnalytics: React.FC = () => {
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex items-center justify-center h-40 text-gray-400 text-sm">
+                <div className="flex items-center justify-center h-40 text-slate-400 text-sm">
                   Aucune inscription dans les 3 derniers mois
                 </div>
               )}
             </div>
 
             {/* Évolution des scans */}
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h3 className="font-semibold text-gray-900 mb-1">Évolution des scans (30 derniers jours)</h3>
-              <p className="text-xs text-gray-400 mb-4">
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
+              <h3 className="font-semibold text-slate-900 mb-1">Évolution des scans (30 derniers jours)</h3>
+              <p className="text-xs text-slate-400 mb-4">
                 {hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)}
               </p>
               <ResponsiveContainer width="100%" height={280}>
@@ -249,7 +249,7 @@ const AdminAnalytics: React.FC = () => {
                 </LineChart>
               </ResponsiveContainer>
               {dailyScans.every(d => d.scans === 0) && (
-                <p className="text-center text-gray-400 text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>
+                <p className="text-center text-slate-400 text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>
               )}
             </div>
 

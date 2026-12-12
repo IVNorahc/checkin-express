@@ -1,5 +1,8 @@
 ﻿import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock, Camera } from 'lucide-react'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import EmptyState from '../components/ui/EmptyState'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import { generateFicheA6, generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
@@ -72,13 +75,14 @@ async function fetchLogoDataUrl(logoUrl: string): Promise<string | undefined> {
 function Field({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <span className="block text-[10px] text-[#94a3b8] uppercase tracking-wide leading-none mb-0.5">{label}</span>
-      <span className="text-[#1e3a8a] font-medium text-sm truncate block">{value || '—'}</span>
+      <span className="block text-[10px] text-slate-400 uppercase tracking-wide leading-none mb-0.5">{label}</span>
+      <span className="text-brand font-medium text-sm truncate block">{value || '—'}</span>
     </div>
   )
 }
 
 export default function FichesControle() {
+  const navigate = useNavigate()
   // hotel_id résolu par ProtectedRouteWrapper (propriétaire OU employé)
   const { hotelId } = useHotel()
   const [clients, setClients] = useState<ClientRow[]>([])
@@ -220,21 +224,17 @@ export default function FichesControle() {
     new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="min-h-screen bg-slate-50 py-4 sm:py-8 px-4">
-      <div className="max-w-3xl mx-auto">
-
-        <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#1e3a8a]">Fiches du jour</h1>
-          <p className="text-[#64748b] mt-1 capitalize">
-            {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
-        </div>
-
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+    <PageContainer>
+        <PageHeader
+          icon={ClipboardList}
+          title="Fiches de contrôle"
+          subtitle={<span className="capitalize">Fiches du jour · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+          actions={
+            <>
           <button
             onClick={() => void handlePrintAll()}
             disabled={printing || displayedClients.length === 0}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6] text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-brand to-[#3b82f6] text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {printing ? (
               <>
@@ -247,13 +247,15 @@ export default function FichesControle() {
           </button>
           <button
             onClick={() => setShowAll(v => !v)}
-            className="flex items-center gap-2 px-4 py-3 border border-[#e2e8f0] bg-white text-[#475569] font-semibold rounded-xl hover:bg-slate-50 transition-colors text-sm"
+            className="flex items-center gap-2 px-4 py-3 border border-slate-200 bg-white text-slate-600 font-semibold rounded-2xl hover:bg-slate-50 transition-colors text-sm"
           >
             {showAll
               ? <><Eye size={15} /> Voir uniquement les présents</>
               : <><EyeOff size={15} /> Voir tous les clients</>}
           </button>
-        </div>
+            </>
+          }
+        />
 
         {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
           <div className="mb-4 rounded-xl bg-orange-50 border border-orange-300 px-4 py-3 text-orange-700 font-medium text-sm">
@@ -263,40 +265,46 @@ export default function FichesControle() {
 
         {loading && (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#1e3a8a]" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand" />
           </div>
         )}
 
         {!loading && displayedClients.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-xl border border-[#e2e8f0]">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-3"><ClipboardList size={24} className="text-[#1e3a8a]" /></div>
-            <h3 className="text-lg font-semibold text-[#1e3a8a] mb-1">
-              {clients.length > 0 ? 'Tous les clients sont partis' : 'Aucune fiche pour aujourd\'hui'}
-            </h3>
-            <p className="text-[#64748b] text-sm">
-              {clients.length > 0
-                ? 'Cliquez sur "Voir tous les clients" pour voir l\'historique complet du jour.'
-                : 'Scannez des documents via l\'onglet Scanner'}
-            </p>
+          <div className="rounded-2xl border border-slate-200 bg-white">
+            {clients.length > 0 ? (
+              <EmptyState
+                illustration="document"
+                title="Tous les clients sont partis"
+                description="Affichez tous les clients du jour pour consulter ou réimprimer leurs fiches."
+                action={{ label: 'Voir tous les clients', icon: Eye, onClick: () => setShowAll(true) }}
+              />
+            ) : (
+              <EmptyState
+                illustration="document"
+                title="Aucune fiche pour aujourd'hui"
+                description="Chaque check-in du jour génère une fiche de police, prête à imprimer ici."
+                action={{ label: 'Scanner un document', icon: Camera, onClick: () => navigate('/scan') }}
+              />
+            )}
           </div>
         )}
 
         {!loading && displayedClients.length > 0 && (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {displayedClients.map((c) => (
-              <div key={c.id} className="bg-white rounded-xl border border-[#e2e8f0] px-5 py-4">
+              <div key={c.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <h3 className="font-bold text-[#1e3a8a] text-base leading-tight">
+                    <h3 className="font-bold text-brand text-base leading-tight">
                       {c.nom} {c.prenoms}
                     </h3>
-                    <p className="text-xs text-[#94a3b8] mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Enregistré à {formatTime(c.created_at)}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-2.5">
+                <div className="grid flex-1 content-start grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-2.5">
                   <Field label="Nationalité" value={c.nationalite} />
                   <Field label="Chambre" value={c.chambre} />
                   <Field label="Type pièce" value={c.document_type} />
@@ -307,7 +315,7 @@ export default function FichesControle() {
 
                 <button
                   onClick={() => handleViewSingle(c)}
-                  className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1e3a8a] border border-[#1e3a8a]/40 rounded-lg hover:bg-blue-50 transition-colors"
+                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-brand border border-brand/40 rounded-xl hover:bg-brand-bg transition-colors"
                 >
                   <FileText size={14} /> Voir la fiche PDF
                 </button>
@@ -315,8 +323,7 @@ export default function FichesControle() {
             ))}
           </div>
         )}
-      </div>
-    </div>
+    </PageContainer>
   )
 }
 

@@ -396,7 +396,7 @@ export default function Login() {
                 width: "100%",
                 marginTop: "8px"
               }}
-              className="hover:bg-blue-800 hover:text-white"
+              className="hover:bg-brand/90 hover:text-white"
             >
               {isLoading ? 'Envoi en cours...' : 'Renvoyer l\'email de confirmation'}
             </button>

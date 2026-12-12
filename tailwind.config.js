@@ -4,10 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: "#1e3a8a",
+        // Palette Check-in Express — bg-brand, text-brand-light, bg-brand-bg…
+        brand: {
+          DEFAULT: "#1e3a8a",
+          light: "#4a90d9",
+          bg: "#e8f4fd",
+        },
       },
     },
   },
   plugins: [],
 }
-

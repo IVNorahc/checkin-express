@@ -564,7 +564,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <select
           value={deviceId}
           onChange={e => setDeviceId(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 bg-white"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 bg-white"
         >
           {devices.map(d => (
             <option key={d.deviceId} value={d.deviceId}>
@@ -621,10 +621,10 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
       {/* ── Guidance text + stability bar ─────────────────────────────────── */}
       <div className="text-center px-2">
-        <p className="text-sm font-medium text-gray-700">{guidance}</p>
+        <p className="text-sm font-medium text-slate-700">{guidance}</p>
 
         {stableProgress > 0 && stableProgress < 100 && (
-          <div className="mt-2 w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div className="mt-2 w-full bg-slate-200 rounded-full h-2 overflow-hidden">
             <div
               className="bg-green-500 h-2 rounded-full transition-all duration-100"
               style={{ width: `${stableProgress}%` }}
@@ -641,9 +641,9 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       </div>
 
       {/* ── Diagnostic panel (visible on mobile, no console needed) ────────── */}
-      <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono text-gray-500 space-y-0.5">
+      <div className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500 space-y-0.5">
         <p>
-          <span className="font-semibold text-gray-700">OpenCV : </span>
+          <span className="font-semibold text-slate-700">OpenCV : </span>
           {cvLoading
             ? `chargement… ${diagElapsed}s / ${CV_LOAD_TIMEOUT_MS / 1000}s`
             : cvError
@@ -653,7 +653,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
                 : `✅ prêt en ${cvLoadMs != null ? (cvLoadMs / 1000).toFixed(1) + 's' : '?'}`}
         </p>
         <p>
-          <span className="font-semibold text-gray-700">Détection : </span>
+          <span className="font-semibold text-slate-700">Détection : </span>
           {cvReady ? (diagDetail || guidance) : cvError ? 'désactivée (mode manuel)' : 'en attente d\'OpenCV…'}
         </p>
       </div>
@@ -664,7 +664,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       <button
         type="button"
         onClick={handleManualCapture}
-        className="w-full h-12 rounded-xl bg-gray-100 border border-gray-300 text-gray-600 text-sm font-medium hover:bg-gray-200 transition-colors"
+        className="w-full h-12 rounded-xl bg-slate-100 border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-200 transition-colors"
       >
         📷 Capturer manuellement
       </button>
@@ -674,7 +674,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onManualInput}
-          className="w-full h-11 rounded-xl bg-white border border-blue-300 text-blue-700 text-sm font-medium hover:bg-blue-50 transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-blue-300 text-brand text-sm font-medium hover:bg-brand-bg transition-colors"
         >
           ✏️ Saisie manuelle
         </button>
@@ -684,7 +684,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onBack}
-          className="w-full h-11 rounded-xl bg-white border border-gray-300 text-gray-500 text-sm hover:bg-gray-50 transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-slate-300 text-slate-500 text-sm hover:bg-slate-50 transition-colors"
         >
           ✕ Annuler
         </button>

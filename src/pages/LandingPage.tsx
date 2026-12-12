@@ -48,14 +48,14 @@ function Nav() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="/percepta-logo.png" alt="Percepta" className="h-8 w-auto" />
-          <span className={`font-bold text-base sm:text-lg hidden sm:block ${scrolled ? 'text-[#1e3a8a]' : 'text-white'}`}>
+          <span className={`font-bold text-base sm:text-lg hidden sm:block ${scrolled ? 'text-brand' : 'text-white'}`}>
             Check-in Express
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <a
             href="/login"
-            className={`text-sm font-semibold px-3 py-2 rounded-lg transition-colors ${scrolled ? 'text-[#1e3a8a] hover:bg-blue-50' : 'text-white hover:bg-white/10'}`}
+            className={`text-sm font-semibold px-3 py-2 rounded-lg transition-colors ${scrolled ? 'text-brand hover:bg-brand-bg' : 'text-white hover:bg-white/10'}`}
           >
             Se connecter
           </a>
@@ -63,8 +63,8 @@ function Nav() {
             href="/register"
             className={`text-sm font-bold px-3 py-2 rounded-lg transition-colors ${
               scrolled
-                ? 'bg-[#1e3a8a] text-white hover:bg-[#162d6b]'
-                : 'bg-white text-[#1e3a8a] hover:bg-blue-50'
+                ? 'bg-brand text-white hover:bg-brand/90'
+                : 'bg-white text-brand hover:bg-brand-bg'
             }`}
           >
             Essai gratuit
@@ -109,7 +109,7 @@ function Hero() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
             href="/register"
-            className="px-8 py-4 rounded-xl bg-white text-[#1e3a8a] font-bold text-base sm:text-lg shadow-lg hover:bg-blue-50 transition-colors"
+            className="px-8 py-4 rounded-xl bg-white text-brand font-bold text-base sm:text-lg shadow-lg hover:bg-brand-bg transition-colors"
           >
             Commencer l'essai gratuit
           </a>
@@ -153,7 +153,7 @@ function ProblemSolution() {
     <section className="py-20 px-4 bg-slate-50">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mb-3">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-brand mb-3">
             Fini la paperasse manuelle
           </h2>
           <p className="text-slate-500 max-w-xl mx-auto">
@@ -246,7 +246,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
     <section className="py-20 px-4 bg-white">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mb-3">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-brand mb-3">
             Tout ce dont votre hôtel a besoin
           </h2>
           <p className="text-slate-500 max-w-xl mx-auto">
@@ -261,13 +261,13 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
               className="rounded-2xl border border-blue-100 bg-gradient-to-b from-blue-50 to-white p-6 sm:p-8 flex flex-col"
             >
               <div className="text-4xl mb-4">{f.icon}</div>
-              <h3 className="font-extrabold text-[#1e3a8a] text-lg mb-1">{f.title}</h3>
-              <p className="text-xs font-semibold text-[#4a90d9] uppercase tracking-wide mb-3">{f.subtitle}</p>
+              <h3 className="font-extrabold text-brand text-lg mb-1">{f.title}</h3>
+              <p className="text-xs font-semibold text-brand-light uppercase tracking-wide mb-3">{f.subtitle}</p>
               <p className="text-sm text-slate-600 mb-5 leading-relaxed">{f.description}</p>
               <ul className="space-y-2 mt-auto">
                 {f.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-2 text-sm text-slate-700">
-                    <svg className="w-4 h-4 text-[#4a90d9] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-brand-light shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     {b}
@@ -279,7 +279,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
         </div>
 
         {/* CTA section finale */}
-        <div className="mt-16 text-center rounded-2xl bg-gradient-to-r from-[#1e3a8a] to-[#4a90d9] px-8 py-12">
+        <div className="mt-16 text-center rounded-2xl bg-gradient-to-r from-brand to-brand-light px-8 py-12">
           <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
             Prêt à transformer vos check-ins ?
           </h3>
@@ -288,7 +288,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           </p>
           <button
             onClick={onDemoClick}
-            className="px-8 py-4 rounded-xl bg-white text-[#1e3a8a] font-bold text-base sm:text-lg shadow-lg hover:bg-blue-50 transition-colors"
+            className="px-8 py-4 rounded-xl bg-white text-brand font-bold text-base sm:text-lg shadow-lg hover:bg-brand-bg transition-colors"
           >
             Demander une démo
           </button>
@@ -308,7 +308,7 @@ function Pricing() {
     <section id="tarifs" className="py-20 px-4 bg-slate-50 scroll-mt-16">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mb-3">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-brand mb-3">
             Tarifs simples et transparents
           </h2>
           <p className="text-slate-500">
@@ -319,10 +319,10 @@ function Pricing() {
         <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {/* Starter */}
           <div className="bg-white rounded-2xl border-2 border-blue-100 p-6 sm:p-8 flex flex-col shadow-sm">
-            <h3 className="font-extrabold text-[#1e3a8a] text-xl mb-1">Starter</h3>
+            <h3 className="font-extrabold text-brand text-xl mb-1">Starter</h3>
             <p className="text-slate-500 text-sm mb-5">Idéal pour les petits établissements</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold text-[#1e3a8a]">49,99€</span>
+              <span className="text-4xl font-extrabold text-brand">49,99€</span>
               <span className="text-slate-500 text-sm">/mois</span>
             </div>
             <ul className="space-y-3 mb-8 flex-1">
@@ -344,16 +344,16 @@ function Pricing() {
             </ul>
             <a
               href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-gradient-to-br from-[#1e3a8a] to-[#4a90d9] text-white font-bold text-sm hover:opacity-90 transition-opacity"
+              className="block w-full text-center py-3.5 rounded-xl bg-gradient-to-br from-brand to-brand-light text-white font-bold text-sm hover:opacity-90 transition-opacity"
             >
               Démarrer l'essai gratuit
             </a>
           </div>
 
           {/* Business */}
-          <div className="relative bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] rounded-2xl p-6 sm:p-8 flex flex-col shadow-xl">
+          <div className="relative bg-gradient-to-br from-brand to-[#2563eb] rounded-2xl p-6 sm:p-8 flex flex-col shadow-xl">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="bg-yellow-400 text-gray-900 text-xs font-bold px-4 py-1.5 rounded-full shadow">
+              <span className="bg-yellow-400 text-slate-900 text-xs font-bold px-4 py-1.5 rounded-full shadow">
                 Plus populaire
               </span>
             </div>
@@ -383,7 +383,7 @@ function Pricing() {
             </ul>
             <a
               href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-white text-[#1e3a8a] font-bold text-sm hover:bg-blue-50 transition-colors"
+              className="block w-full text-center py-3.5 rounded-xl bg-white text-brand font-bold text-sm hover:bg-brand-bg transition-colors"
             >
               Démarrer l'essai gratuit
             </a>
@@ -529,7 +529,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
 
   const inputClass = `
     w-full px-4 py-3 rounded-xl border border-blue-100 bg-[rgba(232,244,253,0.60)]
-    text-[#1e293b] text-sm focus:outline-none focus:border-[#1e3a8a]
+    text-slate-800 text-sm focus:outline-none focus:border-brand
     placeholder:text-slate-400 transition-colors
   `
 
@@ -567,7 +567,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h3 className="text-xl font-extrabold text-[#1e3a8a] mb-3">Demande bien enregistrée !</h3>
+              <h3 className="text-xl font-extrabold text-brand mb-3">Demande bien enregistrée !</h3>
               <p className="text-slate-600 leading-relaxed mb-6">
                 Merci, votre demande est bien enregistrée.<br />
                 Nous vous recontactons sous 24 heures.
@@ -592,7 +592,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Nom de l'établissement <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -606,7 +606,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Nom et prénom <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -620,7 +620,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Fonction
                   </label>
                   <input
@@ -633,7 +633,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -647,7 +647,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Téléphone / WhatsApp <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -661,7 +661,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Ville <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -675,7 +675,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Nombre de chambres <span className="text-red-500">*</span>
                   </label>
                   <select
@@ -694,7 +694,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#1e3a8a] mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-brand mb-1.5 uppercase tracking-wide">
                     Message (optionnel)
                   </label>
                   <textarea

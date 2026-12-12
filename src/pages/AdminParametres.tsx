@@ -23,15 +23,15 @@ interface InfoRow {
 
 function InfoCard({ title, rows }: { title: string; rows: InfoRow[] }) {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h2 className="text-base font-semibold text-gray-800 mb-4 pb-3 border-b border-gray-100">
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <h2 className="text-base font-semibold text-slate-800 mb-4 pb-3 border-b border-slate-100">
         {title}
       </h2>
       <dl className="space-y-3">
         {rows.map(({ label, value, mono }) => (
           <div key={label} className="flex items-start justify-between gap-4">
-            <dt className="text-sm text-gray-500 shrink-0">{label}</dt>
-            <dd className={`text-sm font-medium text-gray-900 text-right ${mono ? 'font-mono' : ''}`}>
+            <dt className="text-sm text-slate-500 shrink-0">{label}</dt>
+            <dd className={`text-sm font-medium text-slate-900 text-right ${mono ? 'font-mono' : ''}`}>
               {value}
             </dd>
           </div>
@@ -105,12 +105,12 @@ export default function AdminParametres() {
       <div className="max-w-2xl mx-auto space-y-5">
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 bg-[#1e3a8a] rounded-xl flex items-center justify-center text-white text-xl">
+          <div className="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white text-xl">
             ⚙️
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Paramètres système</h1>
-            <p className="text-sm text-gray-500">Informations de la plateforme Check-in Express</p>
+            <h1 className="text-xl font-bold text-slate-900">Paramètres système</h1>
+            <p className="text-sm text-slate-500">Informations de la plateforme Check-in Express</p>
           </div>
         </div>
 
@@ -119,21 +119,21 @@ export default function AdminParametres() {
         <InfoCard title="Stack technique" rows={techRows} />
 
         {/* ── Broadcast email ─────────────────────────────────────────── */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center gap-3 mb-5 pb-3 border-b border-gray-100">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+          <div className="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
             <div className="w-9 h-9 bg-indigo-50 rounded-lg flex items-center justify-center text-lg">
               📢
             </div>
             <div>
-              <h2 className="text-base font-semibold text-gray-800">Envoyer un message aux hôtels</h2>
-              <p className="text-xs text-gray-500 mt-0.5">Email envoyé via Resend à tous les destinataires sélectionnés</p>
+              <h2 className="text-base font-semibold text-slate-800">Envoyer un message aux hôtels</h2>
+              <p className="text-xs text-slate-500 mt-0.5">Email envoyé via Resend à tous les destinataires sélectionnés</p>
             </div>
           </div>
 
           <div className="space-y-4">
             {/* Filtre destinataires */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Destinataires
               </label>
               <div className="flex flex-wrap gap-2">
@@ -143,8 +143,8 @@ export default function AdminParametres() {
                     onClick={() => setBFilter(key)}
                     className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                       bFilter === key
-                        ? 'bg-[#1e3a8a] text-white border-[#1e3a8a]'
-                        : 'bg-white text-gray-600 border-gray-200 hover:border-[#1e3a8a] hover:text-[#1e3a8a]'
+                        ? 'bg-brand text-white border-brand'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-brand hover:text-brand'
                     }`}
                   >
                     {label}
@@ -155,7 +155,7 @@ export default function AdminParametres() {
 
             {/* Sujet */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Sujet <span className="text-red-500">*</span>
               </label>
               <input
@@ -163,13 +163,13 @@ export default function AdminParametres() {
                 value={bSubject}
                 onChange={e => setBSubject(e.target.value)}
                 placeholder="Ex : Nouvelle fonctionnalité disponible"
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20 focus:border-[#1e3a8a] transition-colors"
+                className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors"
               />
             </div>
 
             {/* Message */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Message <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -177,9 +177,9 @@ export default function AdminParametres() {
                 onChange={e => setBMessage(e.target.value)}
                 rows={6}
                 placeholder="Rédigez votre message ici…"
-                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/20 focus:border-[#1e3a8a] transition-colors resize-y"
+                className="w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors resize-y"
               />
-              <p className="text-xs text-gray-400 mt-1">Les sauts de ligne sont préservés dans l'email.</p>
+              <p className="text-xs text-slate-400 mt-1">Les sauts de ligne sont préservés dans l'email.</p>
             </div>
 
             {/* Résultat / erreur */}
@@ -210,7 +210,7 @@ export default function AdminParametres() {
             <button
               onClick={() => void handleBroadcast()}
               disabled={sending || !bSubject.trim() || !bMessage.trim()}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] text-white font-semibold rounded-xl shadow hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-brand to-[#2563eb] text-white font-semibold rounded-xl shadow hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {sending ? (
                 <>
@@ -224,7 +224,7 @@ export default function AdminParametres() {
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-700">
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-brand">
           Les paramètres de configuration avancés (limites de plans, webhooks, clés API) sont
           gérés directement dans les variables d'environnement Supabase et Netlify.
         </div>

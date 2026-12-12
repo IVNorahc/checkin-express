@@ -1,9 +1,9 @@
 import { Component, useEffect, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { supabase } from './lib/supabase'
-import { HotelContext, type HotelContextValue } from './contexts/HotelContext'
+import { HotelContext, useHotel, type HotelContextValue } from './contexts/HotelContext'
 import type { OCRData } from './types/ocr'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -131,7 +131,8 @@ function RouteLoadingSpinner() {
   )
 }
 
-function BackButton() {
+// Bouton retour des pages /admin/* (hors cadre d'application)
+function AdminBackButton() {
   const navigate = useNavigate()
   return (
     <div style={{
@@ -278,11 +279,9 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 
 function ProtectedRouteWrapper({
   children,
-  employeeRestricted = false,
   setHotelCtx,
 }: {
   children: React.ReactNode
-  employeeRestricted?: boolean
   setHotelCtx: (ctx: HotelContextValue) => void
 }) {
   const [isLoading, setIsLoading] = useState(true)
@@ -345,9 +344,6 @@ function ProtectedRouteWrapper({
             hotelName: empHotel?.hotel_name ?? null,
             isEmployee: true,
           })
-          if (employeeRestricted) {
-            setRedirect('/dashboard')
-          }
           setIsLoading(false)
           return
         }
@@ -372,9 +368,6 @@ function ProtectedRouteWrapper({
             hotelName: pendingHotel?.hotel_name ?? null,
             isEmployee: true,
           })
-          if (employeeRestricted) {
-            setRedirect('/dashboard')
-          }
           setIsLoading(false)
           return
         }
@@ -391,12 +384,40 @@ function ProtectedRouteWrapper({
     }
 
     checkAuth()
-  }, [employeeRestricted, setHotelCtx])
+  }, [setHotelCtx])
 
   if (isLoading) return <RouteLoadingSpinner />
   if (redirect) return <Navigate to={redirect} replace />
   return <>{children}</>
 }
+
+// ── Cadre des routes protégées ───────────────────────────────────────────────
+// Pages interdites aux employés (redirigés vers le tableau de bord).
+const EMPLOYEE_RESTRICTED = new Set(['/parametres'])
+
+function ProtectedShell({ setHotelCtx }: { setHotelCtx: (ctx: HotelContextValue) => void }) {
+  return (
+    <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
+      <Layout>
+        <EmployeeGuard />
+      </Layout>
+    </ProtectedRouteWrapper>
+  )
+}
+
+function EmployeeGuard() {
+  const { pathname } = useLocation()
+  const { isEmployee } = useHotel()
+  if (isEmployee && EMPLOYEE_RESTRICTED.has(pathname)) return <Navigate to="/dashboard" replace />
+  return <Outlet />
+}
+
+// Chemins rendus dans le cadre d'application : pas de fondu global entre eux
+// (le Layout anime seulement la zone de contenu).
+const SHELL_PATHS = new Set([
+  '/dashboard', '/scan', '/confirm', '/historique', '/fiches',
+  '/parametres', '/support', '/aide', '/stats',
+])
 
 function detectDevice(): string {
   return /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop'
@@ -458,7 +479,7 @@ function AppContent() {
     <HotelContext.Provider value={hotelCtx}>
       <AnimatePresence mode="wait">
         <motion.div
-          key={location.pathname}
+          key={SHELL_PATHS.has(location.pathname) ? 'app-shell' : location.pathname}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -471,153 +492,70 @@ function AppContent() {
         <Route path="/register" element={<Register />} />
         <Route path="/subscribe" element={<Subscribe />} />
         <Route path="/pricing" element={<Subscribe />} />
-        <Route path="/confirm-email" element={<><BackButton /><ConfirmEmail /></>} />
-        <Route path="/confirm-email-pending" element={<><BackButton /><ConfirmEmail /></>} />
-        <Route path="/cgu" element={<><BackButton /><CGU /></>} />
-        <Route path="/confidentialite" element={<><BackButton /><Confidentialite /></>} />
-        <Route path="/mentions-legales" element={<><BackButton /><MentionsLegales /></>} />
+        <Route path="/confirm-email" element={<ConfirmEmail />} />
+        <Route path="/confirm-email-pending" element={<ConfirmEmail />} />
+        <Route path="/cgu" element={<CGU />} />
+        <Route path="/confidentialite" element={<Confidentialite />} />
+        <Route path="/mentions-legales" element={<MentionsLegales />} />
         <Route path="/" element={<LandingPage />} />
 
-        {/* ── Setup hotel (owner-only, before first hotel) ────────────────────── */}
+        {/* ── Setup hotel (tout compte sans établissement) ────────────────────── */}
         <Route path="/setup-hotel" element={
-          <>
-            <BackButton />
-            <SetupHotelRoute>
-              <SetupHotel />
-            </SetupHotelRoute>
-          </>
+          <SetupHotelRoute>
+            <SetupHotel />
+          </SetupHotelRoute>
         } />
 
         {/* ── Admin routes ────────────────────────────────────────────────────── */}
-        <Route path="/admin" element={<AdminRoute><BackButton /><AdminDashboard /></AdminRoute>} />
-        <Route path="/admin/analytics" element={<AdminRoute><BackButton /><AdminAnalytics /></AdminRoute>} />
-        <Route path="/admin/parametres" element={<AdminRoute><BackButton /><AdminParametres /></AdminRoute>} />
-        <Route path="/admin/users" element={<AdminRoute><BackButton /><AdminUsers /></AdminRoute>} />
-        <Route path="/admin/paiements" element={<AdminRoute><BackButton /><AdminPaiements /></AdminRoute>} />
+        <Route path="/admin" element={<AdminRoute><AdminBackButton /><AdminDashboard /></AdminRoute>} />
+        <Route path="/admin/analytics" element={<AdminRoute><AdminBackButton /><AdminAnalytics /></AdminRoute>} />
+        <Route path="/admin/parametres" element={<AdminRoute><AdminBackButton /><AdminParametres /></AdminRoute>} />
+        <Route path="/admin/users" element={<AdminRoute><AdminBackButton /><AdminUsers /></AdminRoute>} />
+        <Route path="/admin/paiements" element={<AdminRoute><AdminBackButton /><AdminPaiements /></AdminRoute>} />
 
-        {/* ── Protected routes (owners + employees) ──────────────────────────── */}
-        <Route path="/dashboard" element={
-          <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-            <Layout showNavigation>
-              <Dashboard
-                onRequireLogin={() => window.location.href = '/login'}
-              />
-            </Layout>
-          </ProtectedRouteWrapper>
-        } />
+        {/* ── Routes protégées (propriétaires + employés) ─────────────────────────
+             Une seule route parente : la session est vérifiée une fois et le cadre
+             d'application (barre latérale / onglets mobiles) reste monté d'une page
+             à l'autre. */}
+        <Route element={<ProtectedShell setHotelCtx={setHotelCtx} />}>
+          <Route path="/dashboard" element={
+            <Dashboard onRequireLogin={() => window.location.href = '/login'} />
+          } />
+          <Route path="/scan" element={
+            <Scan
+              onBack={() => window.location.href = '/dashboard'}
+              onCapture={(data) => {
+                try { sessionStorage.setItem(OCR_SESSION_KEY, JSON.stringify(data)) } catch { /* quota */ }
+                setOCRData(data)
+                window.location.href = '/confirm'
+              }}
+            />
+          } />
+          <Route path="/confirm" element={
+            <Confirm
+              data={ocrData}
+              onRestart={() => {
+                sessionStorage.removeItem(OCR_SESSION_KEY)
+                setOCRData(null)
+                window.location.href = '/scan'
+              }}
+              onConfirm={() => {
+                sessionStorage.removeItem(OCR_SESSION_KEY)
+                window.location.href = '/dashboard'
+              }}
+            />
+          } />
+          <Route path="/historique" element={<Historique />} />
+          <Route path="/fiches" element={<FichesControle />} />
+          {/* Paramètres : réservé au propriétaire (voir EMPLOYEE_RESTRICTED) */}
+          <Route path="/parametres" element={<Parametres />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/aide" element={<Aide />} />
+          <Route path="/stats" element={<Stats />} />
+        </Route>
 
-        <Route path="/scan" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout>
-                <Scan
-                  onBack={() => window.location.href = '/dashboard'}
-                  onCapture={(data) => {
-                    try { sessionStorage.setItem(OCR_SESSION_KEY, JSON.stringify(data)) } catch { /* quota */ }
-                    setOCRData(data)
-                    window.location.href = '/confirm'
-                  }}
-                />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
-        } />
-        <Route path="/scanner" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout>
-                <Scan
-                  onBack={() => window.location.href = '/dashboard'}
-                  onCapture={(data) => {
-                    try { sessionStorage.setItem(OCR_SESSION_KEY, JSON.stringify(data)) } catch { /* quota */ }
-                    setOCRData(data)
-                    window.location.href = '/confirm'
-                  }}
-                />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
-        } />
-
-        <Route path="/confirm" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout>
-                <Confirm
-                  data={ocrData}
-                  onRestart={() => {
-                    sessionStorage.removeItem(OCR_SESSION_KEY)
-                    setOCRData(null)
-                    window.location.href = '/scan'
-                  }}
-                  onConfirm={() => {
-                    sessionStorage.removeItem(OCR_SESSION_KEY)
-                    window.location.href = '/dashboard'
-                  }}
-                />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
-        } />
-
-        <Route path="/historique" element={
-          <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-            <Layout showNavigation>
-              <Historique />
-            </Layout>
-          </ProtectedRouteWrapper>
-        } />
-
-        <Route path="/fiches" element={
-          <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-            <Layout showNavigation>
-              <FichesControle />
-            </Layout>
-          </ProtectedRouteWrapper>
-        } />
-
-        {/* Parametres: employees are redirected back to dashboard */}
-        <Route path="/parametres" element={
-          <ProtectedRouteWrapper employeeRestricted setHotelCtx={setHotelCtx}>
-            <Layout showNavigation>
-              <Parametres />
-            </Layout>
-          </ProtectedRouteWrapper>
-        } />
-
-        <Route path="/support" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout>
-                <Support />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
-        } />
-
-        <Route path="/aide" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout>
-                <Aide />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
-        } />
-
-        <Route path="/stats" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Stats />
-            </ProtectedRouteWrapper>
-          </>
-        } />
+        {/* Ancienne URL du scanner : redirection pour les favoris existants */}
+        <Route path="/scanner" element={<Navigate to="/scan" replace />} />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HelpCircle } from 'lucide-react'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
 
 type FaqItem = {
   id: number
@@ -93,38 +95,31 @@ export default function Aide() {
   const toggleFaq = (id: number) => setOpenFaq(prev => (prev === id ? null : id))
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <div
-        className="px-4 py-8 text-center"
-        style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
-      >
-        <div className="text-4xl mb-3">❓</div>
-        <h1 className="text-2xl font-extrabold text-white">Centre d'aide</h1>
-        <p className="text-blue-200 text-sm mt-1">Guides, tutoriels et support</p>
-      </div>
+    <PageContainer>
+      <PageHeader icon={HelpCircle} title="Centre d'aide" subtitle="Guides, tutoriels et support" />
 
-      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      {/* Sections réparties sur deux colonnes en desktop */}
+      <div className="gap-6 lg:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid">
 
         {/* ── 1. Guide de démarrage ────────────────────────────────────────── */}
-        <section className="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-[#f1f5f9]">
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
             <span className="text-xl">🚀</span>
-            <h2 className="text-base font-bold text-[#1e3a8a]">Guide de démarrage</h2>
+            <h2 className="text-base font-semibold text-slate-900">Guide de démarrage</h2>
           </div>
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-slate-100">
             {STEPS.map((step) => (
               <div key={step.number} className="flex items-start gap-4 px-5 py-4">
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#1e3a8a] text-white text-sm font-bold flex items-center justify-center">
+                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-brand text-white text-sm font-bold flex items-center justify-center">
                   {step.number}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-[#1e293b] text-sm">{step.icon} {step.title}</p>
-                  <p className="text-xs text-[#64748b] mt-0.5 leading-relaxed">{step.desc}</p>
+                  <p className="font-semibold text-slate-800 text-sm">{step.icon} {step.title}</p>
+                  <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{step.desc}</p>
                 </div>
                 <button
                   onClick={() => navigate(step.href)}
-                  className="flex-shrink-0 text-xs font-semibold text-[#1e3a8a] border border-[#1e3a8a]/30 rounded-lg px-3 py-1.5 hover:bg-blue-50 transition-colors whitespace-nowrap"
+                  className="flex-shrink-0 text-xs font-semibold text-brand border border-brand/30 rounded-xl px-3 py-1.5 hover:bg-brand-bg transition-colors whitespace-nowrap"
                 >
                   {step.cta} →
                 </button>
@@ -134,12 +129,12 @@ export default function Aide() {
         </section>
 
         {/* ── 2. FAQ ───────────────────────────────────────────────────────── */}
-        <section className="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-[#f1f5f9]">
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
             <span className="text-xl">💡</span>
-            <h2 className="text-base font-bold text-[#1e3a8a]">Questions fréquentes</h2>
+            <h2 className="text-base font-semibold text-slate-900">Questions fréquentes</h2>
           </div>
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-slate-100">
             {FAQ_ITEMS.map((item) => (
               <div key={item.id}>
                 <button
@@ -148,10 +143,10 @@ export default function Aide() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-base flex-shrink-0">{item.icon}</span>
-                    <span className="text-sm font-semibold text-[#1e293b] leading-snug">{item.question}</span>
+                    <span className="text-sm font-semibold text-slate-800 leading-snug">{item.question}</span>
                   </div>
                   <span
-                    className="flex-shrink-0 text-[#94a3b8] text-base transition-transform duration-200"
+                    className="flex-shrink-0 text-slate-400 text-base transition-transform duration-200"
                     style={{ transform: openFaq === item.id ? 'rotate(180deg)' : 'rotate(0deg)' }}
                   >
                     ▾
@@ -159,8 +154,8 @@ export default function Aide() {
                 </button>
                 {openFaq === item.id && (
                   <div className="px-5 pb-4 pt-0">
-                    <div className="bg-[#f8fafc] rounded-xl px-4 py-3 border border-[#e2e8f0]">
-                      <p className="text-sm text-[#475569] leading-relaxed">{item.answer}</p>
+                    <div className="bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+                      <p className="text-sm text-slate-600 leading-relaxed">{item.answer}</p>
                     </div>
                   </div>
                 )}
@@ -170,20 +165,20 @@ export default function Aide() {
         </section>
 
         {/* ── 3. Tutoriels vidéo ───────────────────────────────────────────── */}
-        <section className="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-[#f1f5f9]">
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
             <span className="text-xl">🎬</span>
-            <h2 className="text-base font-bold text-[#1e3a8a]">Tutoriels vidéo</h2>
+            <h2 className="text-base font-semibold text-slate-900">Tutoriels vidéo</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
             {TUTORIAL_PLACEHOLDERS.map((t, i) => (
               <div
                 key={i}
-                className="rounded-xl border-2 border-dashed border-[#e2e8f0] bg-[#f8fafc] flex flex-col items-center justify-center gap-2 py-8 px-4 text-center"
+                className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center gap-2 py-8 px-4 text-center"
               >
-                <span className="text-3xl text-[#cbd5e1]">▶</span>
-                <p className="text-xs font-semibold text-[#94a3b8]">{t.title}</p>
-                <span className="text-[10px] text-[#cbd5e1] bg-[#f1f5f9] px-2 py-0.5 rounded-full">
+                <span className="text-3xl text-slate-300">▶</span>
+                <p className="text-xs font-semibold text-slate-400">{t.title}</p>
+                <span className="text-[10px] text-slate-300 bg-slate-100 px-2 py-0.5 rounded-full">
                   {t.duration} · Bientôt disponible
                 </span>
               </div>
@@ -192,10 +187,10 @@ export default function Aide() {
         </section>
 
         {/* ── 4. Contact support ───────────────────────────────────────────── */}
-        <section className="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-[#f1f5f9]">
+        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
             <span className="text-xl">🤝</span>
-            <h2 className="text-base font-bold text-[#1e3a8a]">Contacter le support</h2>
+            <h2 className="text-base font-semibold text-slate-900">Contacter le support</h2>
           </div>
           <div className="p-5 space-y-3">
             <a
@@ -221,46 +216,37 @@ export default function Aide() {
               href="mailto:perceptasn@gmail.com"
               className="flex items-center gap-4 bg-[#eff6ff] border border-[#bfdbfe] rounded-xl px-4 py-4 hover:bg-[#dbeafe] transition-colors"
             >
-              <div className="w-11 h-11 rounded-xl bg-[#1e3a8a] flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-brand flex items-center justify-center flex-shrink-0">
                 <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                   <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-[#1e3a8a] text-sm">Email</p>
+                <p className="font-bold text-brand text-sm">Email</p>
                 <p className="text-xs text-[#2563eb]">perceptasn@gmail.com</p>
               </div>
-              <span className="text-[#1e3a8a] text-lg flex-shrink-0">→</span>
+              <span className="text-brand text-lg flex-shrink-0">→</span>
             </a>
 
             <button
               onClick={() => navigate('/support')}
-              className="w-full flex items-center gap-4 bg-[#fafafa] border border-[#e2e8f0] rounded-xl px-4 py-4 hover:bg-slate-100 transition-colors text-left"
+              className="w-full flex items-center gap-4 bg-[#fafafa] border border-slate-200 rounded-xl px-4 py-4 hover:bg-slate-100 transition-colors text-left"
             >
-              <div className="w-11 h-11 rounded-xl bg-[#64748b] flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-slate-500 flex items-center justify-center flex-shrink-0">
                 <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-[#1e293b] text-sm">Formulaire de contact</p>
-                <p className="text-xs text-[#64748b]">Envoyez-nous un message depuis l'application</p>
+                <p className="font-bold text-slate-800 text-sm">Formulaire de contact</p>
+                <p className="text-xs text-slate-500">Envoyez-nous un message depuis l'application</p>
               </div>
-              <span className="text-[#94a3b8] text-lg flex-shrink-0">→</span>
+              <span className="text-slate-400 text-lg flex-shrink-0">→</span>
             </button>
           </div>
         </section>
 
-        {/* Lien retour dashboard */}
-        <div className="text-center pb-4">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="text-sm text-[#64748b] hover:text-[#1e3a8a] transition-colors"
-          >
-            ← Retour au dashboard
-          </button>
-        </div>
       </div>
-    </div>
+    </PageContainer>
   )
 }

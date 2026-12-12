@@ -20,7 +20,7 @@ async function callAdminApi(action: string, params?: Record<string, unknown>) {
 type KPIColor = 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'indigo' | 'orange' | 'emerald'
 
 const COLOR_MAP: Record<KPIColor, { bg: string; border: string; text: string; icon: string }> = {
-  blue:    { bg: 'bg-blue-50',    border: 'border-blue-200',    text: 'text-blue-700',    icon: 'bg-blue-500' },
+  blue:    { bg: 'bg-blue-50',    border: 'border-blue-200',    text: 'text-brand',    icon: 'bg-blue-500' },
   green:   { bg: 'bg-green-50',   border: 'border-green-200',   text: 'text-green-700',   icon: 'bg-green-500' },
   yellow:  { bg: 'bg-yellow-50',  border: 'border-yellow-200',  text: 'text-yellow-700',  icon: 'bg-yellow-500' },
   red:     { bg: 'bg-red-50',     border: 'border-red-200',     text: 'text-red-700',     icon: 'bg-red-500' },
@@ -43,18 +43,18 @@ const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color, sub, loadi
   const c = COLOR_MAP[color]
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-gray-200 p-5 animate-pulse">
-        <div className="h-3 bg-gray-200 rounded w-1/2 mb-3" />
-        <div className="h-7 bg-gray-200 rounded w-2/3" />
+      <div className="bg-white rounded-xl border border-slate-200 p-5 animate-pulse">
+        <div className="h-3 bg-slate-200 rounded w-1/2 mb-3" />
+        <div className="h-7 bg-slate-200 rounded w-2/3" />
       </div>
     )
   }
   return (
     <div className={`bg-white rounded-xl border ${c.border} p-5 flex items-start justify-between gap-3`}>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-gray-500 uppercase tracking-wide truncate">{title}</p>
+        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide truncate">{title}</p>
         <p className={`text-2xl font-bold mt-1 ${c.text}`}>{value}</p>
-        {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+        {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
       <div className={`shrink-0 ${c.icon} rounded-xl p-2.5 text-white`}>{icon}</div>
     </div>
@@ -278,7 +278,7 @@ const AdminDashboard: React.FC = () => {
     }
     const labels: Record<string, string> = { active: 'Actif', suspended: 'Suspendu', disabled: 'Désactivé' }
     return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-gray-100 text-gray-800'}`}>
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-slate-100 text-slate-800'}`}>
         {labels[status] ?? 'Inconnu'}
       </span>
     )
@@ -293,7 +293,7 @@ const AdminDashboard: React.FC = () => {
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6]">
+      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-brand to-[#3b82f6]">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
             <img src="/percepta-logo.png" className="h-8 w-auto object-contain" alt="Percepta" />
@@ -318,7 +318,7 @@ const AdminDashboard: React.FC = () => {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-gray-200 px-4">
+      <nav className="bg-white border-b border-slate-200 px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
             { label: 'Tableau de bord', path: '/admin',             active: true },
@@ -332,8 +332,8 @@ const AdminDashboard: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 item.active
-                  ? 'border-[#1e3a8a] text-[#1e3a8a]'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-brand text-brand'
+                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
               }`}
             >
               {item.label}
@@ -347,10 +347,10 @@ const AdminDashboard: React.FC = () => {
         {/* KPIs */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Métriques en temps réel</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Métriques en temps réel</h2>
             <button
               onClick={fetchAll}
-              className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+              className="text-sm text-brand hover:text-brand/80 font-medium flex items-center gap-1"
             >
               ↻ Actualiser
             </button>
@@ -427,22 +427,22 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         {/* Actions rapides */}
-        <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6">
-          <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Actions rapides</h3>
+        <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6">
+          <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">Actions rapides</h3>
           <div className="flex flex-wrap gap-2">
             <button onClick={exportCSV}                         className="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700">Exporter CSV</button>
-            <button onClick={() => navigate('/admin/users')}    className="px-4 py-2 bg-[#1e3a8a] text-white text-sm font-medium rounded-lg hover:bg-blue-800">Gérer utilisateurs</button>
+            <button onClick={() => navigate('/admin/users')}    className="px-4 py-2 bg-brand text-white text-sm font-medium rounded-lg hover:bg-brand/90">Gérer utilisateurs</button>
             <button onClick={() => navigate('/admin/analytics')} className="px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700">Analytics</button>
-            <button onClick={() => setShowSettingsModal(true)}  className="px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 flex items-center gap-1">
+            <button onClick={() => setShowSettingsModal(true)}  className="px-4 py-2 bg-slate-600 text-white text-sm font-medium rounded-lg hover:bg-slate-700 flex items-center gap-1">
               <Settings className="w-4 h-4" />Paramètres
             </button>
           </div>
         </div>
 
         {/* Tableau utilisateurs */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-semibold text-gray-900">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+            <h3 className="font-semibold text-slate-900">
               Hôtels inscrits ({hotelsLoading ? '…' : hotels.length})
             </h3>
             <div className="flex gap-3 text-sm">
@@ -463,41 +463,41 @@ const AdminDashboard: React.FC = () => {
 
           {hotelsLoading ? (
             <div className="text-center py-10">
-              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-[#1e3a8a]" />
+              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-brand" />
             </div>
           ) : (
             <>
               {/* Desktop */}
               <div className="hidden md:block overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-100">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-slate-100">
+                  <thead className="bg-slate-50">
                     <tr>
                       {['Hôtel', 'Email', 'Abonnement', 'Statut', 'Créé le', 'Fin essai', 'Dernière co.', 'Scans mois', 'Actions'].map(h => (
-                        <th key={h} className="px-5 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wide">{h}</th>
+                        <th key={h} className="px-5 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">{h}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-slate-100">
                     {hotels.map((hotel) => {
                       const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
                       const canSuspend = hotel.status === 'active' && !isExpiredTrial
                       return (
-                        <tr key={hotel.id} className="hover:bg-gray-50">
-                          <td className="px-5 py-3 text-sm font-medium text-gray-900 max-w-[140px] truncate">{hotel.hotel_name || '—'}</td>
-                          <td className="px-5 py-3 text-sm text-gray-600">{hotel.email}</td>
+                        <tr key={hotel.id} className="hover:bg-slate-50">
+                          <td className="px-5 py-3 text-sm font-medium text-slate-900 max-w-[140px] truncate">{hotel.hotel_name || '—'}</td>
+                          <td className="px-5 py-3 text-sm text-slate-600">{hotel.email}</td>
                           <td className="px-5 py-3">{subBadge(hotel.subscription_status)}</td>
                           <td className="px-5 py-3">{statusBadge(hotel.status)}</td>
-                          <td className="px-5 py-3 text-sm text-gray-500">{new Date(hotel.created_at).toLocaleDateString('fr-FR')}</td>
-                          <td className="px-5 py-3 text-sm text-gray-500">
+                          <td className="px-5 py-3 text-sm text-slate-500">{new Date(hotel.created_at).toLocaleDateString('fr-FR')}</td>
+                          <td className="px-5 py-3 text-sm text-slate-500">
                             {hotel.trial_end ? new Date(hotel.trial_end).toLocaleDateString('fr-FR') : '—'}
                           </td>
-                          <td className="px-5 py-3 text-sm text-gray-500 whitespace-nowrap">
+                          <td className="px-5 py-3 text-sm text-slate-500 whitespace-nowrap">
                             {fmtLogin(hotel.last_login)}
                           </td>
                           <td className="px-5 py-3">
-                            <span className="text-sm font-semibold text-gray-800">{hotel.monthly_scans}</span>
+                            <span className="text-sm font-semibold text-slate-800">{hotel.monthly_scans}</span>
                             {hotel.ocr_scans_used > 0 && (
-                              <span className="text-xs text-gray-400 ml-1">/ {hotel.ocr_scans_used} total</span>
+                              <span className="text-xs text-slate-400 ml-1">/ {hotel.ocr_scans_used} total</span>
                             )}
                           </td>
                           <td className="px-5 py-3">
@@ -508,8 +508,8 @@ const AdminDashboard: React.FC = () => {
                               {(hotel.status === 'suspended' || isExpiredTrial) && (
                                 <button onClick={() => handleAction(hotel.id, 'active')} className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700">Réactiver</button>
                               )}
-                              <button onClick={() => handleExtendTrial(hotel.id, 7)}  className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600">+7j</button>
-                              <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-2 py-1 bg-blue-700 text-white text-xs rounded hover:bg-blue-800">+30j</button>
+                              <button onClick={() => handleExtendTrial(hotel.id, 7)}  className="px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-brand/90">+7j</button>
+                              <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-2 py-1 bg-brand text-white text-xs rounded hover:bg-brand/90">+30j</button>
                               <button onClick={() => handleDelete(hotel)}             className="px-2 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">Suppr.</button>
                             </div>
                           </td>
@@ -519,22 +519,22 @@ const AdminDashboard: React.FC = () => {
                   </tbody>
                 </table>
                 {hotels.length === 0 && !hotelsLoading && (
-                  <p className="text-center py-10 text-gray-400 text-sm">Aucun hôtel inscrit</p>
+                  <p className="text-center py-10 text-slate-400 text-sm">Aucun hôtel inscrit</p>
                 )}
               </div>
 
               {/* Mobile */}
-              <div className="md:hidden divide-y divide-gray-100">
+              <div className="md:hidden divide-y divide-slate-100">
                 {hotels.map((hotel) => {
                   const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
                   return (
                     <div key={hotel.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between">
                         <div>
-                          <p className="font-semibold text-gray-900">{hotel.hotel_name || '—'}</p>
-                          <p className="text-xs text-gray-500">{hotel.email}</p>
-                          <p className="text-xs text-gray-400 mt-0.5">{hotel.monthly_scans} scans ce mois</p>
-                          <p className="text-xs text-gray-400">Connexion : {fmtLogin(hotel.last_login)}</p>
+                          <p className="font-semibold text-slate-900">{hotel.hotel_name || '—'}</p>
+                          <p className="text-xs text-slate-500">{hotel.email}</p>
+                          <p className="text-xs text-slate-400 mt-0.5">{hotel.monthly_scans} scans ce mois</p>
+                          <p className="text-xs text-slate-400">Connexion : {fmtLogin(hotel.last_login)}</p>
                         </div>
                         <div className="flex gap-1 flex-col items-end">
                           {subBadge(hotel.subscription_status)}
@@ -549,13 +549,13 @@ const AdminDashboard: React.FC = () => {
                           <button onClick={() => handleAction(hotel.id, 'active')} className="px-3 py-1.5 bg-green-600 text-white text-xs rounded">Réactiver</button>
                         )}
                         <button onClick={() => handleExtendTrial(hotel.id, 7)}  className="px-3 py-1.5 bg-blue-500 text-white text-xs rounded">+7j trial</button>
-                        <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-3 py-1.5 bg-blue-700 text-white text-xs rounded">+30j trial</button>
+                        <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-3 py-1.5 bg-brand text-white text-xs rounded">+30j trial</button>
                         <button onClick={() => handleDelete(hotel)}             className="px-3 py-1.5 bg-red-600 text-white text-xs rounded">Supprimer</button>
                       </div>
                     </div>
                   )
                 })}
-                {hotels.length === 0 && <p className="text-center py-10 text-gray-400 text-sm">Aucun hôtel</p>}
+                {hotels.length === 0 && <p className="text-center py-10 text-slate-400 text-sm">Aucun hôtel</p>}
               </div>
             </>
           )}
@@ -567,17 +567,17 @@ const AdminDashboard: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-gray-900">Paramètres système</h2>
-              <button onClick={() => setShowSettingsModal(false)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+              <h2 className="text-lg font-bold text-slate-900">Paramètres système</h2>
+              <button onClick={() => setShowSettingsModal(false)} className="text-slate-400 hover:text-slate-600 text-xl">✕</button>
             </div>
-            <p className="text-sm text-gray-500 mb-4">Les paramètres globaux sont gérés dans la page dédiée.</p>
+            <p className="text-sm text-slate-500 mb-4">Les paramètres globaux sont gérés dans la page dédiée.</p>
             <div className="flex gap-3">
               <button onClick={() => { setShowSettingsModal(false); navigate('/admin/parametres') }}
-                className="flex-1 bg-[#1e3a8a] text-white px-4 py-2 rounded-lg text-sm font-medium">
+                className="flex-1 bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium">
                 Ouvrir les paramètres
               </button>
               <button onClick={() => setShowSettingsModal(false)}
-                className="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium">
+                className="flex-1 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium">
                 Fermer
               </button>
             </div>
