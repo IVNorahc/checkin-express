@@ -61,7 +61,8 @@ export default function SetupHotel() {
         throw new Error('Utilisateur non connecté')
       }
 
-      // Créer l'hôtel (période d'accès initiale de 7 jours, gérée par l'admin)
+      // Créer l'hôtel : essai gratuit de 7 jours, 50 scans.
+      // Ces valeurs sont imposées côté serveur (trigger hotels_guard_billing).
       const trialEnd = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
 
       const { error } = await supabase
@@ -73,8 +74,10 @@ export default function SetupHotel() {
           address: address.trim() || null,
           city: city.trim() || null,
           country: country,
+          trial_start: new Date().toISOString(),
           trial_end: trialEnd.toISOString(),
           subscription_status: 'trial',
+          ocr_scans_limit: 50,
           created_at: new Date().toISOString()
         })
         .select()
@@ -134,6 +137,9 @@ export default function SetupHotel() {
             </h1>
             <p style={{color:"#4a90d9", fontSize:"16px", margin:0, fontWeight:"500"}}>
               Complétez vos informations pour commencer
+            </p>
+            <p style={{color:"#64748b", fontSize:"13px", margin:"8px 0 0"}}>
+              Essai gratuit 7 jours · 50 scans · Sans carte bancaire
             </p>
           </div>
 
@@ -386,6 +392,7 @@ export default function SetupHotel() {
               fontSize: "13px",
               margin: 0
             }}>
+              ✅ 7 jours d'essai gratuit, sans carte bancaire<br />
               ✅ Accès complet à toutes les fonctionnalités<br />
               ✅ Annulation à tout moment<br />
               ✅ Support technique 7j/7

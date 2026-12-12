@@ -15,7 +15,16 @@ const corsHeaders = {
  *   payload.data.attributes.variant_name          (subscriptions)
  *   payload.data.attributes.first_order_item.variant_name  (orders)
  */
+function getCustomData(payload: Record<string, unknown>): Record<string, unknown> {
+  return ((payload.meta as Record<string, unknown>)?.custom_data as Record<string, unknown> | undefined) ?? {}
+}
+
 function getPlanStatus(payload: Record<string, unknown>): string {
+  // 1. Plan transmis par la page /subscribe (checkout[custom][plan])
+  const customPlan = String(getCustomData(payload).plan ?? '').toLowerCase()
+  if (customPlan === 'starter' || customPlan === 'business') return customPlan
+
+  // 2. Sinon, nom du variant LemonSqueezy
   const attrs = (payload.data as Record<string, unknown>)?.attributes as Record<string, unknown> | undefined
   const variantName = (
     (attrs?.variant_name as string | undefined) ??
@@ -89,26 +98,36 @@ serve(async (req) => {
     const { data: { users }, error: usersError } = await supabase.auth.admin.listUsers({ perPage: 1000 })
     if (usersError) throw usersError
 
-    const user = users.find((u) => u.email?.toLowerCase() === userEmail.toLowerCase())
+    // Compte identifié en priorité par l'id transmis au checkout, sinon par email
+    const customUserId = String(getCustomData(payload).user_id ?? '')
+    const user = users.find((u) => u.id === customUserId)
+      ?? users.find((u) => u.email?.toLowerCase() === userEmail.toLowerCase())
     if (!user) {
-      console.error("[lemonsqueezy-webhook] No user found for email:", userEmail)
+      console.error("[lemonsqueezy-webhook] No user found for checkout")
       // Retourner 200 pour éviter que LemonSqueezy ne retente indéfiniment
-      return json({ warning: "User not found", email: userEmail })
+      return json({ warning: "User not found" })
     }
 
-    const ocrLimit = (status: string): number => {
-      if (status === "business") return 999999
+    // Quota de scans par période (null = illimité)
+    const ocrLimit = (status: string): number | null => {
+      if (status === "business") return null
       if (status === "expired" || status === "suspended") return 0
       return 500 // starter + active fallback
     }
 
     const updateHotel = async (status: string) => {
+      const paid = status !== "expired" && status !== "suspended"
       const { error } = await supabase
         .from("hotels")
-        .update({ subscription_status: status, ocr_scans_limit: ocrLimit(status) })
+        .update({
+          subscription_status: status,
+          ocr_scans_limit: ocrLimit(status),
+          // Nouvelle période de facturation : compteur remis à zéro
+          ...(paid ? { ocr_scans_period_used: 0, ocr_scans_period_start: new Date().toISOString() } : {}),
+        })
         .eq("user_id", user.id)
       if (error) throw error
-      console.log(`[lemonsqueezy-webhook] hotels updated: status='${status}' ocr_scans_limit=${ocrLimit(status)} for user ${user.id}`)
+      console.log(`[lemonsqueezy-webhook] hotels updated: status='${status}' for user ${user.id}`)
     }
 
     if (eventName === "subscription_created" || eventName === "order_created") {

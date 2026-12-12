@@ -418,10 +418,10 @@ export default function Login() {
           <div style={{textAlign: "center", marginTop: "14px"}}>
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/register')}
               style={{background: "none", border: "none", color: "#4a90d9", fontWeight: "600", fontSize: "14px", cursor: "pointer"}}
             >
-              Pas encore client ? Demander une démo →
+              Pas encore de compte ? S'inscrire
             </button>
           </div>
 

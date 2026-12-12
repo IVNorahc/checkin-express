@@ -21,10 +21,11 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white font-sans">
-      <Nav onDemoClick={() => setShowDemoModal(true)} />
-      <Hero onDemoClick={() => setShowDemoModal(true)} />
+      <Nav />
+      <Hero />
       <ProblemSolution />
       <Features onDemoClick={() => setShowDemoModal(true)} />
+      <Pricing />
       <Footer onDemoClick={() => setShowDemoModal(true)} />
       {showDemoModal && <DemoModal onClose={() => setShowDemoModal(false)} />}
     </div>
@@ -33,7 +34,7 @@ export default function LandingPage() {
 
 /* ── Nav ─────────────────────────────────────────────────────────────────────── */
 
-function Nav({ onDemoClick }: { onDemoClick: () => void }) {
+function Nav() {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -58,16 +59,16 @@ function Nav({ onDemoClick }: { onDemoClick: () => void }) {
           >
             Se connecter
           </a>
-          <button
-            onClick={onDemoClick}
+          <a
+            href="/register"
             className={`text-sm font-bold px-3 py-2 rounded-lg transition-colors ${
               scrolled
                 ? 'bg-[#1e3a8a] text-white hover:bg-[#162d6b]'
                 : 'bg-white text-[#1e3a8a] hover:bg-blue-50'
             }`}
           >
-            Demander une démo
-          </button>
+            Essai gratuit
+          </a>
         </div>
       </div>
     </nav>
@@ -76,7 +77,7 @@ function Nav({ onDemoClick }: { onDemoClick: () => void }) {
 
 /* ── Hero ─────────────────────────────────────────────────────────────────────── */
 
-function Hero({ onDemoClick }: { onDemoClick: () => void }) {
+function Hero() {
   return (
     <section
       className="relative min-h-screen flex items-center justify-center text-center px-4 pt-16"
@@ -92,6 +93,11 @@ function Hero({ onDemoClick }: { onDemoClick: () => void }) {
           <img src="/percepta-logo.png" alt="Percepta" className="h-14 w-auto" />
         </div>
 
+        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-white text-sm font-medium mb-6">
+          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+          Essai gratuit 7 jours — sans carte bancaire
+        </div>
+
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight mb-5">
           L'enregistrement hôtelier intelligent
         </h1>
@@ -101,12 +107,12 @@ function Hero({ onDemoClick }: { onDemoClick: () => void }) {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            onClick={onDemoClick}
+          <a
+            href="/register"
             className="px-8 py-4 rounded-xl bg-white text-[#1e3a8a] font-bold text-base sm:text-lg shadow-lg hover:bg-blue-50 transition-colors"
           >
-            Demander une démo →
-          </button>
+            Commencer l'essai gratuit
+          </a>
           <a
             href="/login"
             className="px-8 py-4 rounded-xl bg-white/10 border border-white/40 text-white font-semibold text-base sm:text-lg hover:bg-white/20 transition-colors"
@@ -115,16 +121,13 @@ function Hero({ onDemoClick }: { onDemoClick: () => void }) {
           </a>
         </div>
 
-        <p className="mt-5 text-sm text-blue-200">
-          ✓ Démonstration sur demande
-        </p>
 
         <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
           {[
             { value: '30s', label: 'Check-in complet' },
             { value: '100%', label: 'Conforme RGPD' },
-            { value: '24/7', label: 'Support inclus' },
-            { value: '24h', label: 'Délai de réponse' },
+            { value: '7j', label: 'Essai gratuit' },
+            { value: '0€', label: 'Sans engagement' },
           ].map(({ value, label }) => (
             <div key={label}>
               <p className="text-2xl sm:text-3xl font-extrabold text-white">{value}</p>
@@ -298,6 +301,103 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
   )
 }
 
+/* ── Pricing ─────────────────────────────────────────────────────────────────── */
+
+function Pricing() {
+  return (
+    <section id="tarifs" className="py-20 px-4 bg-slate-50 scroll-mt-16">
+      <div className="max-w-4xl mx-auto">
+        <div className="text-center mb-14">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mb-3">
+            Tarifs simples et transparents
+          </h2>
+          <p className="text-slate-500">
+            7 jours gratuits sur les deux formules — aucune carte bancaire requise.
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          {/* Starter */}
+          <div className="bg-white rounded-2xl border-2 border-blue-100 p-6 sm:p-8 flex flex-col shadow-sm">
+            <h3 className="font-extrabold text-[#1e3a8a] text-xl mb-1">Starter</h3>
+            <p className="text-slate-500 text-sm mb-5">Idéal pour les petits établissements</p>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-[#1e3a8a]">49,99€</span>
+              <span className="text-slate-500 text-sm">/mois</span>
+            </div>
+            <ul className="space-y-3 mb-8 flex-1">
+              {[
+                '500 scans inclus/mois',
+                'Fiches de police PDF',
+                'Signature électronique',
+                'Export SYNEXIE',
+                'Historique clients',
+                'Support email',
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2 text-sm text-slate-700 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                  <svg className="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <a
+              href="/register"
+              className="block w-full text-center py-3.5 rounded-xl bg-gradient-to-br from-[#1e3a8a] to-[#4a90d9] text-white font-bold text-sm hover:opacity-90 transition-opacity"
+            >
+              Démarrer l'essai gratuit
+            </a>
+          </div>
+
+          {/* Business */}
+          <div className="relative bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] rounded-2xl p-6 sm:p-8 flex flex-col shadow-xl">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+              <span className="bg-yellow-400 text-gray-900 text-xs font-bold px-4 py-1.5 rounded-full shadow">
+                Plus populaire
+              </span>
+            </div>
+            <h3 className="font-extrabold text-white text-xl mb-1 mt-3">Business</h3>
+            <p className="text-blue-200 text-sm mb-5">Pour les hôtels à fort volume</p>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-white">89,99€</span>
+              <span className="text-blue-200 text-sm">/mois</span>
+            </div>
+            <ul className="space-y-3 mb-8 flex-1">
+              {[
+                'Scans illimités',
+                'Fiches de police PDF',
+                'Signature électronique',
+                'Export SYNEXIE',
+                'Historique clients',
+                'Support prioritaire',
+                'Dashboard statistiques',
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2 text-sm text-blue-100 border-b border-white/10 pb-3 last:border-0 last:pb-0">
+                  <svg className="w-4 h-4 text-yellow-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <a
+              href="/register"
+              className="block w-full text-center py-3.5 rounded-xl bg-white text-[#1e3a8a] font-bold text-sm hover:bg-blue-50 transition-colors"
+            >
+              Démarrer l'essai gratuit
+            </a>
+          </div>
+        </div>
+
+        <p className="text-center text-sm text-slate-500 mt-8">
+          Paiement sécurisé via Lemon Squeezy · Annulation à tout moment · Sans engagement
+        </p>
+      </div>
+    </section>
+  )
+}
+
 /* ── Footer ─────────────────────────────────────────────────────────────────── */
 
 function Footer({ onDemoClick }: { onDemoClick: () => void }) {
@@ -336,7 +436,13 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
                   </button>
                 </li>
                 <li>
+                  <a href="#tarifs" className="text-sm text-blue-300 hover:text-white transition-colors">Tarifs</a>
+                </li>
+                <li>
                   <a href="/login" className="text-sm text-blue-300 hover:text-white transition-colors">Se connecter</a>
+                </li>
+                <li>
+                  <a href="/register" className="text-sm text-blue-300 hover:text-white transition-colors">Créer un compte</a>
                 </li>
               </ul>
             </div>

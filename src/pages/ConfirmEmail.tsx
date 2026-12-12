@@ -58,9 +58,10 @@ const ConfirmEmail = () => {
           return
         }
 
-        // L'hôtel éventuel est créé côté serveur (trigger PostgreSQL on_email_confirmed).
+        // Étape suivante : création de l'établissement (démarre l'essai gratuit).
+        // /setup-hotel renvoie vers /dashboard si l'hôtel existe déjà.
         setStatus('success')
-        setTimeout(() => navigate('/dashboard', { replace: true }), 1200)
+        setTimeout(() => navigate('/setup-hotel', { replace: true }), 1200)
 
       } catch (err: any) {
         console.error('[ConfirmEmail] erreur:', err)
@@ -115,7 +116,7 @@ const ConfirmEmail = () => {
                 Compte activé !
               </h2>
               <p style={{ color: '#16a34a', margin: 0 }}>
-                Redirection vers votre tableau de bord…
+                Redirection vers la configuration de votre établissement…
               </p>
             </>
           )}

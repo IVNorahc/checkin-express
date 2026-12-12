@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -147,6 +148,37 @@ function parseIdentityText(text: string): Record<string, string> {
   return result
 }
 
+// ── Contrôle d'accès (essai / abonnement / quota) ──────────────────────────
+
+const ACCESS_MESSAGES: Record<string, string> = {
+  expired: 'Votre essai gratuit est terminé. Abonnez-vous pour continuer à scanner.',
+  suspended: 'Votre compte est suspendu. Contactez le support.',
+  quota: 'Quota de scans atteint pour cette période. Passez à l\'offre supérieure pour continuer.',
+  no_hotel: 'Aucun établissement associé à ce compte.',
+  unauthenticated: 'Session expirée. Reconnectez-vous.',
+}
+
+type Access = { allowed: boolean; reason: string | null }
+
+async function checkAccess(authHeader: string, consume: boolean): Promise<Access> {
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    { global: { headers: { Authorization: authHeader } } },
+  )
+  const { data, error } = await supabase.rpc('check_scan_access', { p_consume: consume })
+  if (error) throw new Error('Vérification de l\'abonnement impossible')
+  return data as Access
+}
+
+function denied(reason: string | null) {
+  const code = reason ?? 'expired'
+  return new Response(
+    JSON.stringify({ error: ACCESS_MESSAGES[code] ?? ACCESS_MESSAGES.expired, code }),
+    { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 },
+  )
+}
+
 // ── Serveur ─────────────────────────────────────────────────────────────────
 
 serve(async (req: Request) => {
@@ -155,6 +187,10 @@ serve(async (req: Request) => {
   }
 
   try {
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const access = await checkAccess(authHeader, false)
+    if (!access?.allowed) return denied(access?.reason ?? null)
+
     const { imageBase64 } = await req.json()
 
     // Google Cloud Vision — extraction du texte brut
@@ -192,6 +228,10 @@ serve(async (req: Request) => {
 
     // Parser JS local — pas d'appel API supplémentaire
     const parsed = parseIdentityText(rawText)
+
+    // Décompte du scan uniquement après un OCR exploitable
+    const consumed = await checkAccess(authHeader, true)
+    if (!consumed?.allowed) return denied(consumed?.reason ?? null)
 
     return new Response(JSON.stringify(parsed), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }

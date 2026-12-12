@@ -483,8 +483,13 @@ export default function Parametres() {
     const { subscription_status: s, trial_end } = hotel
     const expired = s === 'expired'
       || (s === 'trial' && (!trial_end || new Date(trial_end) <= new Date()))
-    const color = expired ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
-    const label = expired ? 'Expiré' : 'Actif'
+    const isTrial = !expired && s === 'trial'
+    const color = expired ? 'bg-red-100 text-red-800' : isTrial ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
+    const label = expired ? 'Expiré'
+      : isTrial ? 'Essai gratuit'
+      : s === 'starter' ? 'Starter'
+      : s === 'business' ? 'Business'
+      : 'Actif'
     const expiry = (!expired && s === 'trial' && trial_end)
       ? ` · jusqu'au ${new Date(trial_end).toLocaleDateString('fr-FR')}`
       : ''
@@ -844,12 +849,21 @@ export default function Parametres() {
               <p className="text-sm text-gray-500">Statut de l'accès</p>
               {subBadge()}
             </div>
-            <a
-              href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
-              className="px-5 py-2 bg-[#1e3a8a] hover:bg-[#162f6b] text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              Nous contacter
-            </a>
+            {hotel && ['trial', 'expired'].includes(hotel.subscription_status) ? (
+              <a
+                href="/subscribe"
+                className="px-5 py-2 bg-[#1e3a8a] hover:bg-[#162f6b] text-white text-sm font-medium rounded-lg transition-colors"
+              >
+                Passer à l'abonnement
+              </a>
+            ) : (
+              <a
+                href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
+                className="px-5 py-2 bg-[#1e3a8a] hover:bg-[#162f6b] text-white text-sm font-medium rounded-lg transition-colors"
+              >
+                Nous contacter
+              </a>
+            )}
           </div>
         </SectionCard>
 

@@ -6,7 +6,7 @@ import {
   Settings, RefreshCw, Wifi, WifiOff, LogOut,
   HelpCircle, MessageCircle, Building2,
   ScanLine, Pencil, FileText, X, CheckCircle2, Clock,
-  Mail, Shield, Home,
+  Mail, Shield, Home, Sparkles, Lock,
 } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -19,6 +19,8 @@ type HotelInfo = {
   subscription_status: string | null
   status: string | null
   trial_end: string | null
+  ocr_scans_limit: number | null
+  ocr_scans_period_used: number | null
   hotel_name: string | null
   phone: string | null
   logo_url: string | null
@@ -115,7 +117,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
       const { data: hotelData, error } = await supabase
         .from('hotels')
-        .select('subscription_status, status, trial_end, hotel_name, phone, logo_url')
+        .select('subscription_status, status, trial_end, ocr_scans_limit, ocr_scans_period_used, hotel_name, phone, logo_url')
         .eq('id', hotelId)
         .maybeSingle()
 
@@ -125,6 +127,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       }
 
       if (hotelData) {
+        // Bascule côté serveur d'un essai échu en 'expired' (et remise à zéro mensuelle)
+        const { data: access } = await supabase.rpc('check_scan_access', { p_consume: false })
+        const acc = access as { reason: string | null } | null
+        if (acc?.reason === 'expired') hotelData.subscription_status = 'expired'
         setHotelInfo(hotelData)
         // Seul le propriétaire peut compléter les infos de l'établissement
         if (!hotelData.hotel_name && !isEmployee) setNeedsOnboarding(true)
@@ -194,7 +200,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const hotelName = hotelInfo?.hotel_name || email || 'Mon hôtel'
   const isAdmin = isAdminUser(session?.user)
 
-  // Accès bloqué : compte suspendu, ou période d'accès expirée (abonnement non renouvelé)
+  // Compte suspendu : accès bloqué. Essai expiré : seul le scan OCR est bloqué.
   const isSuspended = hotelInfo?.status === 'suspended' || hotelInfo?.status === 'disabled' || hotelInfo?.subscription_status === 'suspended'
   const isExpired = useMemo(() => {
     if (!hotelInfo) return false
@@ -202,6 +208,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     return hotelInfo.subscription_status === 'trial'
       && (!hotelInfo.trial_end || new Date(hotelInfo.trial_end) <= new Date())
   }, [hotelInfo])
+  const isTrial = hotelInfo?.subscription_status === 'trial' && !isExpired
+  const trialDaysLeft = useMemo(() => {
+    if (!isTrial || !hotelInfo?.trial_end) return 0
+    return Math.max(0, Math.ceil((new Date(hotelInfo.trial_end).getTime() - Date.now()) / 86_400_000))
+  }, [isTrial, hotelInfo])
+  const scansLeft = hotelInfo?.ocr_scans_limit != null
+    ? Math.max(0, hotelInfo.ocr_scans_limit - (hotelInfo.ocr_scans_period_used ?? 0))
+    : null
 
   // ── Animated counters ─────────────────────────────────────────────────────────
   const countToday    = useCountUp(scansToday,      600, !clientsLoading)
@@ -224,7 +238,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   ]
 
   // ── Guards ────────────────────────────────────────────────────────────────────
-  if (isSuspended || isExpired) {
+  if (isSuspended) {
     return (
       <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
         {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
@@ -233,7 +247,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             <Shield size={28} className="text-red-600" />
           </div>
           <h1 className="text-xl font-bold text-gray-900 mb-3">
-            {isSuspended ? 'Votre compte a été suspendu' : 'Votre accès a expiré'}
+            Votre compte a été suspendu
           </h1>
           <p className="text-gray-600 mb-6 leading-relaxed text-sm">
             Contactez-nous pour réactiver votre accès.
@@ -402,17 +416,65 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           </div>
         </div>
 
+        {/* ── Bandeau essai gratuit / essai terminé ── */}
+        {isTrial && (
+          <div className="rounded-2xl mb-4 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 bg-amber-50 border border-amber-200">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <Sparkles size={18} className="text-amber-600" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-amber-900">
+                  Essai gratuit : {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''} restant{trialDaysLeft > 1 ? 's' : ''}
+                </p>
+                {scansLeft !== null && (
+                  <p className="text-xs text-amber-700">{scansLeft} scan{scansLeft > 1 ? 's' : ''} restant{scansLeft > 1 ? 's' : ''} sur {hotelInfo?.ocr_scans_limit}</p>
+                )}
+              </div>
+            </div>
+            {!isEmployee && (
+              <button onClick={() => navigate('/subscribe')}
+                className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#1e3a8a] text-white hover:bg-[#162f6b] transition-colors whitespace-nowrap">
+                Passer à l'abonnement
+              </button>
+            )}
+          </div>
+        )}
+        {isExpired && (
+          <div className="rounded-2xl mb-4 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 bg-red-50 border border-red-200">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+                <Lock size={18} className="text-red-600" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-red-900">Votre essai gratuit est terminé</p>
+                <p className="text-xs text-red-700">
+                  {isEmployee
+                    ? 'Le scan est désactivé. Demandez au responsable de l\'établissement de souscrire un abonnement.'
+                    : 'Le scan est désactivé. Abonnez-vous pour continuer — vos données sont conservées.'}
+                </p>
+              </div>
+            </div>
+            {!isEmployee && (
+              <button onClick={() => navigate('/subscribe')}
+                className="text-sm font-semibold px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors whitespace-nowrap">
+                Passer à l'abonnement
+              </button>
+            )}
+          </div>
+        )}
+
         {/* ── Action buttons ── */}
         <div className="flex flex-col sm:flex-row gap-3 mb-5">
           <motion.button
-            onClick={() => navigate('/scanner')}
+            onClick={() => navigate(isExpired && !isEmployee ? '/subscribe' : '/scanner')}
             whileHover={prefersReduced ? {} : { scale: 1.02 }}
             whileTap={prefersReduced ? {} : { scale: 0.97 }}
             className="flex-1 flex items-center justify-center gap-2.5 py-4 rounded-2xl text-white font-bold text-base sm:text-lg shadow-lg"
             style={{ background: 'linear-gradient(135deg, #1e3a8a, #4a90d9)', boxShadow: '0 6px 20px rgba(30,58,138,0.28)' }}
           >
-            <Camera size={22} strokeWidth={2.5} />
-            Scanner un document
+            {isExpired ? <Lock size={22} strokeWidth={2.5} /> : <Camera size={22} strokeWidth={2.5} />}
+            {isExpired ? 'Scan désactivé' : 'Scanner un document'}
           </motion.button>
 
           <motion.button

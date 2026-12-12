@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Pencil } from 'lucide-react'
+import { Pencil, Lock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { OCRData } from '../types/ocr'
 import AutoScanCamera from '../components/AutoScanCamera'
@@ -10,7 +11,27 @@ type ScanProps = {
   onCapture: (data: OCRData | null) => void
 }
 
+const BLOCK_MESSAGES: Record<string, { title: string; text: string }> = {
+  expired:   { title: 'Votre essai gratuit est terminé', text: 'Abonnez-vous pour continuer à scanner les pièces d\'identité. Vos données sont conservées.' },
+  quota:     { title: 'Quota de scans atteint', text: 'Vous avez utilisé tous les scans inclus dans votre formule pour cette période.' },
+  suspended: { title: 'Compte suspendu', text: 'Contactez le support pour réactiver votre accès.' },
+  no_hotel:  { title: 'Aucun établissement', text: 'Ce compte n\'est rattaché à aucun établissement.' },
+}
+
 export default function Scan({ onBack, onCapture }: ScanProps) {
+  const navigate = useNavigate()
+  const [blockedReason, setBlockedReason] = useState<string | null>(null)
+
+  // Accès au scan OCR : essai actif, abonnement valide et quota non atteint
+  useEffect(() => {
+    let cancelled = false
+    supabase.rpc('check_scan_access', { p_consume: false })
+      .then(({ data }) => {
+        const res = data as { allowed: boolean; reason: string | null } | null
+        if (!cancelled && res && !res.allowed && res.reason) setBlockedReason(res.reason)
+      })
+    return () => { cancelled = true }
+  }, [])
   const [capturedImage,      setCapturedImage]      = useState<string | null>(null)
   const [capturedImageBase64,setCapturedImageBase64] = useState<string | null>(null)
   const [analysisError,      setAnalysisError]      = useState<string | null>(null)
@@ -28,6 +49,14 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     })
 
     if (fnError) {
+      // 403 = essai terminé / quota atteint / compte suspendu
+      const ctx = (fnError as { context?: Response }).context
+      if (ctx?.status === 403) {
+        const body = await ctx.json().catch(() => null) as { code?: string } | null
+        setBlockedReason(body?.code ?? 'expired')
+        setIsAnalyzing(false)
+        return
+      }
       setAnalysisError('Service OCR temporairement indisponible. Veuillez utiliser la saisie manuelle.')
       setIsServiceError(true)
       setCanRetry(false)
@@ -157,6 +186,37 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     } finally {
       if (isMountedRef.current) setIsAnalyzing(false)
     }
+  }
+
+  if (blockedReason) {
+    const msg = BLOCK_MESSAGES[blockedReason] ?? BLOCK_MESSAGES.expired
+    const canSubscribe = blockedReason === 'expired' || blockedReason === 'quota'
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
+          <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+            <Lock size={28} className="text-amber-600" />
+          </div>
+          <h1 className="text-xl font-bold text-gray-900 mb-3">{msg.title}</h1>
+          <p className="text-gray-600 mb-6 leading-relaxed text-sm">{msg.text}</p>
+          {canSubscribe ? (
+            <button onClick={() => navigate('/subscribe')}
+              className="w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-xl font-semibold hover:bg-[#162f6b] transition-colors mb-3">
+              Passer à l'abonnement
+            </button>
+          ) : (
+            <a href="mailto:perceptasn@gmail.com"
+              className="block w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-xl font-semibold hover:bg-[#162f6b] transition-colors mb-3">
+              Contacter le support
+            </a>
+          )}
+          <button onClick={onBack}
+            className="w-full border border-gray-200 text-gray-600 py-3 px-6 rounded-xl font-medium hover:bg-gray-50 transition-colors text-sm">
+            Retour au tableau de bord
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
