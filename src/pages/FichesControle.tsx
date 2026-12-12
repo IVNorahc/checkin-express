@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useHotel } from '../contexts/HotelContext'
 import { generateFicheA6, generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
 
 type ClientRow = {
@@ -78,6 +79,8 @@ function Field({ label, value }: { label: string; value: string | null }) {
 }
 
 export default function FichesControle() {
+  // hotel_id résolu par ProtectedRouteWrapper (propriétaire OU employé)
+  const { hotelId } = useHotel()
   const [clients, setClients] = useState<ClientRow[]>([])
   const [loading, setLoading] = useState(true)
   const [printing, setPrinting] = useState(false)
@@ -88,14 +91,13 @@ export default function FichesControle() {
   const [minutesUntilAutoPrint, setMinutesUntilAutoPrint] = useState<number | null>(null)
 
   const loadClients = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) { setLoading(false); return }
+    if (!hotelId) { setLoading(false); return }
 
     const { data: hotelData } = await supabase
       .from('hotels')
       .select('id, hotel_name, phone, logo_url')
-      .eq('user_id', session.user.id)
-      .single()
+      .eq('id', hotelId)
+      .maybeSingle()
 
     if (!hotelData?.id) { setLoading(false); return }
 
@@ -119,7 +121,7 @@ export default function FichesControle() {
 
     setClients(data ?? [])
     setLoading(false)
-  }, [])
+  }, [hotelId])
 
   useEffect(() => {
     void loadClients()

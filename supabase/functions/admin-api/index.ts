@@ -29,7 +29,8 @@ serve(async (req: Request) => {
     )
     const { data: { user }, error: authError } = await userClient.auth.getUser()
     if (authError || !user) return json({ error: 'Unauthorized' }, 401)
-    if (!user.user_metadata?.is_admin) return json({ error: 'Forbidden' }, 403)
+    // app_metadata : modifiable uniquement côté serveur (user_metadata est éditable par l'utilisateur)
+    if (user.app_metadata?.is_admin !== true) return json({ error: 'Forbidden' }, 403)
 
     // Client admin (service role — jamais exposé côté navigateur)
     const admin = createClient(

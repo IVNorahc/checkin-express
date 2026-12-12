@@ -4,6 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
+import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 
 // ── API helper ─────────────────────────────────────────────────────────────────
@@ -115,7 +116,7 @@ export default function AdminPaiements() {
   // ── Fetches ────────────────────────────────────────────────────────────────
   const fetchAll = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user?.user_metadata?.is_admin) { setDenied(true); return }
+    if (!isAdminUser(user)) { setDenied(true); return }
 
     setLoading(true)
     setKpisLoading(true)

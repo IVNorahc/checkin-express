@@ -61,7 +61,7 @@ export default function SetupHotel() {
         throw new Error('Utilisateur non connecté')
       }
 
-      // Créer l'hôtel avec essai de 7 jours
+      // Créer l'hôtel (période d'accès initiale de 7 jours, gérée par l'admin)
       const trialEnd = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
 
       const { error } = await supabase
@@ -134,13 +134,6 @@ export default function SetupHotel() {
             </h1>
             <p style={{color:"#4a90d9", fontSize:"16px", margin:0, fontWeight:"500"}}>
               Complétez vos informations pour commencer
-            </p>
-            <p style={{
-              color: "#64748b",
-              fontSize: "14px",
-              margin: "8px 0 0"
-            }}>
-              🎁 7 jours d'essai gratuit • Sans engagement
             </p>
           </div>
 
@@ -393,7 +386,6 @@ export default function SetupHotel() {
               fontSize: "13px",
               margin: 0
             }}>
-              ✅ 7 jours d'essai gratuit<br />
               ✅ Accès complet à toutes les fonctionnalités<br />
               ✅ Annulation à tout moment<br />
               ✅ Support technique 7j/7

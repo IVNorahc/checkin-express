@@ -35,12 +35,11 @@ function loadOpenCV(): Promise<void> {
   if (w.cv?.Mat) {
     try {
       const test = new w.cv.Mat(); test.delete()
-      console.log('[AutoScan] OpenCV already loaded and functional (cache hit)')
       cvWasCached = true
       cvLoadPromise = Promise.resolve()
       return cvLoadPromise
     } catch {
-      console.log('[AutoScan] cv.Mat stub exists but WASM not ready — loading script...')
+      // Stub cv.Mat présent mais WASM pas prêt : on (re)charge le script ci-dessous
     }
   }
   cvWasCached = false
@@ -48,10 +47,8 @@ function loadOpenCV(): Promise<void> {
     const script = document.createElement('script')
     script.async = true
     script.src = 'https://docs.opencv.org/4.9.0/opencv.js'
-    console.log('[AutoScan] Injecting OpenCV.js script...')
 
     script.onload = () => {
-      console.log('[AutoScan] opencv.js script loaded — polling for WASM init...')
       // Poll every 200ms — use new cv.Mat() to confirm WASM is truly initialized,
       // not just that the cv object exists as a stub
       const interval = setInterval(() => {
@@ -60,13 +57,10 @@ function loadOpenCV(): Promise<void> {
           try {
             const test = new cv.Mat(); test.delete()
             clearInterval(interval)
-            console.log('[AutoScan] OpenCV.js WASM fully ready (cv.Mat functional)')
             resolve()
           } catch {
-            console.log('[AutoScan] cv.Mat stub exists but WASM still initializing...')
+            // WASM encore en cours d'initialisation : on réessaie au prochain tick
           }
-        } else {
-          console.log('[AutoScan] Still waiting for cv.Mat...')
         }
       }, 200)
     }
@@ -256,11 +250,9 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
     // set to false during cleanup must be reset to true for the second mount.
     isMounted.current  = true
     capturedRef.current = false
-    console.log('[AutoScan] Component mounted — starting camera immediately')
     startCamera()       // no deviceId → tries environment first, falls back to { video: true }
     enumerateCameras()  // enumerate in parallel; won't block the stream
     return () => {
-      console.log('[AutoScan] Component unmounting — cleanup')
       isMounted.current = false
       cancelAnimationFrame(rafRef.current)
       stopCamera()
@@ -271,7 +263,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
   // ── 2. If user picks a different camera from the selector, restart ───────────
   useEffect(() => {
     if (!deviceId) return
-    console.log('[AutoScan] Device changed to:', deviceId)
     startCamera(deviceId)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceId])
@@ -300,7 +291,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         clearInterval(tickerId)
         if (isMounted.current) {
           const ms = Date.now() - cvLoadStartRef.current
-          console.log('[AutoScan] OpenCV.js ready — detection active, loaded in', ms, 'ms')
           cvReadyRef.current = true
           setCvReady(true)
           setCvLoading(false)
@@ -321,14 +311,12 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
   // ── 4. Start detection loop once OpenCV is ready (video might already be running) ──
   useEffect(() => {
     if (!cvReady) return
-    console.log('[AutoScan] Starting detection loop')
     const video = videoRef.current
     if (!video) return
     const begin = () => startLoop()
     if (video.readyState >= 2) {
       begin()
     } else {
-      console.log('[AutoScan] Video not yet playing — waiting for playing event')
       video.addEventListener('playing', begin, { once: true })
       return () => video.removeEventListener('playing', begin)
     }
@@ -361,10 +349,8 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
     let lastErr: any = null
 
     for (const constraints of attempts) {
-      console.log('[AutoScan] getUserMedia attempt:', JSON.stringify(constraints))
       try {
         stream = await navigator.mediaDevices.getUserMedia(constraints)
-        console.log('[AutoScan] getUserMedia succeeded with:', JSON.stringify(constraints))
         break
       } catch (err: any) {
         lastErr = err
@@ -392,9 +378,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       return
     }
 
-    const track = stream.getVideoTracks()[0]
-    console.log('[AutoScan] Stream obtained — track label:', track?.label || '(no label)', '| settings:', JSON.stringify(track?.getSettings()))
-
     if (!isMounted.current) { stream.getTracks().forEach(t => t.stop()); return }
     streamRef.current = stream
 
@@ -402,10 +385,8 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
     if (!video) return
 
     video.srcObject = stream
-    console.log('[AutoScan] srcObject assigned — waiting for loadedmetadata...')
 
     video.onloadedmetadata = () => {
-      console.log('[AutoScan] loadedmetadata fired —', video.videoWidth, 'x', video.videoHeight)
       if (overlayRef.current) {
         overlayRef.current.width  = video.videoWidth
         overlayRef.current.height = video.videoHeight
@@ -414,7 +395,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
     try {
       await video.play()
-      console.log('[AutoScan] video.play() OK — readyState:', video.readyState, '| size:', video.videoWidth, 'x', video.videoHeight)
     } catch (playErr: any) {
       console.error('[AutoScan] video.play() failed:', playErr.name, playErr.message)
     }
@@ -424,15 +404,10 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
     try {
       const all = await navigator.mediaDevices.enumerateDevices()
       const cams = all.filter(d => d.kind === 'videoinput')
-      console.log(
-        '[AutoScan] enumerateDevices →', cams.length, 'camera(s):',
-        cams.map((c, i) => `[${i}] ${c.label || '(no label — permission not yet granted)'}`)
-      )
       setDevices(cams)
       // Auto-select the back/rear camera on mobile if labelled
       const back = cams.find(c => /back|rear|environment/i.test(c.label))
       if (back) {
-        console.log('[AutoScan] Back camera found by label — switching to:', back.label)
         setDeviceId(back.deviceId)
       }
     } catch (e) {
@@ -442,7 +417,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
   // ── Detection loop ─────────────────────────────────────────────────────────────
   const startLoop = () => {
-    console.log('[AutoScan] rAF detection loop started')
     const loop = (ts: number) => {
       if (!isMounted.current || capturedRef.current) return
       rafRef.current = requestAnimationFrame(loop)
@@ -521,7 +495,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
       if (stableMs >= STABILITY_DURATION_MS) {
         capturedRef.current = true
-        console.log('[AutoScan] All conditions met — triggering capture (sharpness:', sharpness.toFixed(1), ')')
         void triggerCapture(corners)
       }
     }
@@ -555,7 +528,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
     let dataURL: string
     try {
       dataURL = captureWithPerspective(cv, video, corners, ANALYSIS_W, ANALYSIS_H)
-      console.log('[AutoScan] Perspective-corrected capture done')
     } catch (e) {
       console.warn('[AutoScan] Perspective correction failed, using plain capture:', e)
       const c = document.createElement('canvas')
@@ -575,7 +547,6 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       console.warn('[AutoScan] Manual capture attempted but video not ready (readyState:', video?.readyState, ')')
       return
     }
-    console.log('[AutoScan] Manual capture triggered by user')
     capturedRef.current = true
     const c = document.createElement('canvas')
     c.width = video.videoWidth || 1280; c.height = video.videoHeight || 720

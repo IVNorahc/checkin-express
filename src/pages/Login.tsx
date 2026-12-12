@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { isAdminUser } from '../utils/isAdmin'
 import { motion } from 'framer-motion'
 
 export default function Login() {
@@ -71,7 +72,7 @@ export default function Login() {
         }
       }
 
-      const isAdmin = data.session.user.user_metadata?.is_admin === true
+      const isAdmin = isAdminUser(data.session.user)
       if (isAdmin) {
         navigate('/admin', { replace: true })
       } else {
@@ -107,7 +108,7 @@ export default function Login() {
           text: `Email de confirmation renvoyé à ${email}. Vérifiez votre boîte de réception.`
         })
       }
-    } catch (err) {
+    } catch {
       setFeedback({ type: 'error', text: 'Une erreur est survenue.' })
     } finally {
       setIsLoading(false)
@@ -139,7 +140,7 @@ export default function Login() {
     }
 
     const { data: { user } } = await supabase.auth.getUser()
-    const isAdmin = user?.user_metadata?.is_admin === true
+    const isAdmin = isAdminUser(user)
     navigate(isAdmin ? '/admin' : '/dashboard', { replace: true })
     setIsLoading(false)
   }
@@ -417,10 +418,10 @@ export default function Login() {
           <div style={{textAlign: "center", marginTop: "14px"}}>
             <button
               type="button"
-              onClick={() => window.location.href = '/register'}
+              onClick={() => navigate('/')}
               style={{background: "none", border: "none", color: "#4a90d9", fontWeight: "600", fontSize: "14px", cursor: "pointer"}}
             >
-              Pas encore de compte ? S'inscrire →
+              Pas encore client ? Demander une démo →
             </button>
           </div>
 

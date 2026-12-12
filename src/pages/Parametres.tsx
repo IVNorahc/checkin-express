@@ -39,7 +39,7 @@ interface Hotel {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const isValidPhone = (phone: string): boolean => {
-  const cleaned = phone.replace(/[\s\-\.]/g, '')
+  const cleaned = phone.replace(/[\s\-.]/g, '')
   return /^(\+221|221)?[73]\d{8}$/.test(cleaned) || /^\+[1-9]\d{6,14}$/.test(cleaned)
 }
 
@@ -259,11 +259,9 @@ export default function Parametres() {
     }
 
     setLogoUploading(true); setError(null); setSuccess(null)
-    console.log('[Logo] Upload start — hotelId:', hotel.id, '| file:', file.name, file.type, file.size)
 
     try {
       const storagePath = `${hotel.id}/logo`
-      console.log('[Logo] Storage path:', `hotel-logos/${storagePath}`)
 
       const { error: uploadErr } = await supabase.storage
         .from('hotel-logos')
@@ -280,7 +278,6 @@ export default function Parametres() {
       const { data: { publicUrl } } = supabase.storage
         .from('hotel-logos')
         .getPublicUrl(storagePath)
-      console.log('[Logo] Public URL:', publicUrl)
 
       const { error: updateErr } = await supabase
         .from('hotels')
@@ -292,7 +289,6 @@ export default function Parametres() {
         throw new Error(`DB update [${updateErr.code}] : ${updateErr.message}`)
       }
 
-      console.log('[Logo] Saved ✓')
       setHotel(prev => prev ? { ...prev, logo_url: publicUrl } : null)
       setLogoCacheBust(Date.now())
       setSuccess('Logo mis à jour avec succès.')
@@ -480,22 +476,17 @@ export default function Parametres() {
     setEmployees(prev => prev.filter(e => e.id !== emp.id))
   }
 
-  // ── Subscription badge ───────────────────────────────────────────────────────
+  // ── Statut de l'abonnement ─────────────────────────────────────────────────
 
   const subBadge = () => {
     if (!hotel) return null
     const { subscription_status: s, trial_end } = hotel
-    const color =
-      s === 'trial'    ? 'bg-yellow-100 text-yellow-800' :
-      s === 'starter'  ? 'bg-blue-100 text-blue-800' :
-      s === 'business' ? 'bg-green-100 text-green-800' :
-                         'bg-red-100 text-red-800'
-    const label =
-      s === 'trial'    ? 'Trial' :
-      s === 'starter'  ? 'Starter' :
-      s === 'business' ? 'Business' : 'Expiré'
-    const expiry = (s === 'trial' && trial_end)
-      ? ` · expire le ${new Date(trial_end).toLocaleDateString('fr-FR')}`
+    const expired = s === 'expired'
+      || (s === 'trial' && (!trial_end || new Date(trial_end) <= new Date()))
+    const color = expired ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+    const label = expired ? 'Expiré' : 'Actif'
+    const expiry = (!expired && s === 'trial' && trial_end)
+      ? ` · jusqu'au ${new Date(trial_end).toLocaleDateString('fr-FR')}`
       : ''
     return (
       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${color}`}>
@@ -850,16 +841,15 @@ export default function Parametres() {
         <SectionCard title="Abonnement">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="space-y-1">
-              <p className="text-sm text-gray-500">Plan actuel</p>
+              <p className="text-sm text-gray-500">Statut de l'accès</p>
               {subBadge()}
             </div>
-            <button
-              type="button"
-              onClick={() => window.open('https://lemonsqueezy.com/billing', '_blank')}
-              className="px-5 py-2 bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-medium rounded-lg transition-colors"
+            <a
+              href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
+              className="px-5 py-2 bg-[#1e3a8a] hover:bg-[#162f6b] text-white text-sm font-medium rounded-lg transition-colors"
             >
-              Gérer mon abonnement
-            </button>
+              Nous contacter
+            </a>
           </div>
         </SectionCard>
 

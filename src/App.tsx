@@ -26,9 +26,8 @@ import CGU from './pages/CGU'
 import Confidentialite from './pages/Confidentialite'
 import MentionsLegales from './pages/MentionsLegales'
 import LandingPage from './pages/LandingPage'
-import Register from './pages/Register'
-import Subscribe from './pages/Subscribe'
 import Layout from './components/Layout'
+import { isAdminUser } from './utils/isAdmin'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; message: string }> {
@@ -185,7 +184,7 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
         }
 
         // Seul l'admin peut accéder à /setup-hotel
-        const isAdmin = sessionData.session.user?.user_metadata?.is_admin === true
+        const isAdmin = isAdminUser(sessionData.session.user)
         if (!isAdmin) {
           window.location.href = '/dashboard'
           return
@@ -238,6 +237,31 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!session?.user || hasHotel === null) return null
+  return <>{children}</>
+}
+
+// ── Admin guard ───────────────────────────────────────────────────────────────
+// Empêche l'affichage de l'interface /admin/* aux non-admins. Les données restent
+// protégées côté serveur (edge function admin-api + RLS is_admin_user()).
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<'loading' | 'allowed' | 'login' | 'denied'>('loading')
+
+  useEffect(() => {
+    let cancelled = false
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (cancelled) return
+        if (!data.session) setState('login')
+        else setState(isAdminUser(data.session.user) ? 'allowed' : 'denied')
+      })
+      .catch(() => { if (!cancelled) setState('login') })
+    return () => { cancelled = true }
+  }, [])
+
+  if (state === 'loading') return <RouteLoadingSpinner />
+  if (state === 'login') return <Navigate to="/login" replace />
+  if (state === 'denied') return <Navigate to="/dashboard" replace />
   return <>{children}</>
 }
 
@@ -337,7 +361,7 @@ function ProtectedRouteWrapper({
         }
 
         const user = sessionData.session.user
-        const isAdmin = user?.user_metadata?.is_admin === true
+        const isAdmin = isAdminUser(user)
 
         if (isAdmin) {
           setRedirect('/admin')
@@ -351,20 +375,17 @@ function ProtectedRouteWrapper({
           return
         }
 
-        console.log('[Auth] user.id:', user.id, '| email:', user.email)
 
         // ── 1. Try owner path ────────────────────────────────────────────────
-        const { data: hotel, error: hotelError } = await supabase
+        const { data: hotel } = await supabase
           .from('hotels')
           .select('id, hotel_name')
           .eq('user_id', user.id)
           .single()
 
-        console.log('[Auth] owner hotel lookup → id:', hotel?.id ?? null, '| error:', hotelError?.code ?? 'none')
 
         if (hotel) {
           setHotelCtx({ hotelId: hotel.id, hotelName: hotel.hotel_name, isEmployee: false })
-          console.log('[Auth] resolved as OWNER — hotel_id:', hotel.id)
           void logLogin(user.id, hotel.id)
           setIsLoading(false)
           return
@@ -385,7 +406,6 @@ function ProtectedRouteWrapper({
             hotelName: empHotel?.hotel_name ?? null,
             isEmployee: true,
           })
-          console.log('[Auth] resolved as EMPLOYEE (active) — hotel_id:', empRow.hotel_id)
           if (employeeRestricted) {
             setRedirect('/dashboard')
           }
@@ -397,7 +417,10 @@ function ProtectedRouteWrapper({
         const { data: pendingRow } = await supabase
           .from('hotel_employees')
           .select('hotel_id, hotels(id, hotel_name)')
-          .eq('user_id', user.id)   // ← filtre user_id ajouté (était absent)
+          // Une invitation en attente n'a pas encore de user_id (rempli par
+          // link_employee_account) : on la retrouve par l'email du compte.
+          .eq('email', (user.email ?? '').toLowerCase())
+          .is('user_id', null)
           .eq('status', 'pending')
           .maybeSingle()
 
@@ -410,7 +433,6 @@ function ProtectedRouteWrapper({
             hotelName: pendingHotel?.hotel_name ?? null,
             isEmployee: true,
           })
-          console.log('[Auth] resolved as EMPLOYEE (pending→active) — hotel_id:', pendingRow.hotel_id)
           if (employeeRestricted) {
             setRedirect('/dashboard')
           }
@@ -418,31 +440,7 @@ function ProtectedRouteWrapper({
           return
         }
 
-        // ── 4. Nouvel utilisateur sans hôtel : auto-création si hotel_name en metadata ──
-        const hotelNameMeta = user.user_metadata?.hotel_name as string | undefined
-        if (hotelNameMeta) {
-          console.log('[Auth] hotel_name in metadata → auto-creating hotel for', user.id)
-          const now = new Date()
-          const trialEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-          const { data: newHotel } = await supabase.from('hotels').insert({
-            user_id: user.id,
-            hotel_name: hotelNameMeta,
-            subscription_status: 'trial',
-            trial_start: now.toISOString(),
-            trial_end: trialEnd.toISOString(),
-          }).select('id, hotel_name').single()
-
-          if (newHotel) {
-            setHotelCtx({ hotelId: newHotel.id, hotelName: newHotel.hotel_name, isEmployee: false })
-            console.log('[Auth] hotel auto-created — hotel_id:', newHotel.id)
-            void logLogin(user.id, newHotel.id)
-            setIsLoading(false)
-            return
-          }
-        }
-
-        // ── 5. Aucun hôtel, aucune métadonnée → écran d'attente (filet de sécurité) ──
-        console.log('[Auth] no hotel found → showing pending setup screen')
+        // ── 4. Aucun hôtel rattaché → écran d'attente (activation par l'administrateur) ──
         setPendingSetup(true)
 
       } catch (error) {
@@ -532,8 +530,6 @@ function AppContent() {
       <Routes>
         {/* ── Public routes ──────────────────────────────────────────────────── */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/subscribe" element={<Subscribe />} />
         <Route path="/confirm-email" element={<><BackButton /><ConfirmEmail /></>} />
         <Route path="/confirm-email-pending" element={<><BackButton /><ConfirmEmail /></>} />
         <Route path="/cgu" element={<><BackButton /><CGU /></>} />
@@ -552,16 +548,16 @@ function AppContent() {
         } />
 
         {/* ── Admin routes ────────────────────────────────────────────────────── */}
-        <Route path="/admin" element={<><BackButton /><AdminDashboard /></>} />
-        <Route path="/admin/analytics" element={<><BackButton /><AdminAnalytics /></>} />
-        <Route path="/admin/parametres" element={<><BackButton /><AdminParametres /></>} />
-        <Route path="/admin/users" element={<><BackButton /><AdminUsers /></>} />
-        <Route path="/admin/paiements" element={<><BackButton /><AdminPaiements /></>} />
+        <Route path="/admin" element={<AdminRoute><BackButton /><AdminDashboard /></AdminRoute>} />
+        <Route path="/admin/analytics" element={<AdminRoute><BackButton /><AdminAnalytics /></AdminRoute>} />
+        <Route path="/admin/parametres" element={<AdminRoute><BackButton /><AdminParametres /></AdminRoute>} />
+        <Route path="/admin/users" element={<AdminRoute><BackButton /><AdminUsers /></AdminRoute>} />
+        <Route path="/admin/paiements" element={<AdminRoute><BackButton /><AdminPaiements /></AdminRoute>} />
 
         {/* ── Protected routes (owners + employees) ──────────────────────────── */}
         <Route path="/dashboard" element={
           <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-            <Layout currentPage="dashboard">
+            <Layout showNavigation>
               <Dashboard
                 onRequireLogin={() => window.location.href = '/login'}
               />
@@ -573,7 +569,7 @@ function AppContent() {
           <>
             <BackButton />
             <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="scan">
+              <Layout>
                 <Scan
                   onBack={() => window.location.href = '/dashboard'}
                   onCapture={(data) => {
@@ -590,7 +586,7 @@ function AppContent() {
           <>
             <BackButton />
             <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="scan">
+              <Layout>
                 <Scan
                   onBack={() => window.location.href = '/dashboard'}
                   onCapture={(data) => {
@@ -608,7 +604,7 @@ function AppContent() {
           <>
             <BackButton />
             <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="scan">
+              <Layout>
                 <Confirm
                   data={ocrData}
                   onRestart={() => {
@@ -627,44 +623,35 @@ function AppContent() {
         } />
 
         <Route path="/historique" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="historique">
-                <Historique />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
+          <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
+            <Layout showNavigation>
+              <Historique />
+            </Layout>
+          </ProtectedRouteWrapper>
         } />
 
         <Route path="/fiches" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="fiches">
-                <FichesControle />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
+          <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
+            <Layout showNavigation>
+              <FichesControle />
+            </Layout>
+          </ProtectedRouteWrapper>
         } />
 
-        {/* Paramètres: employees are redirected back to dashboard */}
+        {/* Parametres: employees are redirected back to dashboard */}
         <Route path="/parametres" element={
-          <>
-            <BackButton />
-            <ProtectedRouteWrapper employeeRestricted setHotelCtx={setHotelCtx}>
-              <Layout currentPage="parametres">
-                <Parametres />
-              </Layout>
-            </ProtectedRouteWrapper>
-          </>
+          <ProtectedRouteWrapper employeeRestricted setHotelCtx={setHotelCtx}>
+            <Layout showNavigation>
+              <Parametres />
+            </Layout>
+          </ProtectedRouteWrapper>
         } />
 
         <Route path="/support" element={
           <>
             <BackButton />
             <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="support">
+              <Layout>
                 <Support />
               </Layout>
             </ProtectedRouteWrapper>
@@ -675,7 +662,7 @@ function AppContent() {
           <>
             <BackButton />
             <ProtectedRouteWrapper setHotelCtx={setHotelCtx}>
-              <Layout currentPage="aide">
+              <Layout>
                 <Aide />
               </Layout>
             </ProtectedRouteWrapper>
@@ -691,7 +678,6 @@ function AppContent() {
           </>
         } />
 
-        <Route path="/" element={<LandingPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
         </motion.div>

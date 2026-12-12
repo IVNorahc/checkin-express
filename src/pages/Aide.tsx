@@ -35,7 +35,7 @@ const FAQ_ITEMS: FaqItem[] = [
     icon: '👥',
     question: "Comment ajouter un employé ?",
     answer:
-      "La gestion des employés est disponible sur le plan Business. Allez dans Paramètres > Employés, puis cliquez sur « Inviter un employé ». Entrez l'email de votre employé — il recevra un lien d'invitation par email pour créer son compte et accéder à votre établissement.",
+      "Allez dans Paramètres > Employés, puis cliquez sur « Inviter un employé ». Entrez l'email de votre employé — il recevra un lien d'invitation par email pour créer son compte et accéder à votre établissement.",
   },
   {
     id: 5,

@@ -13,27 +13,28 @@ import { jsPDF } from 'jspdf'
 import { supabase } from '../lib/supabase'
 import { getDB, initDB } from '../lib/db'
 import type { OCRData } from '../types/ocr'
+import { useHotel } from '../contexts/HotelContext'
 
-const mockData = {
-  documentType: 'passport',
-  issuingCountry: 'FRA',
-  surname: 'DUPONT',
-  givenNames: 'JEAN',
-  dateOfBirth: '1985-06-15',
+// Formulaire vierge : utilisé quand aucune donnée OCR n'est disponible (saisie manuelle).
+const initialData = {
+  documentType: '',
+  issuingCountry: '',
+  surname: '',
+  givenNames: '',
+  dateOfBirth: '',
   lieuNaissance: '',
-  documentNumber: '12AB34567',
-  nationality: 'FRANÇAISE',
-  sex: 'M',
-  expiryDate: '2030-06-14',
-  dateDelivrance: '2020-06-14',
-  address: '123 Rue de la Paix, 75001 Paris',
-  profession: 'Ingénieur',
-  venantDe: 'Paris',
-  allantA: 'Dakar',
-  confidence: 0.97,
+  documentNumber: '',
+  nationality: '',
+  sex: '',
+  expiryDate: '',
+  dateDelivrance: '',
+  address: '',
+  profession: '',
+  venantDe: '',
+  allantA: '',
 }
 
-type EditableKey = Exclude<keyof typeof mockData, 'confidence'>
+type EditableKey = keyof typeof initialData
 
 type FormData = Record<EditableKey, string>
 
@@ -53,24 +54,6 @@ const fieldLabels: Record<string, string> = {
   profession: 'Profession',
   venantDe: 'Venant de',
   allantA: 'Allant à',
-}
-
-const initialData: FormData = {
-  documentType: mockData.documentType,
-  issuingCountry: mockData.issuingCountry,
-  surname: mockData.surname,
-  givenNames: mockData.givenNames,
-  dateOfBirth: mockData.dateOfBirth,
-  lieuNaissance: mockData.lieuNaissance,
-  documentNumber: mockData.documentNumber,
-  nationality: mockData.nationality,
-  sex: mockData.sex,
-  expiryDate: mockData.expiryDate,
-  dateDelivrance: mockData.dateDelivrance,
-  address: mockData.address ?? '',
-  profession: mockData.profession,
-  venantDe: mockData.venantDe,
-  allantA: mockData.allantA,
 }
 
 type ConfirmProps = {
@@ -100,6 +83,8 @@ const buildFormDataFromOCR = (ocr: OCRData): FormData => {
 }
 
 export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
+  // hotel_id résolu par ProtectedRouteWrapper (propriétaire OU employé)
+  const { hotelId } = useHotel()
   const effectiveFormData = data ? buildFormDataFromOCR(data) : initialData
   const [formData, setFormData] = useState<FormData>(effectiveFormData)
   const [roomNumber, setRoomNumber] = useState('')
@@ -129,8 +114,11 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
     void ensureDB()
   }, [])
 
-  const confidenceValue = data && typeof data.confidence === 'number' ? data.confidence : mockData.confidence
-  const confidencePercent = useMemo(() => Math.round(confidenceValue * 100), [confidenceValue])
+  // Pas d'indice de confiance en saisie manuelle (aucune donnée OCR)
+  const confidencePercent = useMemo(
+    () => (data && typeof data.confidence === 'number' ? Math.round(data.confidence * 100) : null),
+    [data]
+  )
 
   const handleFieldChange = (key: EditableKey) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [key]: e.target.value }))
@@ -274,53 +262,49 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
     }
 
     setSyncError(null)
+
+    // 1) Enregistrement Supabase — si cette étape échoue, on s'arrête :
+    //    pas de PDF ni de redirection, l'erreur reste affichée à l'écran.
+    const failSave = (message: string) => {
+      setSyncError(message)
+      setIsGenerating(false)
+    }
+
+    if (!hotelId) {
+      failSave('Établissement introuvable — reconnectez-vous puis réessayez.')
+      return
+    }
+
     try {
-      const { data: sessionData } = await supabase.auth.getSession()
+      const { error: insertError } = await supabase.from('clients').insert({
+        hotel_id: hotelId,
+        nom: formData.surname,
+        prenoms: formData.givenNames,
+        date_naissance: formData.dateOfBirth,
+        lieu_naissance: formData.lieuNaissance,
+        nationalite: formData.nationality,
+        document_type: formData.documentType,
+        numero_document: formData.documentNumber,
+        date_delivrance: formData.dateDelivrance,
+        date_expiration: formData.expiryDate,
+        chambre: roomNumber,
+        profession: formData.profession,
+        domicile: formData.address,
+        venant_de: formData.venantDe,
+        allant_a: formData.allantA,
+        objet_voyage: objetVoyage === 'Autre' ? objetVoyageAutre : objetVoyage,
+        signature: signatureDataUrl,
+      })
 
-      if (!sessionData.session) {
-        setSyncError('Session expirée — veuillez vous reconnecter.')
-      } else {
-        const { data: hotelData, error: hotelError } = await supabase
-          .from('hotels')
-          .select('id')
-          .eq('user_id', sessionData.session.user.id)
-          .single()
-
-        if (hotelError || !hotelData) {
-          const msg = hotelError?.message ?? 'hôtel introuvable'
-          console.error('[Confirm] Impossible de récupérer l\'hôtel:', hotelError)
-          setSyncError(`Hôtel introuvable (${msg}).`)
-        } else {
-          const { error: insertError } = await supabase.from('clients').insert({
-            hotel_id: hotelData.id,
-            nom: formData.surname,
-            prenoms: formData.givenNames,
-            date_naissance: formData.dateOfBirth,
-            lieu_naissance: formData.lieuNaissance,
-            nationalite: formData.nationality,
-            document_type: formData.documentType,
-            numero_document: formData.documentNumber,
-            date_delivrance: formData.dateDelivrance,
-            date_expiration: formData.expiryDate,
-            chambre: roomNumber,
-            profession: formData.profession,
-            domicile: formData.address,
-            venant_de: formData.venantDe,
-            allant_a: formData.allantA,
-            objet_voyage: objetVoyage === 'Autre' ? objetVoyageAutre : objetVoyage,
-            signature: signatureDataUrl,
-          })
-
-          if (insertError) {
-            console.error('[Confirm] Supabase insert error:', insertError)
-            console.error('[Confirm] code:', insertError.code, '| hint:', insertError.hint, '| details:', insertError.details)
-            setSyncError(`Erreur enregistrement Supabase (code ${insertError.code}) : ${insertError.message}`)
-          }
-        }
+      if (insertError) {
+        console.error('[Confirm] Supabase insert error:', insertError)
+        failSave(`Le check-in n'a pas été enregistré (code ${insertError.code}) : ${insertError.message}`)
+        return
       }
     } catch (err) {
       console.error('[Confirm] Supabase sync exception:', err)
-      setSyncError('Erreur réseau — impossible d\'enregistrer le check-in.')
+      failSave('Erreur réseau — le check-in n\'a pas été enregistré.')
+      return
     }
 
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
@@ -608,7 +592,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
       // Registration number
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(7)
-      pdf.text(`N° d\'inscription sur le registre : ${registrationNumber}`, x, y)
+      pdf.text(`N° d'inscription sur le registre : ${registrationNumber}`, x, y)
       y += 4
       
       // Room number
@@ -644,7 +628,6 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
     pdf.line(startX - 2, pageHeight / 2, startX + 2 * cardWidth + cardSpacing + 2, pageHeight / 2)
 
     // 3) Générer et télécharger le PDF
-    const pdfData = pdf.output('datauristring')
     // Generate filename with customer name and date
     const customerName = formData.surname?.toUpperCase() || 'CLIENT'
     const today = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
@@ -666,13 +649,15 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h1 className="text-xl sm:text-2xl font-bold text-[#1e3a8a]">Confirmation des données</h1>
-          <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs sm:text-sm font-semibold ${
-            confidencePercent >= 80
-              ? 'bg-[#dcfce7] text-[#166534]'
-              : 'bg-[#fef3c7] text-[#92400e]'
-          }`}>
-            Confiance : {confidencePercent}%
-          </span>
+          {confidencePercent !== null && (
+            <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs sm:text-sm font-semibold ${
+              confidencePercent >= 80
+                ? 'bg-[#dcfce7] text-[#166534]'
+                : 'bg-[#fef3c7] text-[#92400e]'
+            }`}>
+              Confiance : {confidencePercent}%
+            </span>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 sm:mt-6 space-y-4 sm:space-y-6">

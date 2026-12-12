@@ -95,7 +95,6 @@ export default function Fiches() {
 
         setClients(clientsData || [])
       } catch (err) {
-        console.log('Erreur complète:', JSON.stringify(err))
         console.error('Erreur:', err)
         setError('Erreur lors du chargement')
       } finally {

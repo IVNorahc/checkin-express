@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
-const SUBSCRIBE_URL = "https://checkinexpress.app/subscribe"
+// Plus de page d'abonnement en ligne : le bouton ouvre un email vers l'équipe Percepta
+const CONTACT_URL = "mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
 
 serve(async (_req) => {
   try {
@@ -102,33 +103,33 @@ async function sendEmail(email: string, hotelName: string, type: EmailType) {
     btnText: string
   }> = {
     j3: {
-      subject: "⏳ Votre essai Check-in Express se termine dans 3 jours",
+      subject: "⏳ Votre accès Check-in Express se termine dans 3 jours",
       headerBg: "#1e3a8a",
       bodyBg: "#f0f9ff",
       accentColor: "#1e3a8a",
-      message: `Il vous reste <strong>3 jours</strong> d'essai gratuit.<br><br>
+      message: `Votre accès à Check-in Express se termine dans <strong>3 jours</strong>.<br><br>
         Pour continuer à utiliser Check-in Express et conserver toutes vos fiches
-        de police, souscrivez maintenant à un abonnement.`,
-      btnText: "Voir les offres",
+        de police, contactez-nous pour activer votre abonnement.`,
+      btnText: "Nous contacter",
     },
     j1: {
-      subject: "⚠️ Dernier jour d'essai — Check-in Express",
+      subject: "⚠️ Dernier jour d'accès — Check-in Express",
       headerBg: "#92400e",
       bodyBg: "#fef3c7",
       accentColor: "#92400e",
-      message: `C'est votre <strong>dernier jour d'essai</strong> sur Check-in Express.<br><br>
-        Demain, votre accès sera suspendu. Souscrivez maintenant pour ne pas
+      message: `C'est votre <strong>dernier jour d'accès</strong> à Check-in Express.<br><br>
+        Demain, votre accès sera suspendu. Contactez-nous dès maintenant pour ne pas
         interrompre vos check-ins.`,
-      btnText: "Souscrire maintenant",
+      btnText: "Activer mon abonnement",
     },
     j0: {
-      subject: "🔒 Votre essai Check-in Express est terminé",
+      subject: "🔒 Votre accès Check-in Express a expiré",
       headerBg: "#991b1b",
       bodyBg: "#fee2e2",
       accentColor: "#991b1b",
-      message: `Votre période d'essai gratuit est terminée.<br><br>
+      message: `Votre accès à Check-in Express a expiré.<br><br>
         Pour continuer à utiliser Check-in Express et accéder à vos fiches
-        de police, souscrivez à un abonnement.`,
+        de police, contactez-nous pour activer votre abonnement.`,
       btnText: "Réactiver mon accès",
     },
   }
@@ -147,7 +148,7 @@ async function sendEmail(email: string, hotelName: string, type: EmailType) {
           ${message}
         </p>
         <div style="text-align: center; margin: 28px 0;">
-          <a href="${SUBSCRIBE_URL}"
+          <a href="${CONTACT_URL}"
             style="background: ${accentColor}; color: white; padding: 14px 32px;
             border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px;
             display: inline-block;">
@@ -183,7 +184,7 @@ async function sendEmail(email: string, hotelName: string, type: EmailType) {
     throw new Error(`Resend HTTP ${res.status}: ${body}`)
   }
 
-  console.log(`[send-notifications] ✓ ${type} sent to ${email}`)
+  console.log(`[send-notifications] ✓ ${type} sent`)
 }
 
 // ─── Helper ───────────────────────────────────────────────────────────────────

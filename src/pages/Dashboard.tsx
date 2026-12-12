@@ -4,14 +4,25 @@ import { motion, useReducedMotion, type Variants } from 'framer-motion'
 import {
   Camera, ClipboardList, Calendar, Users, BarChart3,
   Settings, RefreshCw, Wifi, WifiOff, LogOut,
-  HelpCircle, BarChart2, MessageCircle, Building2,
+  HelpCircle, MessageCircle, Building2,
   ScanLine, Pencil, FileText, X, CheckCircle2, Clock,
-  Mail, Shield,
+  Mail, Shield, Home,
 } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { initDB, type Client } from '../lib/db'
+import { useHotel } from '../contexts/HotelContext'
+import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
+
+type HotelInfo = {
+  subscription_status: string | null
+  status: string | null
+  trial_end: string | null
+  hotel_name: string | null
+  phone: string | null
+  logo_url: string | null
+}
 
 type DashboardProps = { onRequireLogin: () => void }
 
@@ -53,17 +64,17 @@ const stagger: Variants = { show: { transition: { staggerChildren: 0.05 } } }
 export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const navigate = useNavigate()
   const prefersReduced = useReducedMotion()
+  // hotel_id résolu par ProtectedRouteWrapper : fonctionne pour le propriétaire ET les employés
+  const { hotelId, isEmployee } = useHotel()
 
   const [session, setSession] = useState<Session | null>(null)
-  const [profile, setProfile] = useState<{ status: string; trial_end: string | null; subscription_id: string | null } | null>(null)
   const [needsOnboarding, setNeedsOnboarding] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [lastClients, setLastClients] = useState<Client[]>([])
   const [scansToday, setScansToday] = useState(0)
   const [scansThisMonth, setScansThisMonth] = useState(0)
   const [clientsPresents, setClientsPresents] = useState(0)
-  const [hotelInfo, setHotelInfo] = useState<any>(null)
-  const [daysLeft, setDaysLeft] = useState(0)
+  const [hotelInfo, setHotelInfo] = useState<HotelInfo | null>(null)
   const [welcomeDismissed, setWelcomeDismissed] = useState(
     () => localStorage.getItem('checkin_welcome_v1') === 'dismissed'
   )
@@ -94,46 +105,41 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       const { data } = await supabase.auth.getSession()
       if (!data.session) { onRequireLogin(); return }
 
-      const isAdmin = data.session.user?.user_metadata?.is_admin === true
+      const isAdmin = isAdminUser(data.session.user)
       if (isAdmin) { navigate('/admin', { replace: true }); return }
 
       setSession(data.session)
       initDB(data.session.user.id)
 
+      if (!hotelId) return
+
       const { data: hotelData, error } = await supabase
         .from('hotels')
-        .select('subscription_status, trial_end, hotel_name, phone')
-        .eq('user_id', data.session.user.id)
-        .single()
+        .select('subscription_status, status, trial_end, hotel_name, phone, logo_url')
+        .eq('id', hotelId)
+        .maybeSingle()
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
         console.error('Erreur récupération hôtel:', error)
-        setNeedsOnboarding(true)
         return
       }
 
       if (hotelData) {
-        setProfile({ status: hotelData.subscription_status, trial_end: hotelData.trial_end, subscription_id: null })
         setHotelInfo(hotelData)
-        if (!hotelData.hotel_name) setNeedsOnboarding(true)
-      } else {
-        setNeedsOnboarding(true)
+        // Seul le propriétaire peut compléter les infos de l'établissement
+        if (!hotelData.hotel_name && !isEmployee) setNeedsOnboarding(true)
       }
     }
     void loadSession()
-  }, [onRequireLogin, navigate])
+  }, [onRequireLogin, navigate, hotelId, isEmployee])
 
   // ── Clients ───────────────────────────────────────────────────────────────────
   useEffect(() => {
     const loadClients = async () => {
-      if (!session) { setClientsLoading(false); return }
+      if (!session || !hotelId) { setClientsLoading(false); return }
       try {
-        const { data: hotelData } = await supabase
-          .from('hotels').select('id').eq('user_id', session.user.id).single()
-        if (!hotelData?.id) return
-
         const { data: supabaseClients } = await supabase
-          .from('clients').select('*').eq('hotel_id', hotelData.id)
+          .from('clients').select('*').eq('hotel_id', hotelId)
           .order('created_at', { ascending: false }).limit(10)
 
         if (supabaseClients) {
@@ -151,11 +157,11 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
         const [{ count: todayC }, { count: monthC }, { count: presentsC }] = await Promise.all([
           supabase.from('clients').select('*', { count: 'exact', head: true })
-            .eq('hotel_id', hotelData.id).gte('created_at', startOfToday.toISOString()),
+            .eq('hotel_id', hotelId).gte('created_at', startOfToday.toISOString()),
           supabase.from('clients').select('*', { count: 'exact', head: true })
-            .eq('hotel_id', hotelData.id).gte('created_at', startOfMonth.toISOString()),
+            .eq('hotel_id', hotelId).gte('created_at', startOfMonth.toISOString()),
           supabase.from('clients').select('*', { count: 'exact', head: true })
-            .eq('hotel_id', hotelData.id).eq('checkout_status', 'present'),
+            .eq('hotel_id', hotelId).eq('checkout_status', 'present'),
         ])
         setScansToday(todayC ?? 0)
         setScansThisMonth(monthC ?? 0)
@@ -165,7 +171,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       }
     }
     void loadClients()
-  }, [session, refreshKey])
+  }, [session, hotelId, refreshKey])
 
   // ── Misc ─────────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -173,16 +179,6 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       Notification.requestPermission()
     }
   }, [])
-
-  useEffect(() => {
-    const update = () => {
-      const trialEnd = profile?.trial_end ? new Date(profile.trial_end) : null
-      setDaysLeft(trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - Date.now()) / 86400000)) : 0)
-    }
-    update()
-    const id = setInterval(update, 3600000)
-    return () => clearInterval(id)
-  }, [profile])
 
   // ── Online / offline ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -196,14 +192,16 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   // ── Derived ───────────────────────────────────────────────────────────────────
   const email = session?.user.email ?? ''
   const hotelName = hotelInfo?.hotel_name || email || 'Mon hôtel'
-  const isAdmin = session?.user?.user_metadata?.is_admin === true
+  const isAdmin = isAdminUser(session?.user)
 
-  const trialBanner = useMemo(() => {
-    if (profile?.status !== 'trial' || daysLeft <= 0) return null
-    if (daysLeft >= 3) return { text: `${daysLeft} jours d'essai restants`, cls: 'bg-blue-50 border-blue-200 text-blue-700', pulse: false }
-    if (daysLeft === 2) return { text: 'Votre essai se termine bientôt !', cls: 'bg-yellow-50 border-yellow-200 text-yellow-700', pulse: false }
-    return { text: "Dernier jour d'essai !", cls: 'bg-red-50 border-red-200 text-red-700', pulse: true }
-  }, [profile, daysLeft])
+  // Accès bloqué : compte suspendu, ou période d'accès expirée (abonnement non renouvelé)
+  const isSuspended = hotelInfo?.status === 'suspended' || hotelInfo?.status === 'disabled' || hotelInfo?.subscription_status === 'suspended'
+  const isExpired = useMemo(() => {
+    if (!hotelInfo) return false
+    if (hotelInfo.subscription_status === 'expired') return true
+    return hotelInfo.subscription_status === 'trial'
+      && (!hotelInfo.trial_end || new Date(hotelInfo.trial_end) <= new Date())
+  }, [hotelInfo])
 
   // ── Animated counters ─────────────────────────────────────────────────────────
   const countToday    = useCountUp(scansToday,      600, !clientsLoading)
@@ -216,10 +214,17 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     { icon: BarChart3,value: countMonth,    label: 'Ce mois',       color: 'text-[#1e3a8a]',  bg: 'bg-blue-50' },
   ]
 
-  // ── Guards ────────────────────────────────────────────────────────────────────
-  if (profile?.status === 'expired') { navigate('/subscribe', { replace: true }); return null }
+  // ── Desktop nav items ─────────────────────────────────────────────────────────
+  const desktopNav = [
+    { path: '/dashboard',  label: 'Accueil',          Icon: Home          },
+    { path: '/scanner',   label: 'Scanner',          Icon: Camera        },
+    { path: '/historique', label: 'Historique',       Icon: Clock         },
+    { path: '/fiches',    label: 'Fiches de contrôle',Icon: ClipboardList },
+    { path: '/stats',     label: 'Statistiques',      Icon: BarChart3     },
+  ]
 
-  if (profile?.status === 'suspended') {
+  // ── Guards ────────────────────────────────────────────────────────────────────
+  if (isSuspended || isExpired) {
     return (
       <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-4">
         {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
@@ -227,13 +232,15 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
             <Shield size={28} className="text-red-600" />
           </div>
-          <h1 className="text-xl font-bold text-gray-900 mb-3">Votre compte a été suspendu</h1>
+          <h1 className="text-xl font-bold text-gray-900 mb-3">
+            {isSuspended ? 'Votre compte a été suspendu' : 'Votre accès a expiré'}
+          </h1>
           <p className="text-gray-600 mb-6 leading-relaxed text-sm">
             Contactez-nous pour réactiver votre accès.
           </p>
-          <a href="mailto:contact@percepta.io"
+          <a href="mailto:perceptasn@gmail.com?subject=R%C3%A9activation%20de%20mon%20acc%C3%A8s%20Check-in%20Express"
             className="flex items-center justify-center gap-2 w-full bg-[#1e3a8a] text-white py-3 px-6 rounded-xl font-semibold hover:bg-[#162f6b] transition-colors mb-3">
-            <Mail size={16} /> contact@percepta.io
+            <Mail size={16} /> perceptasn@gmail.com
           </a>
           <button onClick={() => setShowLogout(true)}
             className="w-full border border-gray-200 text-gray-600 py-3 px-6 rounded-xl font-medium hover:bg-gray-50 transition-colors text-sm">
@@ -242,10 +249,6 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </div>
       </div>
     )
-  }
-
-  if (profile?.status === 'trial' && (!profile.trial_end || new Date(profile.trial_end) <= new Date())) {
-    navigate('/subscribe', { replace: true }); return null
   }
 
   if (needsOnboarding && session) {
@@ -264,20 +267,15 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             const hotelNameVal = fd.get('hotelName') as string
             const phone = fd.get('phone') as string
             if (!hotelNameVal || !phone) { alert('Veuillez remplir tous les champs'); return }
+            if (!hotelId) { alert('Établissement introuvable. Reconnectez-vous.'); return }
             try {
-              const { data: existing, error: chk } = await supabase.from('hotels').select('phone').eq('phone', phone).single()
-              if (chk && chk.code !== 'PGRST116') { alert('Erreur lors de la vérification du téléphone'); return }
+              const { data: existing, error: chk } = await supabase.from('hotels').select('id')
+                .eq('phone', phone).neq('id', hotelId).maybeSingle()
+              if (chk) { alert('Erreur lors de la vérification du téléphone'); return }
               if (existing) { alert('Ce numéro de téléphone est déjà associé à un compte.'); return }
-              const nowDate = new Date()
-              const trialEnd = new Date(nowDate.getTime() + 7 * 24 * 60 * 60 * 1000)
-              const { error: insertError } = await supabase.from('hotels').insert({
-                user_id: session.user.id, hotel_name: hotelNameVal, phone,
-                subscription_status: 'trial', trial_start: nowDate.toISOString(), trial_end: trialEnd.toISOString(),
-              })
-              if (insertError?.code === '23505') {
-                const { error: upd } = await supabase.from('hotels').update({ hotel_name: hotelNameVal, phone }).eq('user_id', session.user.id)
-                if (upd) { alert('Erreur: ' + upd.message); return }
-              } else if (insertError) { alert('Erreur: ' + insertError.message); return }
+              const { error: upd } = await supabase.from('hotels')
+                .update({ hotel_name: hotelNameVal, phone }).eq('id', hotelId)
+              if (upd) { alert('Erreur: ' + upd.message); return }
               window.location.replace(window.location.origin + '/dashboard')
             } catch { alert('Erreur lors de la mise à jour') }
           }}>
@@ -308,75 +306,101 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
     <div className="min-h-screen bg-slate-50">
       {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
 
-      {/* ── Compact sticky header ── */}
-      <header className="sticky top-0 z-20 flex items-center justify-between px-4 md:px-6 py-2.5 bg-white shadow-sm">
-        <div className="flex items-center gap-2">
-          <img src="/percepta-logo.png" alt="Check-in Express" className="h-7 w-auto object-contain" />
-          <span className="font-bold text-[#1e3a8a] text-sm hidden sm:block">Check-in Express</span>
-        </div>
+      {/* ── Sticky top block: brand header + desktop nav ── */}
+      <div className="sticky top-0 z-20 bg-white shadow-sm">
 
-        <div className="flex items-center gap-1">
-          {/* Network */}
-          <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full border ${
-            isOnline ? 'text-green-700 bg-green-50 border-green-200' : 'text-red-700 bg-red-50 border-red-200 animate-pulse'
-          }`}>
-            {isOnline ? <Wifi size={11} /> : <WifiOff size={11} />}
-            <span className="hidden xs:inline">{isOnline ? 'En ligne' : 'Hors ligne'}</span>
-          </span>
+        {/* Row 1 — Brand bar */}
+        <header className="flex items-center justify-between px-4 md:px-6 py-2.5 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <img src="/percepta-logo.png" alt="Check-in Express" className="h-7 w-auto object-contain" />
+            <span className="font-bold text-[#1e3a8a] text-sm hidden sm:block">Check-in Express</span>
+          </div>
 
-          {/* Refresh */}
-          <button onClick={handleRefresh} disabled={isRefreshing} title="Actualiser"
-            className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
-            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Network */}
+            <span className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full border ${
+              isOnline ? 'text-green-700 bg-green-50 border-green-200' : 'text-red-700 bg-red-50 border-red-200 animate-pulse'
+            }`}>
+              {isOnline ? <Wifi size={11} /> : <WifiOff size={11} />}
+              <span className="hidden xs:inline">{isOnline ? 'En ligne' : 'Hors ligne'}</span>
+            </span>
 
-          {/* Settings */}
-          <button onClick={() => navigate('/parametres')} title="Paramètres"
-            className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
-            <Settings size={15} />
-          </button>
-
-          {isAdmin && (
-            <button onClick={() => navigate('/admin')}
-              className="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-              Admin
+            {/* Refresh */}
+            <button onClick={handleRefresh} disabled={isRefreshing} title="Actualiser"
+              className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
             </button>
-          )}
 
-          {/* Logout */}
-          <button onClick={() => setShowLogout(true)}
-            className="flex items-center gap-1.5 bg-[#1e3a8a] text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#162f6b] transition-colors">
-            <LogOut size={13} />
-            <span className="hidden sm:inline">Déconnexion</span>
-          </button>
-        </div>
-      </header>
+            {/* Settings */}
+            <button onClick={() => navigate('/parametres')} title="Paramètres"
+              className="text-slate-500 hover:text-[#1e3a8a] p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+              <Settings size={15} />
+            </button>
+
+            {isAdmin && (
+              <button onClick={() => navigate('/admin')}
+                className="px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                Admin
+              </button>
+            )}
+
+            {/* Logout */}
+            <button onClick={() => setShowLogout(true)}
+              className="flex items-center gap-1.5 bg-[#1e3a8a] text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#162f6b] transition-colors">
+              <LogOut size={13} />
+              <span className="hidden sm:inline">Déconnexion</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Row 2 — Desktop horizontal nav (hidden on mobile, mobile uses bottom tabs from Layout) */}
+        <nav className="hidden sm:flex items-center gap-0 px-2 md:px-4 overflow-x-auto">
+          {desktopNav.map(({ path, label, Icon }) => (
+            <button
+              key={path}
+              onClick={() => navigate(path)}
+              className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+                path === '/dashboard'
+                  ? 'border-[#1e3a8a] text-[#1e3a8a]'
+                  : 'border-transparent text-slate-500 hover:text-[#1e3a8a] hover:border-[#1e3a8a]/40'
+              }`}
+            >
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
       {/* ── Content ── */}
-      <main className="max-w-2xl mx-auto px-4 md:px-6 pb-10 pt-4">
+      <main className="max-w-3xl mx-auto px-4 md:px-6 pb-10 pt-5">
 
-        {/* Compact hero banner */}
-        <div className="relative rounded-2xl overflow-hidden mb-4" style={{ height: 80 }}>
-          <img src="/hotel-bg.png" alt="" className="absolute inset-0 w-full h-full object-cover" />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.08), rgba(0,0,0,0.62))' }} />
-          <div className="absolute inset-0 flex items-center justify-center px-4">
-            <h1 className="text-white font-bold text-base sm:text-lg truncate max-w-full"
-              style={{ textShadow: '0 1px 8px rgba(0,0,0,0.7)' }}>
+        {/* Brand hero banner — solid gradient, no photo */}
+        <div
+          className="rounded-2xl mb-4 px-5 py-4 flex items-center gap-4"
+          style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%)' }}
+        >
+          {/* Logo or initials */}
+          {hotelInfo?.logo_url ? (
+            <img
+              src={hotelInfo.logo_url}
+              alt={hotelName}
+              className="h-12 w-12 rounded-xl object-cover flex-shrink-0 ring-2 ring-white/30"
+            />
+          ) : (
+            <div className="h-12 w-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 ring-2 ring-white/20">
+              <span className="text-white font-bold text-xl">
+                {hotelName.charAt(0).toUpperCase()}
+              </span>
+            </div>
+          )}
+
+          <div className="flex-1 min-w-0">
+            <h1 className="text-white font-bold text-base sm:text-lg truncate leading-tight">
               {hotelName}
             </h1>
           </div>
         </div>
-
-        {/* Trial banner */}
-        {trialBanner && (
-          <motion.div
-            className={`border rounded-xl px-4 py-2.5 text-center text-sm font-medium mb-4 ${trialBanner.cls}`}
-            animate={trialBanner.pulse ? { opacity: [1, 0.7, 1] } : {}}
-            transition={trialBanner.pulse ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : {}}
-          >
-            {trialBanner.text}
-          </motion.div>
-        )}
 
         {/* ── Action buttons ── */}
         <div className="flex flex-col sm:flex-row gap-3 mb-5">
@@ -435,7 +459,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </motion.div>
 
         {/* ── Onboarding (no scans yet, not dismissed) ── */}
-        {!welcomeDismissed && lastClients.length === 0 && profile !== null && !clientsLoading && (
+        {!welcomeDismissed && lastClients.length === 0 && hotelInfo !== null && !clientsLoading && (
           <motion.div
             variants={prefersReduced ? {} : cardIn}
             initial="hidden"
@@ -478,8 +502,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <p className="text-xs text-slate-400">
                 Besoin d'aide ?{' '}
-                <a href="mailto:contact@percepta.io" className="text-[#1e3a8a] hover:underline">
-                  contact@percepta.io
+                <a href="mailto:perceptasn@gmail.com" className="text-[#1e3a8a] hover:underline">
+                  perceptasn@gmail.com
                 </a>
               </p>
               <button onClick={() => { dismissWelcome(); navigate('/scanner') }}
@@ -568,22 +592,19 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           )}
         </motion.section>
 
-        {/* ── Footer nav ── */}
+        {/* ── Footer — légal uniquement ── */}
         <footer className="mt-6 pb-2">
           <div className="flex flex-wrap justify-center items-center gap-x-1 gap-y-1">
             {[
-              { label: 'Fiches de contrôle', path: '/fiches',     Icon: ClipboardList },
-              { label: 'Historique',          path: '/historique', Icon: Clock         },
-              { label: 'Statistiques',        path: '/stats',      Icon: BarChart2     },
-              { label: 'Aide',                path: '/aide',       Icon: HelpCircle    },
-              { label: 'Support',             path: '/support',    Icon: MessageCircle },
-              { label: 'CGU',                 path: '/cgu',        Icon: null          },
-              { label: 'Confidentialité',     path: '/confidentialite', Icon: null     },
-              { label: 'Mentions légales',    path: '/mentions-legales', Icon: null    },
+              { label: 'Aide',             path: '/aide',             Icon: HelpCircle    },
+              { label: 'Support',          path: '/support',          Icon: MessageCircle },
+              { label: 'CGU',              path: '/cgu',              Icon: null          },
+              { label: 'Confidentialité',  path: '/confidentialite',  Icon: null          },
+              { label: 'Mentions légales', path: '/mentions-legales', Icon: null          },
             ].map(({ label, path, Icon }, i, arr) => (
               <span key={path} className="flex items-center">
                 <button onClick={() => navigate(path)}
-                  className="flex items-center gap-1 text-[#1e3a8a] hover:text-[#162f6b] hover:underline text-xs px-1 py-0.5 transition-colors">
+                  className="flex items-center gap-1 text-slate-400 hover:text-slate-600 hover:underline text-xs px-1 py-0.5 transition-colors">
                   {Icon && <Icon size={11} />}
                   {label}
                 </button>
@@ -591,7 +612,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               </span>
             ))}
           </div>
-          <p className="text-center text-xs text-slate-400 mt-3">© 2026 Percepta SUARL · Tous droits réservés</p>
+          <p className="text-center text-xs text-slate-400 mt-2">© 2026 Percepta SUARL · Tous droits réservés</p>
         </footer>
       </main>
     </div>

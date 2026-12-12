@@ -113,7 +113,7 @@ serve(async (req) => {
       throw inviteError
     }
 
-    console.log(`[invite-employee] ✓ invited ${normalizedEmail} to hotel ${hotel.hotel_name}`)
+    console.log(`[invite-employee] ✓ invitation sent`)
     return json(
       { success: true, message: `Invitation envoyée à ${normalizedEmail}` },
       200,

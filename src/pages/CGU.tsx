@@ -46,16 +46,17 @@ export default function CGU() {
             </p>
           </Section>
 
-          <Section title="2. Accès et inscription">
+          <Section title="2. Accès au service">
             <p>
               Le service est réservé aux établissements hôteliers (hôtels, résidences hôtelières,
               auberges, maisons d'hôtes) régulièrement déclarés et exerçant leur activité au Sénégal
               ou dans tout pays reconnaissant une obligation légale de tenue d'un registre des voyageurs.
             </p>
             <p>
-              Pour accéder au service, l'établissement doit créer un compte en fournissant une adresse
-              e-mail valide et un mot de passe sécurisé. L'utilisateur certifie être habilité à engager
-              l'établissement au nom duquel il s'inscrit.
+              L'accès au service est ouvert par {COMPANY} après souscription. Le compte de
+              l'établissement est associé à une adresse e-mail valide et protégé par un mot de passe
+              sécurisé. L'utilisateur certifie être habilité à engager l'établissement pour le compte
+              duquel il utilise le service.
             </p>
             <p>
               {COMPANY} se réserve le droit de refuser ou de suspendre tout accès en cas de violation des
@@ -76,11 +77,6 @@ export default function CGU() {
                 à caractère personnel et le RGPD (Règlement UE 2016/679) lorsqu'applicable.
               </li>
             </ul>
-            <p>
-              Les quotas de scans sont définis par le plan souscrit (Starter : 200 scans/mois ;
-              Business : illimité). Le dépassement sans abonnement adapté pourra entraîner la
-              suspension temporaire de la fonctionnalité de scan.
-            </p>
           </Section>
 
           <Section title="4. Responsabilités">
@@ -131,10 +127,9 @@ export default function CGU() {
 
           <Section title="6. Tarification et paiement">
             <p>
-              L'accès à {APP} est proposé selon les formules suivantes :
+              L'accès à {APP} est proposé selon la formule suivante :
             </p>
             <ul>
-              <li><strong>Essai gratuit</strong> : 7 jours, accès complet, sans carte bancaire requise ;</li>
               <li><strong>Check-in Express</strong> : 40 000 FCFA/mois — scans illimités, toutes fonctionnalités incluses.</li>
             </ul>
             <p>
@@ -146,8 +141,7 @@ export default function CGU() {
 
           <Section title="7. Résiliation">
             <p>
-              L'utilisateur peut résilier son abonnement à tout moment depuis son espace client ou
-              en envoyant un email à <a href={`mailto:${EMAIL}`} className="text-[#1e3a8a] hover:underline">{EMAIL}</a>.
+              L'utilisateur peut résilier son abonnement à tout moment en envoyant un email à <a href={`mailto:${EMAIL}`} className="text-[#1e3a8a] hover:underline">{EMAIL}</a>.
               La résiliation prend effet à la fin de la période mensuelle en cours.
             </p>
             <p>

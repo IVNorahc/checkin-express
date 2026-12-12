@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import { useHotel } from '../contexts/HotelContext'
 interface User {
   id: string
   email: string
@@ -14,6 +15,7 @@ interface FAQ {
 }
 
 export default function Support() {
+  const { hotelId } = useHotel()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -40,11 +42,10 @@ export default function Support() {
         const { data: { user: userData } } = await supabase.auth.getUser()
         if (!userData) return
 
-        const { data: hotelData } = await supabase
-          .from('hotels')
-          .select('phone')
-          .eq('user_id', userData.id)
-          .single()
+        // hotel_id du contexte : fonctionne pour le propriétaire ET les employés
+        const { data: hotelData } = hotelId
+          ? await supabase.from('hotels').select('phone').eq('id', hotelId).maybeSingle()
+          : { data: null }
 
         setUser({
           id: userData.id,
@@ -61,7 +62,7 @@ export default function Support() {
     }
 
     loadUser()
-  }, [])
+  }, [hotelId])
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -120,12 +121,12 @@ export default function Support() {
     {
       id: 3,
       question: "Comment ajouter un autre utilisateur ?",
-      reponse: "La fonctionnalité multi-utilisateurs est disponible uniquement sur le plan Business. Si vous êtes sur le plan Starter, veuillez contacter le support pour mettre à niveau votre abonnement."
+      reponse: "Allez dans Paramètres > Employés, puis cliquez sur « Inviter un employé ». Votre employé recevra un email d'invitation pour accéder à l'application. Seul le propriétaire du compte peut gérer les employés."
     },
     {
       id: 4,
       question: "Comment changer mon abonnement ?",
-      reponse: "Allez dans Paramètres > Abonnement > Gérer mon abonnement. Vous serez redirigé vers Lemon Squeezy où vous pourrez mettre à niveau, modifier ou annuler votre abonnement."
+      reponse: "Contactez-nous par email à perceptasn@gmail.com ou via WhatsApp au +221 71 127 95 03. Nous traitons votre demande sous 24 heures."
     }
   ]
 

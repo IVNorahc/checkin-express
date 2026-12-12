@@ -96,7 +96,7 @@ export default function AdminParametres() {
     { label: 'Frontend', value: 'React + Vite + Tailwind CSS' },
     { label: 'Backend', value: 'Supabase (PostgreSQL)' },
     { label: 'OCR', value: 'Google Gemini 2.0 Flash' },
-    { label: 'Paiement', value: 'Lemon Squeezy' },
+    { label: 'Paiement', value: 'Manuel (onglet Paiements)' },
     { label: 'Hébergement', value: 'Netlify / Supabase Edge' },
   ]
 

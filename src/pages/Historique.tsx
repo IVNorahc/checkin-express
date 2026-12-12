@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Calendar, Globe, BedDouble, Pencil, DoorOpen, ClipboardList, X } from 'lucide-react'
+import { Search, Pencil, DoorOpen, ClipboardList, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import { getDB } from '../lib/db'
@@ -31,11 +31,6 @@ interface Client {
   numero_registre?: string
   checkout_status?: 'present' | 'departed'
   checkout_date?: string | null
-}
-
-interface Hotel {
-  id: string
-  hotel_name: string
 }
 
 function EditModal({
@@ -315,7 +310,6 @@ export default function Historique() {
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week' | 'month'>('all')
   const [nationaliteFilter, setNationaliteFilter] = useState('')
   const [chambreFilter, setChambreFilter] = useState('')
-  const [hotel, setHotel] = useState<Hotel | null>(null)
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
   const [checkingOut, setCheckingOut] = useState<Set<string>>(new Set())
@@ -358,26 +352,15 @@ export default function Historique() {
 
         // Use hotel_id from context (employee or owner), fall back to owner lookup
         let hotelId: string | null = ctxHotelId
-        let hotelName: string | null = null
 
         if (!hotelId) {
           const { data: hotelData } = await supabase
             .from('hotels')
-            .select('id, hotel_name')
+            .select('id')
             .eq('user_id', user.id)
             .single()
           hotelId = hotelData?.id ?? null
-          hotelName = hotelData?.hotel_name ?? null
-        } else {
-          const { data: hotelData } = await supabase
-            .from('hotels')
-            .select('hotel_name')
-            .eq('id', hotelId)
-            .single()
-          hotelName = hotelData?.hotel_name ?? null
         }
-
-        if (hotelId) setHotel({ id: hotelId, hotel_name: hotelName ?? '' })
 
         if (!hotelId) {
           setClients([])

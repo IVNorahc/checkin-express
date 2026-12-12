@@ -22,8 +22,8 @@ ALTER TABLE paiements ENABLE ROW LEVEL SECURITY;
 -- Si vous souhaitez accéder depuis le SQL Editor avec un compte admin,
 -- décommentez la politique ci-dessous et remplacez par votre user_id.
 -- CREATE POLICY "admin_rls_paiements" ON paiements FOR ALL
---   USING ((auth.jwt() -> 'user_metadata' ->> 'is_admin')::boolean = true)
---   WITH CHECK ((auth.jwt() -> 'user_metadata' ->> 'is_admin')::boolean = true);
+--   USING (public.is_admin_user())
+--   WITH CHECK (public.is_admin_user());
 
 CREATE INDEX IF NOT EXISTS paiements_hotel_id_idx    ON paiements (hotel_id);
 CREATE INDEX IF NOT EXISTS paiements_date_idx        ON paiements (date_paiement);

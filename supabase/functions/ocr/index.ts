@@ -183,7 +183,6 @@ serve(async (req: Request) => {
     }
 
     const rawText = visionData.responses?.[0]?.fullTextAnnotation?.text ?? ''
-    console.log('[OCR] rawText brut Vision:\n' + rawText)
     if (!rawText.trim()) {
       return new Response(
         JSON.stringify({ error: 'Aucun texte détecté. Veuillez photographier un document valide.' }),

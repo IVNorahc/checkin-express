@@ -17,7 +17,6 @@ serve(async (req) => {
 
   try {
     const payload = await req.json()
-    console.log(`[send-welcome-email] payload: hotel_name="${payload.hotel_name}" email="${payload.email}"`)
     const { hotel_name, email } = payload
 
     if (!hotel_name || !email) {
@@ -27,7 +26,7 @@ serve(async (req) => {
     const resendApiKey = Deno.env.get("RESEND_API_KEY")
     if (!resendApiKey) throw new Error("RESEND_API_KEY not configured")
 
-    const subject = "Bienvenue sur Check-in Express — Votre essai gratuit commence maintenant 🎉"
+    const subject = "Bienvenue sur Check-in Express — Votre compte est prêt 🎉"
     const html = buildWelcomeHtml(hotel_name)
 
     const res = await fetch("https://api.resend.com/emails", {
@@ -52,7 +51,7 @@ serve(async (req) => {
       throw new Error(`Resend HTTP ${res.status}: ${resBody}`)
     }
 
-    console.log(`[send-welcome-email] ✓ sent to ${email} (${hotel_name})`)
+    console.log(`[send-welcome-email] ✓ sent`)
     return json({ success: true }, 200, CORS_HEADERS)
 
   } catch (error) {
@@ -173,19 +172,8 @@ function buildWelcomeHtml(hotelName: string): string {
                       Bienvenue, ${hotelName} !
                     </h2>
                     <p style="margin:0; font-size:15px; color:#475569; line-height:1.6;">
-                      Votre essai gratuit de <strong>7 jours</strong> a commencé.<br />
+                      Votre compte Check-in Express est activé.<br />
                       Voici comment tirer le meilleur de Check-in Express dès aujourd'hui.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Bandeau essai gratuit -->
-              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
-                <tr>
-                  <td style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:14px 20px; text-align:center;">
-                    <p style="margin:0; font-size:14px; color:#065f46; font-weight:600;">
-                      ✅ &nbsp;7 jours d'essai complet &nbsp;·&nbsp; Accès illimité &nbsp;·&nbsp; Aucune carte bancaire requise
                     </p>
                   </td>
                 </tr>

@@ -58,16 +58,6 @@ function Nav({ onDemoClick }: { onDemoClick: () => void }) {
           >
             Se connecter
           </a>
-          <a
-            href="/register"
-            className={`text-sm font-bold px-3 py-2 rounded-lg border transition-colors hidden sm:inline-block ${
-              scrolled
-                ? 'border-[#1e3a8a] text-[#1e3a8a] hover:bg-blue-50'
-                : 'border-white/60 text-white hover:bg-white/10'
-            }`}
-          >
-            Essai gratuit
-          </a>
           <button
             onClick={onDemoClick}
             className={`text-sm font-bold px-3 py-2 rounded-lg transition-colors ${
@@ -118,15 +108,15 @@ function Hero({ onDemoClick }: { onDemoClick: () => void }) {
             Demander une démo →
           </button>
           <a
-            href="/register"
+            href="/login"
             className="px-8 py-4 rounded-xl bg-white/10 border border-white/40 text-white font-semibold text-base sm:text-lg hover:bg-white/20 transition-colors"
           >
-            Essayer gratuitement
+            Se connecter
           </a>
         </div>
 
         <p className="mt-5 text-sm text-blue-200">
-          ✓ 7 jours d'essai &nbsp;·&nbsp; ✓ Sans carte bancaire &nbsp;·&nbsp; ✓ Démonstration sur demande
+          ✓ Démonstration sur demande
         </p>
 
         <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">

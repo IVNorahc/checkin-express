@@ -75,7 +75,6 @@ serve(async (req) => {
     const attrs = (payload.data as Record<string, unknown>)?.attributes as Record<string, unknown> | undefined
     const userEmail = attrs?.user_email as string | undefined
 
-    console.log("[lemonsqueezy-webhook] Event:", eventName, "| Email:", userEmail)
 
     if (!userEmail) {
       return json({ error: "No user_email in payload" }, 400)
