@@ -44,18 +44,18 @@ function Nav() {
   }, [])
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'bg-ink shadow-md' : 'bg-transparent'}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'bg-white shadow-sm' : 'bg-transparent'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-burnt text-sm font-black text-white" aria-hidden>C</span>
-          <span className={`font-bold text-base sm:text-lg hidden sm:block text-white`}>
+          <span className="font-bold tracking-tight text-base sm:text-lg hidden sm:block text-ink">
             Check-in Express
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <a
             href="/login"
-            className={`text-sm font-semibold px-3 py-2 rounded-lg transition-colors text-white hover:bg-white/10`}
+            className="text-sm font-semibold px-3 py-2 rounded-xl text-ink transition-colors hover:text-burnt"
           >
             Se connecter
           </a>
@@ -75,22 +75,18 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center text-center px-4 pt-16 bg-ink">
+    <section className="relative min-h-screen flex items-center justify-center text-center px-4 pt-16 bg-gradient-to-b from-cream to-white">
       <div className="relative z-10 max-w-3xl mx-auto py-24">
-        <div className="flex justify-center mb-6">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-burnt text-2xl font-black text-white" aria-hidden>C</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 text-white text-sm font-medium mb-6">
+        <div className="inline-flex items-center gap-2 bg-burnt/10 border border-burnt/30 rounded-full px-4 py-1.5 text-burnt text-sm font-semibold mb-6">
           <span className="w-2 h-2 rounded-full bg-burnt animate-pulse" />
           Essai gratuit 7 jours — sans carte bancaire
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-5">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink leading-tight mb-5">
           L'enregistrement hôtelier intelligent
         </h1>
 
-        <p className="text-base sm:text-xl text-white/70 mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-xl text-muted mb-10 max-w-2xl mx-auto leading-relaxed">
           Scannez les pièces d'identité, générez les fiches de police et gérez vos check-ins en quelques secondes.
         </p>
 
@@ -103,7 +99,7 @@ function Hero() {
           </a>
           <a
             href="/login"
-            className="px-8 py-4 rounded-xl bg-transparent border-2 border-white/20 text-white font-semibold text-base sm:text-lg transition-all duration-200 hover:border-burnt"
+            className="px-8 py-4 rounded-xl bg-transparent border-2 border-ink text-ink font-semibold text-base sm:text-lg transition-all duration-200 hover:border-burnt hover:text-burnt"
           >
             Se connecter
           </a>
@@ -118,15 +114,15 @@ function Hero() {
             { value: '0€', label: 'Sans engagement' },
           ].map(({ value, label }) => (
             <div key={label}>
-              <p className="text-2xl sm:text-3xl font-extrabold text-white">{value}</p>
-              <p className="text-xs sm:text-sm text-white/70 mt-1">{label}</p>
+              <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">{value}</p>
+              <p className="text-xs sm:text-sm text-muted mt-1">{label}</p>
             </div>
           ))}
         </div>
       </div>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <svg className="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>
@@ -267,11 +263,11 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
         </div>
 
         {/* CTA section finale */}
-        <div className="mt-16 text-center rounded-2xl bg-ink px-8 py-12">
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+        <div className="mt-16 text-center rounded-2xl border border-cream-dark bg-cream px-8 py-12">
+          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">
             Prêt à transformer vos check-ins ?
           </h3>
-          <p className="text-white/70 mb-8 max-w-md mx-auto">
+          <p className="text-muted mb-8 max-w-md mx-auto">
             Découvrez Check-in Express en action lors d'une démonstration personnalisée, adaptée à votre établissement.
           </p>
           <button
@@ -280,7 +276,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           >
             Demander une démo
           </button>
-          <p className="mt-4 text-sm text-white/70">
+          <p className="mt-4 text-sm text-muted">
             Démonstration personnalisée · Sans engagement · Réponse sous 24h
           </p>
         </div>
@@ -524,7 +520,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(15,31,77,0.70)', backdropFilter: 'blur(4px)' }}
+      style={{ background: 'rgba(17,17,17,0.50)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
