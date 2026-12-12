@@ -10,24 +10,24 @@ export default function MentionsLegales() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-4 py-4">
+      <header className="bg-white border-b border-cream-dark px-4 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-brand font-medium text-sm">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-burnt font-medium text-sm">
             ← Retour
           </button>
-          <img src="/percepta-logo.png" alt="Percepta" className="h-8 w-auto object-contain" />
+          <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
+        <div className="bg-white rounded-2xl shadow-sm border border-cream-dark p-6 sm:p-10">
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-brand mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
             Mentions légales
           </h1>
-          <p className="text-sm text-slate-400 mb-8">Dernière mise à jour : {LAST_UPDATE}</p>
+          <p className="text-sm text-muted mb-8">Dernière mise à jour : {LAST_UPDATE}</p>
 
           <Section title="1. Éditeur du site">
             <p>
@@ -36,7 +36,7 @@ export default function MentionsLegales() {
             <ul>
               <li><strong>Raison sociale :</strong> {COMPANY}</li>
               <li><strong>Siège social :</strong> Kaolack, Sénégal</li>
-              <li><strong>Email :</strong> <a href={`mailto:${EMAIL}`} className="text-brand hover:underline">{EMAIL}</a></li>
+              <li><strong>Email :</strong> <a href={`mailto:${EMAIL}`} className="text-burnt hover:underline">{EMAIL}</a></li>
               <li><strong>Site web :</strong> {WEBSITE}</li>
             </ul>
           </Section>
@@ -65,7 +65,7 @@ export default function MentionsLegales() {
               Les données sont traitées conformément à notre{' '}
               <button
                 onClick={() => navigate('/confidentialite')}
-                className="text-brand hover:underline"
+                className="text-burnt hover:underline"
               >
                 Politique de confidentialité
               </button>.
@@ -116,7 +116,7 @@ export default function MentionsLegales() {
             </p>
             <p>
               Pour toute question ou réclamation, contactez-nous à :{' '}
-              <a href={`mailto:${EMAIL}`} className="text-brand hover:underline">{EMAIL}</a>
+              <a href={`mailto:${EMAIL}`} className="text-burnt hover:underline">{EMAIL}</a>
             </p>
           </Section>
 
@@ -131,15 +131,15 @@ export default function MentionsLegales() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-base font-bold text-brand mb-3 pb-1 border-b border-slate-200">{title}</h2>
-      <div className="text-sm text-slate-700 leading-relaxed space-y-3">{children}</div>
+      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-cream-dark">{title}</h2>
+      <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
     </section>
   )
 }
 
 function Footer() {
   return (
-    <footer className="text-center py-6 text-xs text-slate-400">
+    <footer className="text-center py-6 text-xs text-muted">
       © {new Date().getFullYear()} {COMPANY} · {APP}
     </footer>
   )

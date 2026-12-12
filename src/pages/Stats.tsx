@@ -94,11 +94,11 @@ export default function Stats() {
       <PageHeader icon={BarChart3} title="Statistiques" subtitle="Activité de votre établissement" />
 
       {!hotelId && (
-        <p className="py-12 text-center text-sm text-slate-500">Chargement du profil hôtel…</p>
+        <p className="py-12 text-center text-sm text-muted">Chargement du profil hôtel…</p>
       )}
 
       {hotelId && error && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-6 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -108,14 +108,14 @@ export default function Stats() {
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <StatCard label="Check-ins aujourd'hui" value={scansToday} icon={Calendar} loading={loading} />
             <StatCard label="Check-ins ce mois" value={scansThisMonth} icon={CalendarRange} loading={loading} />
-            <StatCard label="Check-ins au total" value={scansTotal} icon={Users} tone="emerald" loading={loading} />
+            <StatCard label="Check-ins au total" value={scansTotal} icon={Users} tone="success" loading={loading} />
           </div>
 
           <Card title="Derniers check-ins" icon={Clock} padding="none">
             {loading ? (
               <div className="space-y-4 p-5">
                 {[0, 1, 2].map(i => (
-                  <div key={i} className="h-10 animate-pulse rounded-xl bg-slate-100" />
+                  <div key={i} className="h-10 animate-pulse rounded-xl bg-cream" />
                 ))}
               </div>
             ) : lastClients.length === 0 ? (
@@ -128,22 +128,22 @@ export default function Stats() {
               />
             ) : (
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <thead className="bg-cream text-left text-xs font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-5 py-2.5">Client</th>
                     <th className="px-5 py-2.5">Chambre</th>
                     <th className="hidden px-5 py-2.5 sm:table-cell">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-cream-dark">
                   {lastClients.map((c, i) => (
-                    <tr key={i} className="hover:bg-slate-50">
+                    <tr key={i} className="hover:bg-cream">
                       <td className="px-5 py-3">
-                        <p className="font-medium text-slate-900">{c.nom ?? '—'} {c.prenoms ?? ''}</p>
-                        <p className="text-xs text-slate-400 sm:hidden">{formatDate(c.created_at)}</p>
+                        <p className="font-medium text-ink">{c.nom ?? '—'} {c.prenoms ?? ''}</p>
+                        <p className="text-xs text-muted sm:hidden">{formatDate(c.created_at)}</p>
                       </td>
-                      <td className="px-5 py-3 text-slate-600">{c.chambre ?? '—'}</td>
-                      <td className="hidden whitespace-nowrap px-5 py-3 text-slate-600 sm:table-cell">{formatDate(c.created_at)}</td>
+                      <td className="px-5 py-3 text-muted">{c.chambre ?? '—'}</td>
+                      <td className="hidden whitespace-nowrap px-5 py-3 text-muted sm:table-cell">{formatDate(c.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

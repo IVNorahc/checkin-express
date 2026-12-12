@@ -102,16 +102,16 @@ const AdminAnalytics: React.FC = () => {
   useEffect(() => { void fetchAll() }, [hotelFilter])
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       {showLogout && (
         <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-brand to-[#3b82f6]">
+      <header className="flex items-center justify-between px-4 py-3 bg-burnt">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
-            <img src="/percepta-logo.png" className="h-8 w-auto object-contain" alt="Percepta" />
+            <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
           </div>
           <h1 className="text-white font-bold text-lg">Analytics</h1>
         </div>
@@ -124,7 +124,7 @@ const AdminAnalytics: React.FC = () => {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-slate-200 px-4">
+      <nav className="bg-white border-b border-cream-dark px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
             { label: 'Tableau de bord', path: '/admin' },
@@ -137,8 +137,8 @@ const AdminAnalytics: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 item.active
-                  ? 'border-brand text-brand'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
+                  ? 'border-burnt text-burnt'
+                  : 'border-transparent text-muted hover:text-ink'
               }`}
             >
               {item.label}
@@ -153,57 +153,57 @@ const AdminAnalytics: React.FC = () => {
         {/* Toolbar */}
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Analyses de la plateforme</h2>
-            <p className="text-sm text-slate-500 mt-0.5">Données des 3 derniers mois</p>
+            <h2 className="text-xl font-bold text-ink">Analyses de la plateforme</h2>
+            <p className="text-sm text-muted mt-0.5">Données des 3 derniers mois</p>
           </div>
           <div className="flex gap-2">
             <select
               value={hotelFilter}
               onChange={e => setHotelFilter(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
             >
               <option value="all">Tous les hôtels</option>
               {hotels.map(h => <option key={h.id} value={h.id}>{h.hotel_name}</option>)}
             </select>
-            <button onClick={fetchAll} className="px-4 py-2 bg-brand text-white text-sm rounded-lg hover:bg-brand/90">
+            <button onClick={fetchAll} className="px-4 py-2 bg-burnt text-white text-sm rounded-lg hover:bg-burnt-dark">
               ↻ Actualiser
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="mb-5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
+          <div className="mb-5 bg-danger/10 border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm">{error}</div>
         )}
 
         {/* Résumé */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           {[
-            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-brand' },
+            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-burnt' },
             { label: 'Scans ce mois',         value: totals.scansMonth,   color: 'text-purple-600' },
-            { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-orange-600' },
+            { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-burnt' },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-slate-200 p-5 text-center">
+            <div key={s.label} className="bg-white rounded-xl border border-cream-dark p-5 text-center">
               {loading
-                ? <div className="h-8 bg-slate-200 rounded w-16 mx-auto animate-pulse" />
+                ? <div className="h-8 bg-cream-dark rounded w-16 mx-auto animate-pulse" />
                 : <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
               }
-              <p className="text-xs text-slate-500 mt-1">{s.label}</p>
+              <p className="text-xs text-muted mt-1">{s.label}</p>
             </div>
           ))}
         </div>
 
         {loading ? (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand" />
-            <p className="text-sm text-slate-500 mt-3">Chargement des données…</p>
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-burnt" />
+            <p className="text-sm text-muted mt-3">Chargement des données…</p>
           </div>
         ) : (
           <div className="space-y-6">
 
             {/* Inscriptions par semaine */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 className="font-semibold text-slate-900 mb-1">Inscriptions par semaine</h3>
-              <p className="text-xs text-slate-400 mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
+            <div className="bg-white rounded-xl border border-cream-dark p-5">
+              <h3 className="font-semibold text-ink mb-1">Inscriptions par semaine</h3>
+              <p className="text-xs text-muted mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
               {weeklyData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
@@ -214,20 +214,20 @@ const AdminAnalytics: React.FC = () => {
                       formatter={(v) => [v, 'Inscriptions']}
                       contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
                     />
-                    <Bar dataKey="inscriptions" fill="#1e3a8a" radius={[4, 4, 0, 0]} name="Inscriptions" />
+                    <Bar dataKey="inscriptions" fill="#D9541E" radius={[4, 4, 0, 0]} name="Inscriptions" />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="flex items-center justify-center h-40 text-slate-400 text-sm">
+                <div className="flex items-center justify-center h-40 text-muted text-sm">
                   Aucune inscription dans les 3 derniers mois
                 </div>
               )}
             </div>
 
             {/* Évolution des scans */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 className="font-semibold text-slate-900 mb-1">Évolution des scans (30 derniers jours)</h3>
-              <p className="text-xs text-slate-400 mb-4">
+            <div className="bg-white rounded-xl border border-cream-dark p-5">
+              <h3 className="font-semibold text-ink mb-1">Évolution des scans (30 derniers jours)</h3>
+              <p className="text-xs text-muted mb-4">
                 {hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)}
               </p>
               <ResponsiveContainer width="100%" height={280}>
@@ -249,7 +249,7 @@ const AdminAnalytics: React.FC = () => {
                 </LineChart>
               </ResponsiveContainer>
               {dailyScans.every(d => d.scans === 0) && (
-                <p className="text-center text-slate-400 text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>
+                <p className="text-center text-muted text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>
               )}
             </div>
 

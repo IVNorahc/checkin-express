@@ -78,7 +78,7 @@ const ConfirmEmail = () => {
       <div className="bg-overlay" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 
         <div style={{
-          background: 'rgba(255,255,255,0.95)',
+          background: '#FFFFFF',
           backdropFilter: 'blur(1px)',
           borderRadius: '20px',
           padding: '32px',
@@ -86,7 +86,7 @@ const ConfirmEmail = () => {
           maxWidth: '400px',
           margin: '16px',
           textAlign: 'center',
-          boxShadow: '0 20px 60px rgba(30,58,138,0.15)',
+          boxShadow: '0 10px 30px rgba(17,17,17,0.08)',
         }}>
           <div style={{ textAlign: 'left' }}>
             <BackButton />
@@ -96,14 +96,14 @@ const ConfirmEmail = () => {
             <>
               <div style={{
                 width: '60px', height: '60px',
-                border: '4px solid #bfdbfe', borderTop: '4px solid #1e3a8a',
+                border: '4px solid #E5DFD5', borderTop: '4px solid #D9541E',
                 borderRadius: '50%', animation: 'spin 1s linear infinite',
                 margin: '0 auto 24px',
               }} />
-              <h2 style={{ color: '#1e3a8a', fontWeight: '800', margin: '0 0 8px' }}>
+              <h2 style={{ color: '#111111', fontWeight: '800', margin: '0 0 8px' }}>
                 Activation en cours…
               </h2>
-              <p style={{ color: '#64748b', margin: 0 }}>
+              <p style={{ color: '#6B6560', margin: 0 }}>
                 Confirmation de votre email et création de votre espace…
               </p>
             </>
@@ -112,10 +112,10 @@ const ConfirmEmail = () => {
           {status === 'success' && (
             <>
               <div style={{ fontSize: '60px', marginBottom: '24px' }}>✅</div>
-              <h2 style={{ color: '#16a34a', fontWeight: '800', margin: '0 0 8px' }}>
+              <h2 style={{ color: '#2D6A4F', fontWeight: '800', margin: '0 0 8px' }}>
                 Compte activé !
               </h2>
-              <p style={{ color: '#16a34a', margin: 0 }}>
+              <p style={{ color: '#2D6A4F', margin: 0 }}>
                 Redirection vers la configuration de votre établissement…
               </p>
             </>
@@ -124,17 +124,17 @@ const ConfirmEmail = () => {
           {status === 'error' && (
             <>
               <div style={{ fontSize: '60px', marginBottom: '24px' }}>❌</div>
-              <h2 style={{ color: '#dc2626', fontWeight: '800', margin: '0 0 8px' }}>
+              <h2 style={{ color: '#C1121F', fontWeight: '800', margin: '0 0 8px' }}>
                 Erreur de confirmation
               </h2>
-              <p style={{ color: '#dc2626', margin: '0 0 24px' }}>{errorMsg}</p>
+              <p style={{ color: '#C1121F', margin: '0 0 24px' }}>{errorMsg}</p>
               <button
                 onClick={() => window.location.href = '/login'}
                 style={{
-                  background: 'linear-gradient(135deg, #1e3a8a, #4a90d9)',
-                  color: 'white', border: 'none', borderRadius: '10px',
+                  background: '#D9541E',
+                  color: 'white', border: 'none', borderRadius: '12px',
                   padding: '12px 24px', fontSize: '16px', fontWeight: '700',
-                  cursor: 'pointer', boxShadow: '0 4px 16px rgba(30,58,138,0.3)',
+                  cursor: 'pointer', boxShadow: '0 4px 14px rgba(217,84,30,0.25)',
                 }}
               >
                 Retour à la connexion

@@ -207,9 +207,9 @@ export default function AdminPaiements() {
   // ── Render guards ─────────────────────────────────────────────────────────
   if (denied) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-cream flex items-center justify-center">
         <div className="bg-white p-8 rounded-lg shadow text-center">
-          <p className="text-red-600 font-bold text-xl">Accès refusé ❌</p>
+          <p className="text-danger font-bold text-xl">Accès refusé ❌</p>
         </div>
       </div>
     )
@@ -224,20 +224,20 @@ export default function AdminPaiements() {
   ]
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       {showLogout && (
         <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-brand to-[#3b82f6]">
+      <header className="flex items-center justify-between px-4 py-3 bg-burnt">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
-            <img src="/percepta-logo.png" className="h-8 w-auto object-contain" alt="Percepta" />
+            <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
           </div>
           <div>
             <h1 className="text-white font-bold text-lg leading-none">Admin — Check-in Express</h1>
-            <p className="text-blue-200 text-xs mt-0.5">Suivi des paiements</p>
+            <p className="text-white/70 text-xs mt-0.5">Suivi des paiements</p>
           </div>
         </div>
         <button
@@ -249,7 +249,7 @@ export default function AdminPaiements() {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-slate-200 px-4 overflow-x-auto">
+      <nav className="bg-white border-b border-cream-dark px-4 overflow-x-auto">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {NAV_ITEMS.map(item => (
             <button
@@ -257,8 +257,8 @@ export default function AdminPaiements() {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 item.path === '/admin/paiements'
-                  ? 'border-brand text-brand'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  ? 'border-burnt text-burnt'
+                  : 'border-transparent text-muted hover:text-ink hover:border-cream-dark'
               }`}
             >
               {item.label}
@@ -272,28 +272,28 @@ export default function AdminPaiements() {
         {/* ── KPI Cards ─────────────────────────────────────────────────── */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-slate-900">Chiffre d'affaires</h2>
-            <button onClick={fetchAll} className="text-sm text-brand hover:text-brand/80 font-medium">↻ Actualiser</button>
+            <h2 className="text-lg font-semibold text-ink">Chiffre d'affaires</h2>
+            <button onClick={fetchAll} className="text-sm text-burnt hover:text-burnt-dark font-medium">↻ Actualiser</button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {/* CA mois en cours */}
-            <div className="bg-white rounded-xl border border-blue-200 p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">CA mois en cours</p>
-                  <p className="text-xl font-bold text-brand leading-tight">{fmtFCFA(kpis?.caCurrentMonth ?? 0)}</p>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">CA mois en cours</p>
+                  <p className="text-xl font-bold text-burnt leading-tight">{fmtFCFA(kpis?.caCurrentMonth ?? 0)}</p>
                 </>
               )}
             </div>
 
             {/* CA mois précédent */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">Mois précédent</p>
-                  <p className="text-xl font-bold text-slate-700 leading-tight">{fmtFCFA(kpis?.caPrevMonth ?? 0)}</p>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">Mois précédent</p>
+                  <p className="text-xl font-bold text-ink leading-tight">{fmtFCFA(kpis?.caPrevMonth ?? 0)}</p>
                   {kpis?.evolution !== null && kpis?.evolution !== undefined && (
-                    <p className={`text-xs font-semibold mt-1 ${kpis.evolution >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+                    <p className={`text-xs font-semibold mt-1 ${kpis.evolution >= 0 ? 'text-success' : 'text-danger'}`}>
                       {kpis.evolution >= 0 ? '▲' : '▼'} {Math.abs(kpis.evolution)} %
                     </p>
                   )}
@@ -302,46 +302,46 @@ export default function AdminPaiements() {
             </div>
 
             {/* CA total */}
-            <div className="bg-white rounded-xl border border-green-200 p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-success/30 p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">CA total cumulé</p>
-                  <p className="text-xl font-bold text-green-700 leading-tight">{fmtFCFA(kpis?.caTotal ?? 0)}</p>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">CA total cumulé</p>
+                  <p className="text-xl font-bold text-success leading-tight">{fmtFCFA(kpis?.caTotal ?? 0)}</p>
                 </>
               )}
             </div>
 
             {/* MRR */}
-            <div className="bg-white rounded-xl border border-emerald-200 p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-success/30 p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">MRR estimé</p>
-                  <p className="text-xl font-bold text-emerald-700 leading-tight">{fmtFCFA(kpis?.mrr ?? 0)}</p>
-                  <p className="text-xs text-slate-400 mt-1">40 000 × abonnés actifs</p>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">MRR estimé</p>
+                  <p className="text-xl font-bold text-success leading-tight">{fmtFCFA(kpis?.mrr ?? 0)}</p>
+                  <p className="text-xs text-muted mt-1">40 000 × abonnés actifs</p>
                 </>
               )}
             </div>
 
             {/* Hôtels actifs */}
-            <div className="bg-white rounded-xl border border-indigo-200 p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">Hôtels actifs</p>
-                  <p className="text-xl font-bold text-indigo-700 leading-tight">{kpis?.activeHotels ?? 0}</p>
-                  <p className="text-xs text-slate-400 mt-1">période payée en cours</p>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">Hôtels actifs</p>
+                  <p className="text-xl font-bold text-burnt leading-tight">{kpis?.activeHotels ?? 0}</p>
+                  <p className="text-xs text-muted mt-1">période payée en cours</p>
                 </>
               )}
             </div>
 
             {/* À relancer */}
-            <div className={`bg-white rounded-xl border p-4 col-span-1 ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'border-red-300' : 'border-slate-200'}`}>
+            <div className={`bg-white rounded-xl border p-4 col-span-1 ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'border-danger/30' : 'border-cream-dark'}`}>
               {kpisLoading ? <Skeleton /> : (
                 <>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">À relancer</p>
-                  <p className={`text-xl font-bold leading-tight ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                  <p className="text-xs text-muted uppercase tracking-wide mb-1">À relancer</p>
+                  <p className={`text-xl font-bold leading-tight ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'text-danger' : 'text-muted'}`}>
                     {kpis?.relanceHotels?.length ?? 0}
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">expirés / sous 7 j</p>
+                  <p className="text-xs text-muted mt-1">expirés / sous 7 j</p>
                 </>
               )}
             </div>
@@ -352,12 +352,12 @@ export default function AdminPaiements() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Graphique CA mensuel */}
-          <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
-            <h3 className="font-semibold text-slate-900 mb-4">CA mensuel — 12 derniers mois</h3>
+          <div className="lg:col-span-2 bg-white rounded-xl border border-cream-dark p-5">
+            <h3 className="font-semibold text-ink mb-4">CA mensuel — 12 derniers mois</h3>
             {kpisLoading ? (
-              <div className="h-52 flex items-center justify-center text-slate-300">Chargement…</div>
+              <div className="h-52 flex items-center justify-center text-cream-dark">Chargement…</div>
             ) : (kpis?.monthlyChart?.length ?? 0) === 0 ? (
-              <div className="h-52 flex items-center justify-center text-slate-300 text-sm">Aucun paiement enregistré</div>
+              <div className="h-52 flex items-center justify-center text-cream-dark text-sm">Aucun paiement enregistré</div>
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={kpis!.monthlyChart} margin={{ top: 4, right: 8, left: -8, bottom: 4 }}>
@@ -371,38 +371,38 @@ export default function AdminPaiements() {
                     formatter={(v) => [fmtFCFA(Number(v)), 'CA']}
                     contentStyle={{ fontSize: 12, borderRadius: 8 }}
                   />
-                  <Bar dataKey="montant" fill="#1e3a8a" radius={[4, 4, 0, 0]} name="CA" />
+                  <Bar dataKey="montant" fill="#D9541E" radius={[4, 4, 0, 0]} name="CA" />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </div>
 
           {/* Liste de relance */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h3 className="font-semibold text-slate-900 mb-3">
+          <div className="bg-white rounded-xl border border-cream-dark p-5">
+            <h3 className="font-semibold text-ink mb-3">
               Liste de relance
               {(kpis?.relanceHotels?.length ?? 0) > 0 && (
-                <span className="ml-2 bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">
+                <span className="ml-2 bg-danger/10 text-danger text-xs px-2 py-0.5 rounded-full">
                   {kpis!.relanceHotels.length}
                 </span>
               )}
             </h3>
             {kpisLoading ? (
-              <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />)}</div>
+              <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-cream rounded-lg animate-pulse" />)}</div>
             ) : (kpis?.relanceHotels?.length ?? 0) === 0 ? (
-              <p className="text-sm text-slate-400 text-center py-6">Aucun hôtel à relancer</p>
+              <p className="text-sm text-muted text-center py-6">Aucun hôtel à relancer</p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {kpis!.relanceHotels.map(h => (
                   <div key={h.id} className={`flex items-start justify-between gap-2 p-2.5 rounded-lg border ${
-                    h.expired ? 'bg-red-50 border-red-200' : 'bg-orange-50 border-orange-200'
+                    h.expired ? 'bg-danger/10 border-danger/30' : 'bg-burnt-light border-burnt/30'
                   }`}>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{h.hotel_name}</p>
-                      <p className="text-xs text-slate-500">Fin période : {fmtDate(h.periode_fin)}</p>
+                      <p className="text-sm font-semibold text-ink truncate">{h.hotel_name}</p>
+                      <p className="text-xs text-muted">Fin période : {fmtDate(h.periode_fin)}</p>
                     </div>
                     <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${
-                      h.expired ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'
+                      h.expired ? 'bg-danger/10 text-danger' : 'bg-burnt-light text-burnt'
                     }`}>
                       {h.expired ? 'Expiré' : '< 7 j'}
                     </span>
@@ -416,12 +416,12 @@ export default function AdminPaiements() {
         {/* ── Paiements — formulaire + tableau ─────────────────────────── */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-ink">
               Paiements enregistrés ({loading ? '…' : paiements.length})
             </h2>
             <button
               onClick={showForm && !editingId ? () => setShowForm(false) : openAdd}
-              className="px-4 py-2 bg-brand text-white text-sm font-medium rounded-lg hover:bg-brand/90"
+              className="px-4 py-2 bg-burnt text-white text-sm font-medium rounded-lg hover:bg-burnt-dark"
             >
               {showForm && !editingId ? 'Annuler' : '+ Nouveau paiement'}
             </button>
@@ -429,8 +429,8 @@ export default function AdminPaiements() {
 
           {/* Formulaire */}
           {showForm && (
-            <div className="bg-white rounded-xl border border-blue-200 p-5 mb-4">
-              <h3 className="font-semibold text-slate-900 mb-4">
+            <div className="bg-white rounded-xl border border-cream-dark p-5 mb-4">
+              <h3 className="font-semibold text-ink mb-4">
                 {editingId ? 'Modifier le paiement' : 'Enregistrer un paiement'}
               </h3>
               <form onSubmit={(e) => void handleSubmit(e)}>
@@ -438,12 +438,12 @@ export default function AdminPaiements() {
 
                   {/* Hôtel */}
                   <div className="lg:col-span-1">
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Hôtel *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Hôtel *</label>
                     <select
                       value={form.hotel_id}
                       onChange={e => setForm(f => ({ ...f, hotel_id: e.target.value }))}
                       required
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     >
                       <option value="">— Choisir un hôtel —</option>
                       {hotels.map(h => (
@@ -454,7 +454,7 @@ export default function AdminPaiements() {
 
                   {/* Montant */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Montant (FCFA) *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Montant (FCFA) *</label>
                     <input
                       type="number"
                       min={1}
@@ -462,54 +462,54 @@ export default function AdminPaiements() {
                       onChange={e => setForm(f => ({ ...f, montant: e.target.value }))}
                       required
                       placeholder="40000"
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
 
                   {/* Date de paiement */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Date du paiement *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Date du paiement *</label>
                     <input
                       type="date"
                       value={form.date_paiement}
                       onChange={e => setForm(f => ({ ...f, date_paiement: e.target.value }))}
                       required
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
 
                   {/* Période début */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Début de période *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Début de période *</label>
                     <input
                       type="date"
                       value={form.periode_debut}
                       onChange={e => setForm(f => ({ ...f, periode_debut: e.target.value }))}
                       required
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
 
                   {/* Période fin */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Fin de période *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Fin de période *</label>
                     <input
                       type="date"
                       value={form.periode_fin}
                       onChange={e => setForm(f => ({ ...f, periode_fin: e.target.value }))}
                       required
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
 
                   {/* Moyen */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Moyen de paiement *</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Moyen de paiement *</label>
                     <select
                       value={form.moyen}
                       onChange={e => setForm(f => ({ ...f, moyen: e.target.value }))}
                       required
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     >
                       {MOYENS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
@@ -517,45 +517,45 @@ export default function AdminPaiements() {
 
                   {/* Référence */}
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Référence transaction</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Référence transaction</label>
                     <input
                       type="text"
                       value={form.reference}
                       onChange={e => setForm(f => ({ ...f, reference: e.target.value }))}
                       placeholder="Ex : WV-2026-001"
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
 
                   {/* Note */}
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Note</label>
+                    <label className="block text-xs font-medium text-muted mb-1">Note</label>
                     <input
                       type="text"
                       value={form.note}
                       onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
                       placeholder="Remarque optionnelle…"
-                      className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand"
+                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
                     />
                   </div>
                 </div>
 
                 {formError && (
-                  <p className="text-red-600 text-sm mt-3">{formError}</p>
+                  <p className="text-danger text-sm mt-3">{formError}</p>
                 )}
 
                 <div className="flex gap-3 mt-4">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand/90 disabled:opacity-50"
+                    className="px-5 py-2 bg-burnt text-white text-sm font-semibold rounded-lg hover:bg-burnt-dark disabled:opacity-50"
                   >
                     {saving ? 'Enregistrement…' : editingId ? 'Mettre à jour' : 'Enregistrer'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY_FORM) }}
-                    className="px-5 py-2 bg-slate-100 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-200"
+                    className="px-5 py-2 bg-cream text-ink text-sm font-medium rounded-lg hover:bg-cream-dark"
                   >
                     Annuler
                   </button>
@@ -565,58 +565,58 @@ export default function AdminPaiements() {
           )}
 
           {/* Tableau */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl border border-cream-dark overflow-hidden">
             {loading ? (
               <div className="text-center py-10">
-                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-brand" />
+                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-burnt" />
               </div>
             ) : paiements.length === 0 ? (
-              <p className="text-center py-10 text-slate-400 text-sm">
+              <p className="text-center py-10 text-muted text-sm">
                 Aucun paiement enregistré — cliquez sur "+ Nouveau paiement" pour commencer.
               </p>
             ) : (
               <>
                 {/* Desktop */}
                 <div className="hidden md:block overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-100">
-                    <thead className="bg-slate-50">
+                  <table className="min-w-full divide-y divide-cream-dark">
+                    <thead className="bg-cream">
                       <tr>
                         {['Hôtel', 'Montant', 'Date paiement', 'Période', 'Moyen', 'Référence', 'Note', 'Actions'].map(h => (
-                          <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                          <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-cream-dark">
                       {paiements.map(p => (
-                        <tr key={p.id} className="hover:bg-slate-50">
-                          <td className="px-4 py-3 text-sm font-medium text-slate-900 max-w-[140px] truncate">
+                        <tr key={p.id} className="hover:bg-cream">
+                          <td className="px-4 py-3 text-sm font-medium text-ink max-w-[140px] truncate">
                             {p.hotels?.hotel_name ?? '—'}
                           </td>
-                          <td className="px-4 py-3 text-sm font-semibold text-brand whitespace-nowrap">
+                          <td className="px-4 py-3 text-sm font-semibold text-burnt whitespace-nowrap">
                             {fmtFCFA(p.montant)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-sm text-muted whitespace-nowrap">
                             {fmtDate(p.date_paiement)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-sm text-muted whitespace-nowrap">
                             {fmtDate(p.periode_debut)} → {fmtDate(p.periode_fin)}
                           </td>
                           <td className="px-4 py-3">
                             <MoyenBadge moyen={p.moyen} />
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-400 font-mono">{p.reference || '—'}</td>
-                          <td className="px-4 py-3 text-sm text-slate-500 max-w-[160px] truncate">{p.note || '—'}</td>
+                          <td className="px-4 py-3 text-xs text-muted font-mono">{p.reference || '—'}</td>
+                          <td className="px-4 py-3 text-sm text-muted max-w-[160px] truncate">{p.note || '—'}</td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <div className="flex gap-2">
                               <button
                                 onClick={() => openEdit(p)}
-                                className="px-2 py-1 bg-blue-50 text-brand text-xs rounded hover:bg-brand-bg"
+                                className="px-2 py-1 bg-burnt-light text-burnt text-xs rounded hover:bg-burnt-light"
                               >
                                 Modifier
                               </button>
                               <button
                                 onClick={() => void handleDelete(p)}
-                                className="px-2 py-1 bg-red-50 text-red-600 text-xs rounded hover:bg-red-100"
+                                className="px-2 py-1 bg-danger/10 text-danger text-xs rounded hover:bg-danger/10"
                               >
                                 Suppr.
                               </button>
@@ -629,24 +629,24 @@ export default function AdminPaiements() {
                 </div>
 
                 {/* Mobile */}
-                <div className="md:hidden divide-y divide-slate-100">
+                <div className="md:hidden divide-y divide-cream-dark">
                   {paiements.map(p => (
                     <div key={p.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between">
                         <div>
-                          <p className="font-semibold text-slate-900">{p.hotels?.hotel_name ?? '—'}</p>
-                          <p className="text-sm font-bold text-brand">{fmtFCFA(p.montant)}</p>
-                          <p className="text-xs text-slate-500">Payé le {fmtDate(p.date_paiement)}</p>
-                          <p className="text-xs text-slate-500">Période : {fmtDate(p.periode_debut)} → {fmtDate(p.periode_fin)}</p>
+                          <p className="font-semibold text-ink">{p.hotels?.hotel_name ?? '—'}</p>
+                          <p className="text-sm font-bold text-burnt">{fmtFCFA(p.montant)}</p>
+                          <p className="text-xs text-muted">Payé le {fmtDate(p.date_paiement)}</p>
+                          <p className="text-xs text-muted">Période : {fmtDate(p.periode_debut)} → {fmtDate(p.periode_fin)}</p>
                         </div>
                         <MoyenBadge moyen={p.moyen} />
                       </div>
                       {(p.reference || p.note) && (
-                        <p className="text-xs text-slate-400">{[p.reference, p.note].filter(Boolean).join(' · ')}</p>
+                        <p className="text-xs text-muted">{[p.reference, p.note].filter(Boolean).join(' · ')}</p>
                       )}
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(p)} className="px-3 py-1.5 bg-blue-50 text-brand text-xs rounded">Modifier</button>
-                        <button onClick={() => void handleDelete(p)} className="px-3 py-1.5 bg-red-50 text-red-600 text-xs rounded">Supprimer</button>
+                        <button onClick={() => openEdit(p)} className="px-3 py-1.5 bg-burnt-light text-burnt text-xs rounded">Modifier</button>
+                        <button onClick={() => void handleDelete(p)} className="px-3 py-1.5 bg-danger/10 text-danger text-xs rounded">Supprimer</button>
                       </div>
                     </div>
                   ))}
@@ -665,18 +665,18 @@ export default function AdminPaiements() {
 function Skeleton() {
   return (
     <div className="animate-pulse space-y-1.5">
-      <div className="h-2.5 bg-slate-100 rounded w-2/3" />
-      <div className="h-6 bg-slate-200 rounded w-3/4" />
+      <div className="h-2.5 bg-cream rounded w-2/3" />
+      <div className="h-6 bg-cream-dark rounded w-3/4" />
     </div>
   )
 }
 
 const MOYEN_COLORS: Record<string, string> = {
-  'Wave':         'bg-blue-100 text-brand',
-  'Orange Money': 'bg-orange-100 text-orange-700',
-  'Virement':     'bg-indigo-100 text-indigo-700',
-  'Especes':      'bg-green-100 text-green-700',
-  'Autre':        'bg-slate-100 text-slate-600',
+  'Wave':         'bg-burnt-light text-burnt',
+  'Orange Money': 'bg-burnt-light text-burnt',
+  'Virement':     'bg-burnt-light text-burnt',
+  'Especes':      'bg-success/10 text-success',
+  'Autre':        'bg-cream text-muted',
 }
 
 const MOYEN_LABELS: Record<string, string> = {
@@ -685,7 +685,7 @@ const MOYEN_LABELS: Record<string, string> = {
 
 function MoyenBadge({ moyen }: { moyen: string }) {
   return (
-    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${MOYEN_COLORS[moyen] ?? 'bg-slate-100 text-slate-600'}`}>
+    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${MOYEN_COLORS[moyen] ?? 'bg-cream text-muted'}`}>
       {MOYEN_LABELS[moyen] ?? moyen}
     </span>
   )

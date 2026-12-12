@@ -51,25 +51,25 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
       return (
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', background: '#f8fafc', padding: '24px',
+          justifyContent: 'center', background: '#F3EEE3', padding: '24px',
         }}>
           <div style={{
             maxWidth: '480px', width: '100%', background: '#fff',
             borderRadius: '16px', padding: '40px', textAlign: 'center',
-            boxShadow: '0 4px 24px rgba(30,58,138,0.10)',
-            border: '1px solid #e2e8f0',
+            boxShadow: '0 4px 24px rgba(17,17,17,0.10)',
+            border: '1px solid #E5DFD5',
           }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚠️</div>
-            <h2 style={{ color: '#1e3a8a', fontWeight: 800, marginBottom: '12px' }}>
+            <h2 style={{ color: '#111111', fontWeight: 800, marginBottom: '12px' }}>
               Une erreur est survenue
             </h2>
-            <p style={{ color: '#64748b', marginBottom: '24px', lineHeight: 1.6 }}>
+            <p style={{ color: '#6B6560', marginBottom: '24px', lineHeight: 1.6 }}>
               L'application a rencontré un problème inattendu. Rechargez la page pour continuer.
             </p>
             {this.state.message && (
               <p style={{
-                color: '#94a3b8', fontSize: '12px', fontFamily: 'monospace',
-                background: '#f1f5f9', borderRadius: '8px', padding: '8px 12px',
+                color: '#6B6560', fontSize: '12px', fontFamily: 'monospace',
+                background: '#F3EEE3', borderRadius: '8px', padding: '8px 12px',
                 marginBottom: '24px', wordBreak: 'break-word',
               }}>
                 {this.state.message}
@@ -78,8 +78,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
             <button
               onClick={() => window.location.reload()}
               style={{
-                background: '#1e3a8a', color: '#fff', border: 'none',
-                borderRadius: '10px', padding: '12px 28px',
+                background: '#D9541E', color: '#fff', border: 'none',
+                borderRadius: '12px', padding: '12px 28px',
                 fontWeight: 700, fontSize: '15px', cursor: 'pointer',
               }}
             >
@@ -100,28 +100,25 @@ function RouteLoadingSpinner() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#e8f4fd",
-      backgroundImage: "url('/hotel-bg.png')",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
+      background: "#F3EEE3",
       display: "flex",
       alignItems: "center",
       justifyContent: "center"
     }}>
       <div style={{
-        background: "rgba(255,255,255,0.95)",
+        background: "#FFFFFF",
         borderRadius: "20px",
         padding: "48px",
         textAlign: "center",
-        boxShadow: "0 20px 60px rgba(30,58,138,0.15)"
+        boxShadow: "0 10px 30px rgba(17,17,17,0.08)"
       }}>
         <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏨</div>
-        <h2 style={{ color: "#1e3a8a", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
-        <p style={{ color: "#64748b", margin: "0 0 24px" }}>by Percepta</p>
+        <h2 style={{ color: "#111111", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
+        <p style={{ color: "#6B6560", margin: "0 0 24px" }}>by Percepta</p>
         <div style={{
           width: "40px", height: "40px",
-          border: "4px solid #bfdbfe",
-          borderTop: "4px solid #1e3a8a",
+          border: "4px solid #E5DFD5",
+          borderTop: "4px solid #D9541E",
           borderRadius: "50%",
           animation: "spin 1s linear infinite",
           margin: "0 auto"
@@ -137,7 +134,7 @@ function AdminBackButton() {
   return (
     <div style={{
       background: 'white',
-      borderBottom: '1px solid #e2e8f0',
+      borderBottom: '1px solid #E5DFD5',
       padding: '10px 16px',
     }}>
       <button
@@ -150,7 +147,7 @@ function AdminBackButton() {
           gap: '6px',
           fontSize: '14px',
           fontWeight: '600',
-          color: '#1e3a8a',
+          color: '#111111',
           cursor: 'pointer',
           padding: '4px 0',
         }}
@@ -221,22 +218,20 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div style={{
-        minHeight: "100vh", background: "#e8f4fd",
-        backgroundImage: "url('/hotel-bg.png')",
-        backgroundSize: "cover", backgroundPosition: "center",
+        minHeight: "100vh", background: "#F3EEE3",
         display: "flex", alignItems: "center", justifyContent: "center"
       }}>
         <div style={{
-          background: "rgba(255,255,255,0.95)", borderRadius: "20px",
+          background: "#FFFFFF", borderRadius: "20px",
           padding: "48px", textAlign: "center",
-          boxShadow: "0 20px 60px rgba(30,58,138,0.15)"
+          boxShadow: "0 10px 30px rgba(17,17,17,0.08)"
         }}>
           <div style={{
             width: "40px", height: "40px",
-            border: "4px solid #bfdbfe", borderTop: "4px solid #1e3a8a",
+            border: "4px solid #E5DFD5", borderTop: "4px solid #D9541E",
             borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto"
           }} />
-          <p style={{ color: "#1e3a8a", marginTop: "16px" }}>Vérification...</p>
+          <p style={{ color: "#111111", marginTop: "16px" }}>Vérification...</p>
         </div>
       </div>
     )
@@ -576,7 +571,7 @@ export default function App() {
             bottom: '16px',
             left: '50%',
             transform: 'translateX(-50%)',
-            background: '#1e3a8a',
+            background: '#D9541E',
             color: 'white',
             padding: '12px 20px',
             borderRadius: '12px',
@@ -594,7 +589,7 @@ export default function App() {
               onClick={() => updateServiceWorker(true)}
               style={{
                 background: 'white',
-                color: '#1e3a8a',
+                color: '#111111',
                 border: 'none',
                 borderRadius: '8px',
                 padding: '6px 14px',

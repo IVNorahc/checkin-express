@@ -483,14 +483,14 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
           stableStart.current = null; setStableProgress(0)
           setGuidance('Tenez stable…')
           setDiagDetail(`mouvement ${delta.toFixed(0)}px > ${STABILITY_THRESHOLD_PX}px max`)
-          drawOverlay(corners, '#60a5fa'); return
+          drawOverlay(corners, '#D9541E'); return
         }
       }
 
       if (!stableStart.current) stableStart.current = ts
       const stableMs = ts - stableStart.current
       const pct = Math.min(100, (stableMs / STABILITY_DURATION_MS) * 100)
-      setStableProgress(pct); drawOverlay(corners, '#22c55e'); setGuidance('Tenez stable…')
+      setStableProgress(pct); drawOverlay(corners, '#2D6A4F'); setGuidance('Tenez stable…')
       setDiagDetail(`stable ${stableMs.toFixed(0)}ms / ${STABILITY_DURATION_MS}ms — net. ${sharpness.toFixed(0)} — surf. ${coveragePct}%`)
 
       if (stableMs >= STABILITY_DURATION_MS) {
@@ -564,7 +564,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <select
           value={deviceId}
           onChange={e => setDeviceId(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 bg-white"
+          className="w-full rounded-lg border border-cream-dark px-3 py-2 text-sm text-ink bg-white"
         >
           {devices.map(d => (
             <option key={d.deviceId} value={d.deviceId}>
@@ -610,7 +610,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         {/* Camera permission / hardware error — shown over the black preview */}
         {cameraError && (
           <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-10 p-5 gap-4">
-            <svg className="w-12 h-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-12 h-12 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3l18 18" />
             </svg>
@@ -621,12 +621,12 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
       {/* ── Guidance text + stability bar ─────────────────────────────────── */}
       <div className="text-center px-2">
-        <p className="text-sm font-medium text-slate-700">{guidance}</p>
+        <p className="text-sm font-medium text-ink">{guidance}</p>
 
         {stableProgress > 0 && stableProgress < 100 && (
-          <div className="mt-2 w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+          <div className="mt-2 w-full bg-cream-dark rounded-full h-2 overflow-hidden">
             <div
-              className="bg-green-500 h-2 rounded-full transition-all duration-100"
+              className="bg-success h-2 rounded-full transition-all duration-100"
               style={{ width: `${stableProgress}%` }}
             />
           </div>
@@ -634,16 +634,16 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
         {/* OpenCV unavailable message — non-blocking, just informative */}
         {cvError && (
-          <p className="mt-1 text-xs text-amber-600">
+          <p className="mt-1 text-xs text-burnt">
             Détection auto indisponible — utilisez "Capturer manuellement"
           </p>
         )}
       </div>
 
       {/* ── Diagnostic panel (visible on mobile, no console needed) ────────── */}
-      <div className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-500 space-y-0.5">
+      <div className="px-3 py-2 bg-cream border border-cream-dark rounded-lg text-xs font-mono text-muted space-y-0.5">
         <p>
-          <span className="font-semibold text-slate-700">OpenCV : </span>
+          <span className="font-semibold text-ink">OpenCV : </span>
           {cvLoading
             ? `chargement… ${diagElapsed}s / ${CV_LOAD_TIMEOUT_MS / 1000}s`
             : cvError
@@ -653,7 +653,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
                 : `✅ prêt en ${cvLoadMs != null ? (cvLoadMs / 1000).toFixed(1) + 's' : '?'}`}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">Détection : </span>
+          <span className="font-semibold text-ink">Détection : </span>
           {cvReady ? (diagDetail || guidance) : cvError ? 'désactivée (mode manuel)' : 'en attente d\'OpenCV…'}
         </p>
       </div>
@@ -664,7 +664,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       <button
         type="button"
         onClick={handleManualCapture}
-        className="w-full h-12 rounded-xl bg-slate-100 border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-200 transition-colors"
+        className="w-full h-12 rounded-xl bg-cream border border-cream-dark text-muted text-sm font-medium hover:bg-cream-dark transition-colors"
       >
         📷 Capturer manuellement
       </button>
@@ -674,7 +674,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onManualInput}
-          className="w-full h-11 rounded-xl bg-white border border-blue-300 text-brand text-sm font-medium hover:bg-brand-bg transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-cream-dark text-burnt text-sm font-medium hover:bg-burnt-light transition-colors"
         >
           ✏️ Saisie manuelle
         </button>
@@ -684,7 +684,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onBack}
-          className="w-full h-11 rounded-xl bg-white border border-slate-300 text-slate-500 text-sm hover:bg-slate-50 transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-cream-dark text-muted text-sm hover:bg-cream transition-colors"
         >
           ✕ Annuler
         </button>

@@ -75,8 +75,8 @@ async function fetchLogoDataUrl(logoUrl: string): Promise<string | undefined> {
 function Field({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <span className="block text-[10px] text-slate-400 uppercase tracking-wide leading-none mb-0.5">{label}</span>
-      <span className="text-brand font-medium text-sm truncate block">{value || '—'}</span>
+      <span className="block text-[10px] text-muted uppercase tracking-wide leading-none mb-0.5">{label}</span>
+      <span className="text-burnt font-medium text-sm truncate block">{value || '—'}</span>
     </div>
   )
 }
@@ -143,7 +143,7 @@ export default function FichesControle() {
     const pdfWin = window.open('', '_blank')
     if (pdfWin) {
       pdfWin.document.write(
-        '<html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#1e3a8a">' +
+        '<html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#D9541E">' +
         '<p>⏳ Génération du PDF en cours…</p></body></html>'
       )
     }
@@ -234,7 +234,7 @@ export default function FichesControle() {
           <button
             onClick={() => void handlePrintAll()}
             disabled={printing || displayedClients.length === 0}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-brand to-[#3b82f6] text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 bg-burnt text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {printing ? (
               <>
@@ -247,7 +247,7 @@ export default function FichesControle() {
           </button>
           <button
             onClick={() => setShowAll(v => !v)}
-            className="flex items-center gap-2 px-4 py-3 border border-slate-200 bg-white text-slate-600 font-semibold rounded-2xl hover:bg-slate-50 transition-colors text-sm"
+            className="flex items-center gap-2 px-4 py-3 border border-cream-dark bg-white text-muted font-semibold rounded-2xl hover:bg-cream transition-colors text-sm"
           >
             {showAll
               ? <><Eye size={15} /> Voir uniquement les présents</>
@@ -258,19 +258,19 @@ export default function FichesControle() {
         />
 
         {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
-          <div className="mb-4 rounded-xl bg-orange-50 border border-orange-300 px-4 py-3 text-orange-700 font-medium text-sm">
+          <div className="mb-4 rounded-xl bg-burnt-light border border-burnt/30 px-4 py-3 text-burnt font-medium text-sm">
             <span className="inline-flex items-center gap-1.5"><Clock size={14} /> Impression automatique dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''}</span>
           </div>
         )}
 
         {loading && (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-burnt" />
           </div>
         )}
 
         {!loading && displayedClients.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white">
+          <div className="rounded-2xl border border-cream-dark bg-white">
             {clients.length > 0 ? (
               <EmptyState
                 illustration="document"
@@ -292,13 +292,13 @@ export default function FichesControle() {
         {!loading && displayedClients.length > 0 && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {displayedClients.map((c) => (
-              <div key={c.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+              <div key={c.id} className="flex flex-col rounded-2xl border border-cream-dark bg-white px-5 py-4 shadow-sm">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <h3 className="font-bold text-brand text-base leading-tight">
+                    <h3 className="font-bold text-ink text-base leading-tight">
                       {c.nom} {c.prenoms}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-muted mt-0.5">
                       Enregistré à {formatTime(c.created_at)}
                     </p>
                   </div>
@@ -315,7 +315,7 @@ export default function FichesControle() {
 
                 <button
                   onClick={() => handleViewSingle(c)}
-                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-brand border border-brand/40 rounded-xl hover:bg-brand-bg transition-colors"
+                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-burnt border border-burnt/40 rounded-xl hover:bg-burnt-light transition-colors"
                 >
                   <FileText size={14} /> Voir la fiche PDF
                 </button>

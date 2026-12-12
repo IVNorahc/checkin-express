@@ -14,10 +14,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-white shadow-sm hover:bg-brand/90',
-  secondary: 'border border-brand/25 bg-white text-brand hover:bg-brand-bg',
-  danger: 'bg-red-600 text-white shadow-sm hover:bg-red-600/90',
-  ghost: 'text-slate-600 hover:bg-slate-100',
+  primary: 'bg-burnt text-white shadow-sm hover:bg-burnt-dark hover:shadow-md',
+  secondary: 'border-2 border-cream-dark bg-white text-ink hover:border-burnt hover:shadow-md',
+  danger: 'bg-danger text-white shadow-sm hover:bg-danger/90 hover:shadow-md',
+  ghost: 'text-muted hover:bg-cream hover:text-ink',
 }
 
 const SIZES: Record<Size, string> = {
@@ -45,8 +45,8 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       className={[
-        'inline-flex items-center justify-center rounded-xl font-semibold transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-1',
+        'inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-200',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burnt/40 focus-visible:ring-offset-1',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],

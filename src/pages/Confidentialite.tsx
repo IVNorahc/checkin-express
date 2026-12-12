@@ -9,25 +9,25 @@ export default function Confidentialite() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-4 py-4">
+      <header className="bg-white border-b border-cream-dark px-4 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-brand font-medium text-sm">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-burnt font-medium text-sm">
             ← Retour
           </button>
-          <img src="/percepta-logo.png" alt="Percepta" className="h-8 w-auto object-contain" />
+          <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
+        <div className="bg-white rounded-2xl shadow-sm border border-cream-dark p-6 sm:p-10">
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-brand mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
             Politique de Confidentialité
           </h1>
-          <p className="text-sm text-slate-400 mb-2">Dernière mise à jour : {LAST_UPDATE}</p>
-          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-8">
+          <p className="text-sm text-muted mb-2">Dernière mise à jour : {LAST_UPDATE}</p>
+          <p className="text-xs text-burnt bg-burnt-light border border-burnt/30 rounded-lg px-3 py-2 mb-8">
             ⚠️ Cette politique concerne le traitement de données à caractère personnel, y compris des
             données biométriques (pièces d'identité officielles). Veuillez la lire attentivement.
           </p>
@@ -36,10 +36,10 @@ export default function Confidentialite() {
             <p>
               Le responsable du traitement des données personnelles collectées via {APP} est :
             </p>
-            <address className="not-italic bg-slate-50 rounded-lg p-3 text-sm">
+            <address className="not-italic bg-cream rounded-lg p-3 text-sm">
               <strong>{COMPANY}</strong><br />
               Dakar, Sénégal<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-brand hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt hover:underline">{DPO_EMAIL}</a>
             </address>
             <p>
               Dans le cadre de la relation avec les hôtels clients, {COMPANY} agit en tant que
@@ -52,7 +52,7 @@ export default function Confidentialite() {
           <Section title="2. Données collectées">
             <p>Dans le cadre de la création et la gestion des fiches de contrôle hôtelières, les données suivantes sont collectées :</p>
 
-            <h3 className="font-semibold text-slate-800 mt-3 mb-1">2.1 Données relatives aux voyageurs</h3>
+            <h3 className="font-semibold text-ink mt-3 mb-1">2.1 Données relatives aux voyageurs</h3>
             <ul>
               <li><strong>Identité</strong> : nom de famille, prénoms, date et lieu de naissance, nationalité, sexe ;</li>
               <li>
@@ -66,7 +66,7 @@ export default function Confidentialite() {
               <li><strong>Signature électronique</strong> : image de la signature du voyageur.</li>
             </ul>
 
-            <h3 className="font-semibold text-slate-800 mt-3 mb-1">2.2 Données relatives aux hôtels (comptes)</h3>
+            <h3 className="font-semibold text-ink mt-3 mb-1">2.2 Données relatives aux hôtels (comptes)</h3>
             <ul>
               <li>Adresse e-mail professionnelle ;</li>
               <li>Nom de l'établissement et numéro de téléphone ;</li>
@@ -74,7 +74,7 @@ export default function Confidentialite() {
               <li>Logo de l'établissement (optionnel).</li>
             </ul>
 
-            <h3 className="font-semibold text-slate-800 mt-3 mb-1">2.3 Données techniques</h3>
+            <h3 className="font-semibold text-ink mt-3 mb-1">2.3 Données techniques</h3>
             <ul>
               <li>Adresse IP de connexion, données de session, journaux d'accès ;</li>
               <li>Informations sur l'appareil utilisé (type de navigateur, système d'exploitation).</li>
@@ -126,9 +126,9 @@ export default function Confidentialite() {
           <Section title="5. Durée de conservation">
             <table className="w-full text-sm border-collapse mt-2">
               <thead>
-                <tr className="bg-slate-50">
-                  <th className="text-left px-3 py-2 border border-slate-200 font-semibold text-slate-700">Type de donnée</th>
-                  <th className="text-left px-3 py-2 border border-slate-200 font-semibold text-slate-700">Durée</th>
+                <tr className="bg-cream">
+                  <th className="text-left px-3 py-2 border border-cream-dark font-semibold text-ink">Type de donnée</th>
+                  <th className="text-left px-3 py-2 border border-cream-dark font-semibold text-ink">Durée</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,8 +139,8 @@ export default function Confidentialite() {
                   ['Données de facturation', '10 ans (obligation comptable)'],
                 ].map(([type, duree]) => (
                   <tr key={type}>
-                    <td className="px-3 py-2 border border-slate-200">{type}</td>
-                    <td className="px-3 py-2 border border-slate-200 text-slate-600">{duree}</td>
+                    <td className="px-3 py-2 border border-cream-dark">{type}</td>
+                    <td className="px-3 py-2 border border-cream-dark text-muted">{duree}</td>
                   </tr>
                 ))}
               </tbody>
@@ -220,10 +220,10 @@ export default function Confidentialite() {
               Pour exercer ces droits, adressez votre demande écrite accompagnée d'une copie de
               votre pièce d'identité à :
             </p>
-            <address className="not-italic bg-slate-50 rounded-lg p-3 text-sm">
+            <address className="not-italic bg-cream rounded-lg p-3 text-sm">
               <strong>Délégué à la Protection des Données (DPO)</strong><br />
               {COMPANY}<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-brand hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt hover:underline">{DPO_EMAIL}</a>
             </address>
             <p>
               Nous nous engageons à répondre à votre demande dans un délai d'un (1) mois à compter
@@ -260,16 +260,16 @@ export default function Confidentialite() {
 
           <Section title="12. Contact">
             <p>Pour toute question relative à cette politique :</p>
-            <address className="not-italic bg-[#f0f7ff] border border-blue-100 rounded-lg p-4 text-sm">
+            <address className="not-italic bg-[#f0f7ff] border border-cream-dark rounded-lg p-4 text-sm">
               <strong>{COMPANY}</strong> — Délégué à la Protection des Données<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-brand font-semibold hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt font-semibold hover:underline">{DPO_EMAIL}</a>
             </address>
           </Section>
 
         </div>
       </main>
 
-      <footer className="text-center py-6 text-xs text-slate-400">
+      <footer className="text-center py-6 text-xs text-muted">
         © {new Date().getFullYear()} {COMPANY} · {APP}
       </footer>
     </div>
@@ -279,8 +279,8 @@ export default function Confidentialite() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-base font-bold text-brand mb-3 pb-1 border-b border-slate-200">{title}</h2>
-      <div className="text-sm text-slate-700 leading-relaxed space-y-3">{children}</div>
+      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-cream-dark">{title}</h2>
+      <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
     </section>
   )
 }

@@ -11,7 +11,7 @@ import { initDB } from '../lib/db'
 import { useHotel } from '../contexts/HotelContext'
 import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
-import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { PageContainer } from '../components/ui/PageHeader'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import StatCard from '../components/ui/StatCard'
@@ -221,15 +221,15 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       <div className="flex min-h-[70vh] items-center justify-center p-4">
         {showLogout && <LogoutConfirmModal onConfirm={handleSignOut} onCancel={() => setShowLogout(false)} />}
         <Card className="w-full max-w-md text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-            <Shield size={28} className="text-red-600" />
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger/10">
+            <Shield size={28} className="text-danger" />
           </div>
-          <h1 className="mb-3 text-2xl font-bold text-brand">Votre compte a été suspendu</h1>
-          <p className="mb-6 text-sm leading-relaxed text-slate-600">
+          <h1 className="mb-3 text-2xl font-bold text-ink">Votre compte a été suspendu</h1>
+          <p className="mb-6 text-sm leading-relaxed text-muted">
             Contactez-nous pour réactiver votre accès.
           </p>
           <a href="mailto:perceptasn@gmail.com?subject=R%C3%A9activation%20de%20mon%20acc%C3%A8s%20Check-in%20Express"
-            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-white transition-colors hover:bg-brand/90">
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-burnt px-6 py-3 font-semibold text-white transition-colors hover:bg-burnt-dark">
             <Mail size={16} /> perceptasn@gmail.com
           </a>
           <Button variant="secondary" fullWidth icon={LogOut} onClick={() => setShowLogout(true)}>
@@ -246,9 +246,9 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         <Card className="w-full max-w-md">
           <div className="mb-6 text-center">
             <img src="/percepta-logo.png" alt="Check-in Express by Percepta"
-              className="mx-auto mb-4 h-16 w-auto object-contain" />
-            <h1 className="mb-2 text-2xl font-bold text-brand">Bienvenue dans Check-in Express !</h1>
-            <p className="text-slate-600">Complétez vos informations pour commencer</p>
+              className="grayscale mx-auto mb-4 h-16 w-auto object-contain" />
+            <h1 className="mb-2 text-2xl font-bold text-ink">Bienvenue dans Check-in Express !</h1>
+            <p className="text-muted">Complétez vos informations pour commencer</p>
           </div>
           <form onSubmit={async (e) => {
             e.preventDefault()
@@ -269,19 +269,19 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             } catch { alert('Erreur lors de la mise à jour') }
           }}>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Nom de l'hôtel *</label>
+              <label className="block text-sm font-medium text-ink mb-2">Nom de l'hôtel *</label>
               <input type="text" name="hotelName" required
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-cream-dark rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-burnt/20"
                 placeholder="Ex: Hôtel de la Plage" />
             </div>
             <div className="mb-6">
-              <label className="block text-sm font-medium text-slate-700 mb-2">Téléphone *</label>
+              <label className="block text-sm font-medium text-ink mb-2">Téléphone *</label>
               <input type="tel" name="phone" required
-                className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-cream-dark rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-burnt/20"
                 placeholder="Ex: +221 33 123 45 67" />
             </div>
             <button type="submit"
-              className="w-full bg-brand text-white py-3 px-6 rounded-xl font-semibold hover:bg-brand/90 transition-colors">
+              className="w-full bg-burnt text-white py-3 px-6 rounded-xl font-semibold hover:bg-burnt-dark transition-colors">
               Commencer avec Check-in Express
             </button>
           </form>
@@ -293,34 +293,50 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   // ── Main render ───────────────────────────────────────────────────────────────
   return (
     <PageContainer>
-      <PageHeader
-        title={hotelName}
-        subtitle={<span className="capitalize">{todayLabel}</span>}
-        actions={
-          <>
-            <Button variant="secondary" icon={RefreshCw} loading={isRefreshing} onClick={handleRefresh}>
-              Actualiser
-            </Button>
-            <Button icon={isExpired ? Lock : Camera} onClick={goScan}>
-              {isExpired ? 'Scan désactivé' : 'Scanner un document'}
-            </Button>
-          </>
-        }
-      />
+      {/* ── Bandeau hôtel ── */}
+      <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-ink px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex min-w-0 items-center gap-4">
+          {hotelInfo?.logo_url ? (
+            <img src={hotelInfo.logo_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover ring-2 ring-white/10" />
+          ) : (
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-burnt text-xl font-bold text-white">
+              {hotelName.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold tracking-tight text-white">{hotelName}</h1>
+            <p className="text-sm capitalize text-white/60">{todayLabel}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-2 rounded-xl border-2 border-white/15 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:border-burnt disabled:opacity-50"
+          >
+            <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
+            Actualiser
+          </button>
+          <Button icon={isExpired ? Lock : Camera} onClick={goScan}>
+            {isExpired ? 'Scan désactivé' : 'Scanner un document'}
+          </Button>
+        </div>
+      </div>
 
       {/* ── Bandeau essai gratuit / essai terminé ── */}
       {isTrial && (
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-burnt/30 bg-burnt-light px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-amber-100">
-              <Sparkles size={18} className="text-amber-600" />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-burnt-light">
+              <Sparkles size={18} className="text-burnt" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-amber-900">
+              <p className="text-sm font-semibold text-burnt">
                 Essai gratuit : {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''} restant{trialDaysLeft > 1 ? 's' : ''}
               </p>
               {scansLeft !== null && (
-                <p className="text-xs text-amber-700">{scansLeft} scan{scansLeft > 1 ? 's' : ''} restant{scansLeft > 1 ? 's' : ''} sur {hotelInfo?.ocr_scans_limit}</p>
+                <p className="text-xs text-burnt">{scansLeft} scan{scansLeft > 1 ? 's' : ''} restant{scansLeft > 1 ? 's' : ''} sur {hotelInfo?.ocr_scans_limit}</p>
               )}
             </div>
           </div>
@@ -330,14 +346,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </div>
       )}
       {isExpired && (
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-red-100">
-              <Lock size={18} className="text-red-600" />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-danger/10">
+              <Lock size={18} className="text-danger" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-red-900">Votre essai gratuit est terminé</p>
-              <p className="text-xs text-red-700">
+              <p className="text-sm font-semibold text-danger">Votre essai gratuit est terminé</p>
+              <p className="text-xs text-danger">
                 {isEmployee
                   ? 'Le scan est désactivé. Demandez au responsable de l\'établissement de souscrire un abonnement.'
                   : 'Le scan est désactivé. Abonnez-vous pour continuer — vos données sont conservées.'}
@@ -353,13 +369,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       {/* ── Indicateurs ── */}
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Check-ins aujourd'hui" value={countToday} icon={Calendar} loading={clientsLoading} />
-        <StatCard label="Clients présents" value={countPresents} icon={Users} tone="emerald" loading={clientsLoading} />
+        <StatCard label="Clients présents" value={countPresents} icon={Users} tone="success" loading={clientsLoading} />
         <StatCard label="Check-ins ce mois" value={countMonth} icon={BarChart3} loading={clientsLoading} />
         <StatCard
           label={scansLeft !== null ? 'Scans restants' : 'Scans'}
           value={scansLeft !== null ? scansLeft : 'Illimités'}
           icon={Gauge}
-          tone={scansLeft !== null && scansLeft <= 10 ? 'amber' : 'slate'}
+          tone={scansLeft !== null && scansLeft <= 10 ? 'danger' : 'burnt'}
           loading={!hotelInfo}
         />
       </div>
@@ -371,29 +387,29 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           title="Bienvenue sur Check-in Express !"
           action={
             <button onClick={dismissWelcome}
-              className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+              className="rounded-xl p-1.5 text-muted transition-colors hover:bg-cream hover:text-muted"
               aria-label="Fermer">
               <X size={16} />
             </button>
           }
         >
-          <p className="mb-4 text-sm text-slate-500">3 étapes pour votre premier check-in en 30 secondes</p>
+          <p className="mb-4 text-sm text-muted">3 étapes pour votre premier check-in en 30 secondes</p>
           <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
             {[
               { step: '1', Icon: ScanLine, title: 'Scannez le document', desc: "Photographiez la pièce d'identité avec la caméra arrière" },
               { step: '2', Icon: Pencil, title: 'Vérifiez les données', desc: "L'OCR remplit automatiquement — corrigez si besoin" },
               { step: '3', Icon: FileText, title: 'Signez & générez', desc: 'Signature sur écran, fiche PDF créée instantanément' },
             ].map(({ step, Icon, title, desc }) => (
-              <div key={step} className="flex gap-3 rounded-xl bg-slate-50 p-4">
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+              <div key={step} className="flex gap-3 rounded-xl bg-cream p-4">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-burnt text-sm font-bold text-white">
                   {step}
                 </span>
                 <div className="min-w-0">
                   <div className="mb-1 flex items-center gap-1.5">
-                    <Icon size={14} className="flex-shrink-0 text-brand" />
-                    <p className="text-sm font-semibold text-slate-800">{title}</p>
+                    <Icon size={14} className="flex-shrink-0 text-burnt" />
+                    <p className="text-sm font-semibold text-ink">{title}</p>
                   </div>
-                  <p className="text-sm leading-snug text-slate-500">{desc}</p>
+                  <p className="text-sm leading-snug text-muted">{desc}</p>
                 </div>
               </div>
             ))}
@@ -414,7 +430,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           action={
             lastClients.length > 0 && (
               <button onClick={() => navigate('/historique')}
-                className="flex items-center gap-0.5 text-sm font-semibold text-brand hover:underline">
+                className="flex items-center gap-0.5 text-sm font-semibold text-burnt hover:underline">
                 Voir tout <ChevronRight size={14} />
               </button>
             )
@@ -425,10 +441,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               {[0, 1, 2, 3].map(i => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded-xl bg-slate-200" />
-                    <div className="h-3 w-1/2 animate-pulse rounded-xl bg-slate-200" />
+                    <div className="h-4 w-3/4 animate-pulse rounded-xl bg-cream-dark" />
+                    <div className="h-3 w-1/2 animate-pulse rounded-xl bg-cream-dark" />
                   </div>
-                  <div className="h-6 w-16 flex-shrink-0 animate-pulse rounded-full bg-slate-200" />
+                  <div className="h-6 w-16 flex-shrink-0 animate-pulse rounded-full bg-cream-dark" />
                 </div>
               ))}
             </div>
@@ -442,7 +458,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             />
           ) : (
             <table className="w-full text-sm">
-              <thead className="hidden bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:table-header-group">
+              <thead className="hidden bg-cream text-left text-xs font-semibold uppercase tracking-wide text-muted sm:table-header-group">
                 <tr>
                   <th className="px-5 py-2.5">Client</th>
                   <th className="px-5 py-2.5">Chambre</th>
@@ -451,27 +467,27 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                   <th className="px-5 py-2.5 text-right">Statut</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-cream-dark">
                 {lastClients.map((c) => {
                   const d = new Date(c.date)
                   const dateStr = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
                   const timeStr = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
                   return (
-                    <tr key={c.id} className="transition-colors hover:bg-slate-50">
+                    <tr key={c.id} className="transition-colors hover:bg-cream">
                       <td className="px-5 py-3">
-                        <p className="truncate font-semibold text-slate-900">{c.name}</p>
-                        <p className="text-xs text-slate-400 sm:hidden">{dateStr} {timeStr} · Chambre {c.room || '—'}</p>
+                        <p className="truncate font-semibold text-ink">{c.name}</p>
+                        <p className="text-xs text-muted sm:hidden">{dateStr} {timeStr} · Chambre {c.room || '—'}</p>
                       </td>
-                      <td className="hidden px-5 py-3 text-slate-600 sm:table-cell">{c.room || '—'}</td>
-                      <td className="hidden px-5 py-3 text-slate-600 md:table-cell">{c.nationality || '—'}</td>
-                      <td className="hidden whitespace-nowrap px-5 py-3 text-slate-600 sm:table-cell">{dateStr} · {timeStr}</td>
+                      <td className="hidden px-5 py-3 text-muted sm:table-cell">{c.room || '—'}</td>
+                      <td className="hidden px-5 py-3 text-muted md:table-cell">{c.nationality || '—'}</td>
+                      <td className="hidden whitespace-nowrap px-5 py-3 text-muted sm:table-cell">{dateStr} · {timeStr}</td>
                       <td className="px-5 py-3 text-right">
                         <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${
                           c.present
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200 bg-slate-100 text-slate-500'
+                            ? 'border-success/30 bg-success/10 text-success'
+                            : 'border-muted/20 bg-muted/10 text-muted'
                         }`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${c.present ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                          <span className={`h-1.5 w-1.5 rounded-full ${c.present ? 'bg-success' : 'bg-muted'}`} />
                           {c.present ? 'Présent' : 'Parti'}
                         </span>
                       </td>
@@ -503,7 +519,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           </Card>
 
           <Card title="Besoin d'aide ?" icon={HelpCircle}>
-            <p className="mb-4 text-sm text-slate-500">
+            <p className="mb-4 text-sm text-muted">
               Guides pas à pas, questions fréquentes et contact direct avec notre équipe.
             </p>
             <div className="grid grid-cols-2 gap-2.5">
@@ -515,14 +531,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       </div>
 
       {/* ── Liens légaux ── */}
-      <footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-400">
+      <footer className="mt-8 border-t border-cream-dark pt-4 text-center text-xs text-muted">
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
           {[
             { label: 'CGU', path: '/cgu' },
             { label: 'Confidentialité', path: '/confidentialite' },
             { label: 'Mentions légales', path: '/mentions-legales' },
           ].map(({ label, path }) => (
-            <button key={path} onClick={() => navigate(path)} className="hover:text-slate-600 hover:underline">
+            <button key={path} onClick={() => navigate(path)} className="hover:text-muted hover:underline">
               {label}
             </button>
           ))}

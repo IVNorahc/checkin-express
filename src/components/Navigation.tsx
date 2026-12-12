@@ -21,8 +21,8 @@ export default function Navigation() {
     <>
       {/* ── Mobile fixed bottom tab bar ───────────────────────────────── */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -4px 16px rgba(17,17,17,0.08)' }}
       >
         <div className="flex items-end justify-around px-1 h-16">
           {mobileItems.map((item) => {
@@ -39,12 +39,11 @@ export default function Navigation() {
                   aria-label={item.label}
                 >
                   <div
-                    className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg"
-                    style={{ background: 'linear-gradient(135deg, #1e3a8a, #4a90d9)' }}
+                    className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg bg-burnt"
                   >
                     <item.Icon size={26} className="text-white" strokeWidth={2.5} />
                   </div>
-                  <span className="text-[10px] font-bold text-brand mt-1">{item.label}</span>
+                  <span className="text-[10px] font-bold text-burnt mt-1">{item.label}</span>
                 </button>
               )
             }
@@ -54,7 +53,7 @@ export default function Navigation() {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 className={`flex flex-col items-center justify-center py-2 px-2 min-w-[48px] transition-colors ${
-                  active ? 'text-brand' : 'text-slate-400 hover:text-slate-600'
+                  active ? 'text-burnt' : 'text-muted hover:text-ink'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -62,6 +61,8 @@ export default function Navigation() {
                 <span className={`text-[10px] mt-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
                   {item.label}
                 </span>
+                {/* Point indicateur sous l'onglet actif */}
+                <span className={`mt-0.5 h-1 w-1 rounded-full ${active ? 'bg-burnt' : 'bg-transparent'}`} aria-hidden />
               </button>
             )
           })}

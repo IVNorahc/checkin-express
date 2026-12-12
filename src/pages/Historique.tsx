@@ -151,15 +151,15 @@ function EditModal({
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-cream-dark sticky top-0 bg-white z-10">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 flex items-center gap-1.5"><Pencil size={14} /> Modifier la fiche</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{client.nom} {client.prenoms}</p>
+            <h2 className="text-lg font-semibold text-ink flex items-center gap-1.5"><Pencil size={14} /> Modifier la fiche</h2>
+            <p className="text-xs text-muted mt-0.5">{client.nom} {client.prenoms}</p>
           </div>
           <button
             onClick={onClose}
             disabled={saving}
-            className="text-slate-400 hover:text-slate-700 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 disabled:opacity-40"
+            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-cream disabled:opacity-40"
           >
             ✕
           </button>
@@ -167,16 +167,16 @@ function EditModal({
 
         {/* Bandeau succès */}
         {success && (
-          <div className="mx-5 mt-4 bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-2">
-            <span className="text-green-600 text-base">✓</span>
-            <p className="text-sm text-green-700 font-medium">Fiche mise à jour avec succès !</p>
+          <div className="mx-5 mt-4 bg-success/10 border border-success/30 rounded-xl px-4 py-3 flex items-center gap-2">
+            <span className="text-success text-base">✓</span>
+            <p className="text-sm text-success font-medium">Fiche mise à jour avec succès !</p>
           </div>
         )}
 
         {/* Bandeau erreur */}
         {saveError && (
-          <div className="mx-5 mt-4 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-            <p className="text-sm text-red-700">{saveError}</p>
+          <div className="mx-5 mt-4 bg-danger/10 border border-danger/30 rounded-xl px-4 py-3">
+            <p className="text-sm text-danger">{saveError}</p>
           </div>
         )}
 
@@ -184,13 +184,13 @@ function EditModal({
         <div className="px-5 py-4 space-y-4">
           {FIELDS.map(({ label, field, type }) => (
             <div key={field}>
-              <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+              <label className="block text-xs font-medium text-muted mb-1">{label}</label>
               <input
                 type={type}
                 value={form[field]}
                 onChange={setField(field)}
                 disabled={saving || success}
-                className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-brand transition-colors disabled:bg-slate-50 disabled:text-slate-400"
+                className="w-full border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors disabled:bg-cream disabled:text-muted focus:ring-2 focus:ring-burnt/20"
               />
             </div>
           ))}
@@ -201,14 +201,14 @@ function EditModal({
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 border border-slate-200 text-slate-600 py-2.5 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="flex-1 border border-cream-dark text-muted py-2.5 rounded-xl font-semibold text-sm hover:bg-cream transition-colors disabled:opacity-50"
           >
             Annuler
           </button>
           <button
             onClick={handleSave}
             disabled={saving || success}
-            className="flex-1 bg-brand text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-brand/90 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+            className="flex-1 bg-burnt text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-burnt-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {saving ? (
               <>
@@ -261,18 +261,18 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         onClick={e => e.stopPropagation()}
       >
         {/* Header modale */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-cream-dark">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-ink">
               {client.nom} {client.prenoms}
             </h2>
             {client.numero_registre && (
-              <p className="text-xs font-mono text-brand mt-0.5">N° {client.numero_registre}</p>
+              <p className="text-xs font-mono text-burnt mt-0.5">N° {client.numero_registre}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700 text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100"
+            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-cream"
           >
             ✕
           </button>
@@ -282,8 +282,8 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         <div className="px-5 py-4 space-y-3">
           {fields.map(({ label, value }) => (
             <div key={label} className="flex justify-between items-start gap-3">
-              <span className="text-xs text-slate-500 flex-shrink-0 pt-0.5">{label}</span>
-              <span className="text-sm text-slate-900 font-medium text-right">{value}</span>
+              <span className="text-xs text-muted flex-shrink-0 pt-0.5">{label}</span>
+              <span className="text-sm text-ink font-medium text-right">{value}</span>
             </div>
           ))}
         </div>
@@ -291,7 +291,7 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         <div className="px-5 pb-5">
           <button
             onClick={onClose}
-            className="w-full bg-brand text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-brand/90"
+            className="w-full bg-burnt text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-burnt-dark"
           >
             Fermer
           </button>
@@ -475,8 +475,8 @@ export default function Historique() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto"></div>
-          <p className="mt-4 text-slate-600">Chargement de l'historique...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-burnt mx-auto"></div>
+          <p className="mt-4 text-muted">Chargement de l'historique...</p>
         </div>
       </div>
     )
@@ -486,11 +486,11 @@ export default function Historique() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="text-red-600 text-xl mb-4">Erreur</div>
-          <p className="text-slate-600">{error}</p>
+          <div className="text-danger text-xl mb-4">Erreur</div>
+          <p className="text-muted">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 bg-brand text-white px-4 py-2 rounded-xl hover:bg-brand/90"
+            className="mt-4 bg-burnt text-white px-4 py-2 rounded-xl hover:bg-burnt-dark"
           >
             Réessayer
           </button>
@@ -500,7 +500,7 @@ export default function Historique() {
   }
 
   const emptyState = (
-    <div className="rounded-2xl border border-slate-200 bg-white">
+    <div className="rounded-2xl border border-cream-dark bg-white">
       {hasActiveFilters ? (
         <EmptyState
           illustration="list"
@@ -541,21 +541,21 @@ export default function Historique() {
         />
 
         {/* Barre de recherche + filtres */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 space-y-3">
+        <div className="bg-white rounded-2xl border border-cream-dark shadow-sm p-4 mb-5 space-y-3">
           {/* Recherche texte */}
           <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
             <input
               type="text"
               placeholder="Nom, prénom, chambre, n° document…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white placeholder-slate-400 focus:outline-none focus:border-brand transition-colors"
+              className="w-full border border-cream-dark rounded-xl pl-9 pr-4 py-2.5 text-sm text-ink bg-white placeholder-muted focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-muted"
               >
                 <X size={14} />
               </button>
@@ -567,7 +567,7 @@ export default function Historique() {
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value as typeof dateFilter)}
-              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-brand transition-colors"
+              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
             >
               <option value="all">Toutes les dates</option>
               <option value="today">Aujourd'hui</option>
@@ -578,7 +578,7 @@ export default function Historique() {
             <select
               value={nationaliteFilter}
               onChange={(e) => setNationaliteFilter(e.target.value)}
-              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-brand transition-colors"
+              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
             >
               <option value="">Toutes nationalités</option>
               {nationalites.map(n => (
@@ -589,7 +589,7 @@ export default function Historique() {
             <select
               value={chambreFilter}
               onChange={(e) => setChambreFilter(e.target.value)}
-              className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:border-brand transition-colors"
+              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
             >
               <option value="">Toutes chambres</option>
               {chambres.map(c => (
@@ -600,7 +600,7 @@ export default function Historique() {
 
           {/* Barre de résultats */}
           <div className="flex items-center justify-between pt-1">
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               {filteredClients.length === clients.length
                 ? `${clients.length} client${clients.length !== 1 ? 's' : ''} au total`
                 : `${filteredClients.length} résultat${filteredClients.length !== 1 ? 's' : ''} sur ${clients.length}`}
@@ -609,14 +609,14 @@ export default function Historique() {
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs text-brand hover:underline font-medium"
+                  className="text-xs text-burnt hover:underline font-medium"
                 >
                   Réinitialiser les filtres
                 </button>
               )}
               <button
                 onClick={handleExportCSV}
-                className="text-xs font-semibold bg-brand text-white px-3 py-1.5 rounded-xl hover:bg-brand/90 transition-colors"
+                className="text-xs font-semibold bg-burnt text-white px-3 py-1.5 rounded-xl hover:bg-burnt-dark transition-colors"
               >
                 ↓ CSV
               </button>
@@ -628,44 +628,44 @@ export default function Historique() {
         <div className="hidden md:block">
           {filteredClients.length > 0 ? (
             <table className="w-full bg-white rounded-xl shadow-sm">
-              <thead className="bg-slate-50">
+              <thead className="bg-cream">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     N° Registre
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Nom complet
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Type pièce
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     N° document
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Chambre
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Date check-in
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Nationalité
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Statut
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-cream-dark">
                 {filteredClients.map(client => (
-                  <tr key={client.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-4 whitespace-nowrap font-mono text-sm text-slate-700">
+                  <tr key={client.id} className="hover:bg-cream">
+                    <td className="px-6 py-4 whitespace-nowrap font-mono text-sm text-ink">
                       {client.numero_registre || '—'}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-slate-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-ink">
                       {client.nom} {client.prenoms}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -685,12 +685,12 @@ export default function Historique() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {(client.checkout_status ?? 'present') === 'present' ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full px-2.5 py-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" /> Présent
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2.5 py-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-success flex-shrink-0" /> Présent
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2.5 py-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0" /> Parti
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted bg-cream border border-cream-dark rounded-full px-2.5 py-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-muted flex-shrink-0" /> Parti
                         </span>
                       )}
                     </td>
@@ -698,13 +698,13 @@ export default function Historique() {
                       <div className="flex items-center gap-3">
                         <button
                           onClick={() => setSelectedClient(client)}
-                          className="text-brand hover:text-brand/80 font-medium text-sm"
+                          className="text-burnt hover:text-burnt-dark font-medium text-sm"
                         >
                           Voir fiche
                         </button>
                         <button
                           onClick={() => setEditingClient(client)}
-                          className="text-slate-500 hover:text-brand font-medium text-sm inline-flex items-center gap-1"
+                          className="text-muted hover:text-burnt font-medium text-sm inline-flex items-center gap-1"
                         >
                           <Pencil size={13} /> Modifier
                         </button>
@@ -712,7 +712,7 @@ export default function Historique() {
                           <button
                             onClick={() => handleCheckout(client.id)}
                             disabled={checkingOut.has(client.id)}
-                            className="text-amber-600 hover:text-amber-800 font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
+                            className="text-burnt hover:text-burnt-dark font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
                           >
                             {checkingOut.has(client.id) ? '…' : <><DoorOpen size={13} /> Départ</>}
                           </button>
@@ -733,63 +733,63 @@ export default function Historique() {
               {filteredClients.map(client => (
                 <div key={client.id} className="bg-white rounded-2xl p-4 shadow-sm border border-transparent">
                   <div className="flex items-start justify-between mb-1 gap-2">
-                    <h3 className="font-semibold text-slate-900">
+                    <h3 className="font-semibold text-ink">
                       {client.nom} {client.prenoms}
                     </h3>
                     {(client.checkout_status ?? 'present') === 'present' ? (
-                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
+                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2 py-0.5">
                         🟢 Présent
                       </span>
                     ) : (
-                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
+                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-muted bg-cream border border-cream-dark rounded-full px-2 py-0.5">
                         ⚫ Parti
                       </span>
                     )}
                   </div>
                   {client.numero_registre && (
-                    <p className="text-xs font-mono text-brand font-medium mb-3">N° {client.numero_registre}</p>
+                    <p className="text-xs font-mono text-burnt font-medium mb-3">N° {client.numero_registre}</p>
                   )}
 
                   <div className="space-y-2 mb-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">Type pièce:</span>
-                      <span className="text-sm text-slate-900">{client.document_type}</span>
+                      <span className="text-sm text-muted">Type pièce:</span>
+                      <span className="text-sm text-ink">{client.document_type}</span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">N° document:</span>
-                      <span className="text-sm text-slate-900">{client.numero_document}</span>
+                      <span className="text-sm text-muted">N° document:</span>
+                      <span className="text-sm text-ink">{client.numero_document}</span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">Chambre:</span>
-                      <span className="text-sm text-slate-900">{client.chambre || 'Non spécifiée'}</span>
+                      <span className="text-sm text-muted">Chambre:</span>
+                      <span className="text-sm text-ink">{client.chambre || 'Non spécifiée'}</span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">Date check-in:</span>
-                      <span className="text-sm text-slate-900">
+                      <span className="text-sm text-muted">Date check-in:</span>
+                      <span className="text-sm text-ink">
                         {new Date(client.created_at).toLocaleDateString('fr-FR')}
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-slate-600">Nationalité:</span>
-                      <span className="text-sm text-slate-900">{client.nationalite}</span>
+                      <span className="text-sm text-muted">Nationalité:</span>
+                      <span className="text-sm text-ink">{client.nationalite}</span>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200 space-y-2">
+                  <div className="pt-3 border-t border-cream-dark space-y-2">
                     <div className="flex gap-2">
                       <button
                         onClick={() => setSelectedClient(client)}
-                        className="flex-1 bg-brand text-white px-4 py-2 rounded-xl hover:bg-brand/90 text-sm font-medium"
+                        className="flex-1 bg-burnt text-white px-4 py-2 rounded-xl hover:bg-burnt-dark text-sm font-medium"
                       >
                         Voir fiche
                       </button>
                       <button
                         onClick={() => setEditingClient(client)}
-                        className="flex-1 border border-slate-200 text-slate-800 px-4 py-2 rounded-xl hover:bg-slate-50 text-sm font-medium inline-flex items-center justify-center gap-1"
+                        className="flex-1 border border-cream-dark text-ink px-4 py-2 rounded-xl hover:bg-cream text-sm font-medium inline-flex items-center justify-center gap-1"
                       >
                         <Pencil size={13} /> Modifier
                       </button>
@@ -798,7 +798,7 @@ export default function Historique() {
                       <button
                         onClick={() => handleCheckout(client.id)}
                         disabled={checkingOut.has(client.id)}
-                        className="w-full bg-amber-50 border border-amber-200 text-amber-700 px-4 py-2 rounded-xl hover:bg-amber-100 text-sm font-medium disabled:opacity-50 transition-colors"
+                        className="w-full bg-burnt-light border border-burnt/30 text-burnt px-4 py-2 rounded-xl hover:bg-burnt-light text-sm font-medium disabled:opacity-50 transition-colors"
                       >
                         {checkingOut.has(client.id)
                         ? 'Enregistrement…'

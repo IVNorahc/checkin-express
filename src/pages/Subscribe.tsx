@@ -65,19 +65,11 @@ export default function Subscribe() {
   }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      backgroundImage: "url('/hotel-bg.png')",
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundAttachment: "fixed"
-    }}>
+    <div className="min-h-screen bg-cream">
       <div
         className="min-h-screen w-full overflow-x-hidden p-4 md:p-8 pb-12"
         style={{
           minHeight: '100vh',
-          background: 'rgba(232,244,253,0.60)',
-          backdropFilter: 'blur(1px)',
         }}
       >
         <div className="mx-auto max-w-6xl">
@@ -89,13 +81,13 @@ export default function Subscribe() {
               <img
                 src="/percepta-logo.png"
                 alt="Percepta"
-                className="h-12 w-auto object-contain"
+                className="grayscale h-12 w-auto object-contain"
               />
             </div>
-            <h1 className="mb-4 text-2xl font-extrabold text-brand md:text-4xl">
+            <h1 className="mb-4 text-2xl font-extrabold text-ink md:text-4xl">
               Choisissez votre formule
             </h1>
-            <p className="text-base text-slate-500 md:text-lg">
+            <p className="text-base text-muted md:text-lg">
               Sans engagement - Annulation à tout moment
             </p>
           </div>
@@ -103,15 +95,15 @@ export default function Subscribe() {
           {/* Message de paiement */}
           {showRefresh && (
             <div
-              className="mx-auto mb-4 max-w-2xl rounded-xl border border-blue-200/50 bg-blue-50/90 p-4 text-center backdrop-blur-sm md:mb-6 md:p-8"
+              className="mx-auto mb-4 max-w-2xl rounded-2xl border border-burnt/30 bg-burnt-light p-4 text-center md:mb-6 md:p-8"
             >
-              <p className="mb-4 font-semibold text-brand">
+              <p className="mb-4 font-semibold text-burnt">
                 Une fois votre paiement effectué, cliquez ci-dessous.
               </p>
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="cursor-pointer rounded-lg bg-gradient-to-br from-brand to-brand-light px-6 py-3 text-sm font-semibold text-white"
+                className="cursor-pointer rounded-xl bg-burnt px-6 py-3 text-sm font-semibold text-white"
               >
                 Actualiser mon accès
               </button>
@@ -135,8 +127,8 @@ export default function Subscribe() {
                 key={label}
                 variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
               >
-                <p className="mb-1 text-2xl font-extrabold text-brand md:text-3xl">{value}</p>
-                <p className="text-xs text-slate-500 md:text-sm">{label}</p>
+                <p className="mb-1 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{value}</p>
+                <p className="text-xs text-muted md:text-sm">{label}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -148,13 +140,13 @@ export default function Subscribe() {
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="flex w-full flex-col rounded-[20px] border-2 border-blue-200/50 bg-white/95 p-4 shadow-lg shadow-brand/10 backdrop-blur-sm md:p-8"
+              className="flex w-full flex-col rounded-2xl border border-cream-dark bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:p-8"
             >
               <div className="flex flex-1 flex-col text-center">
-                <h3 className="mb-2 text-xl font-bold text-brand md:text-2xl">Starter</h3>
-                <p className="mb-4 text-slate-500">Idéal pour les petits hôtels</p>
+                <h3 className="mb-2 text-xl font-bold text-ink md:text-2xl">Starter</h3>
+                <p className="mb-4 text-muted">Idéal pour les petits hôtels</p>
 
-                <div className="mb-4 text-3xl font-bold text-brand md:text-5xl">
+                <div className="mb-4 text-3xl font-bold tracking-tight text-ink md:text-5xl">
                   49,99€
                   <span className="text-sm font-normal md:text-base">/mois</span>
                 </div>
@@ -169,10 +161,10 @@ export default function Subscribe() {
                   ].map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-center border-b border-blue-200/30 py-1.5 text-sm text-slate-800 md:text-[15px]"
+                      className="flex items-center border-b border-cream-dark/30 py-1.5 text-sm text-ink md:text-[15px]"
                     >
                       <svg
-                        className="h-5 w-5 flex-shrink-0 text-green-500"
+                        className="h-5 w-5 flex-shrink-0 text-success"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -189,7 +181,7 @@ export default function Subscribe() {
                   onClick={() => handlePlan('starter')}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-gradient-to-br from-brand to-brand-light py-4 text-base font-bold text-white shadow-md shadow-brand/30"
+                  className="w-full cursor-pointer rounded-xl bg-burnt py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
                 >
                   {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Starter'}
                 </motion.button>
@@ -202,21 +194,21 @@ export default function Subscribe() {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-              className="relative flex w-full flex-col rounded-[20px] border-2 border-brand-light bg-gradient-to-br from-brand to-[#2563eb] p-4 shadow-xl shadow-brand/40 md:p-8"
+              className="relative flex w-full flex-col rounded-2xl border-2 border-burnt bg-white p-4 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl md:p-8"
             >
               <div className="absolute left-1/2 -top-5 z-10 flex -translate-x-1/2 justify-center">
-                <span className="flex items-center gap-1 rounded-full bg-yellow-400 px-5 py-2 text-sm font-bold text-slate-900 shadow-lg">
+                <span className="flex items-center gap-1 rounded-full bg-burnt px-5 py-2 text-sm font-bold text-white shadow-lg">
                   Plus populaire
                 </span>
               </div>
 
               <div className="mt-6 flex flex-1 flex-col text-center md:mt-8">
-                <h3 className="mb-2 text-xl font-bold text-white md:text-2xl">Business</h3>
-                <p className="mb-4 text-blue-200">Pour les hôtels actifs</p>
+                <h3 className="mb-2 text-xl font-bold text-ink md:text-2xl">Business</h3>
+                <p className="mb-4 text-muted">Pour les hôtels actifs</p>
 
-                <div className="mb-4 text-3xl font-bold text-white md:text-5xl">
+                <div className="mb-4 text-3xl font-bold tracking-tight text-ink md:text-5xl">
                   89,99€
-                  <span className="text-sm font-normal text-blue-100 md:text-base">/mois</span>
+                  <span className="text-sm font-normal text-muted md:text-base">/mois</span>
                 </div>
 
                 <ul className="mb-4 flex list-none flex-col gap-2 p-0 text-left">
@@ -230,10 +222,10 @@ export default function Subscribe() {
                   ].map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-center border-b border-white/10 py-1 text-sm text-blue-100 md:text-[15px]"
+                      className="flex items-center border-b border-cream-dark py-1 text-sm text-ink md:text-[15px]"
                     >
                       <svg
-                        className="h-5 w-5 flex-shrink-0 text-yellow-400"
+                        className="h-5 w-5 flex-shrink-0 text-burnt"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -250,7 +242,7 @@ export default function Subscribe() {
                   onClick={() => handlePlan('business')}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-white py-4 text-base font-bold text-brand"
+                  className="w-full cursor-pointer rounded-xl bg-burnt py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
                 >
                   {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Business'}
                 </motion.button>
@@ -260,19 +252,19 @@ export default function Subscribe() {
           </div>
 
           {/* Footer */}
-          <div className="mt-6 space-y-2 pb-8 text-center text-sm leading-relaxed text-slate-500 md:text-base">
+          <div className="mt-6 space-y-2 pb-8 text-center text-sm leading-relaxed text-muted md:text-base">
             <p>Paiement sécurisé via Lemon Squeezy</p>
             <p>Annulation à tout moment - Sans engagement</p>
             <p>
               Des questions ?{" "}
-            <a href="mailto:perceptasn@gmail.com" className="text-brand-light no-underline hover:underline">
+            <a href="mailto:perceptasn@gmail.com" className="text-burnt no-underline hover:underline">
                 perceptasn@gmail.com
               </a>
             </p>
             <button
               type="button"
               onClick={() => navigate(isLoggedIn ? '/dashboard' : '/')}
-              className="mt-2 border-none bg-transparent text-sm font-semibold text-brand-light underline hover:text-brand/80"
+              className="mt-2 border-none bg-transparent text-sm font-semibold text-burnt underline hover:text-burnt-dark"
             >
               {isLoggedIn ? '← Retour au tableau de bord' : '← Retour à l\'accueil'}
             </button>

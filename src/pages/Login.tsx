@@ -154,15 +154,15 @@ export default function Login() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
           style={{
-            background: "rgba(255,255,255,0.95)",
+            background: "#FFFFFF",
             backdropFilter: "blur(1px)",
             borderRadius: "20px",
             padding: "24px",
             width: "100%",
             margin: "16px",
             maxWidth: "420px",
-            boxShadow: "0 20px 60px rgba(30,58,138,0.15)",
-            border: "1px solid rgba(191,219,254,0.5)"
+            boxShadow: "0 10px 30px rgba(17,17,17,0.08)",
+            border: "1px solid #E5DFD5"
           }} className="sm:p-8 sm:mx-auto sm:max-w-md">
 
           <div className="flex flex-col items-center mb-4">
@@ -172,23 +172,23 @@ export default function Login() {
               transition={{ duration: 0.25, ease: 'easeOut' }}
               src="/percepta-logo.png"
               alt="Check-in Express by Percepta"
-              className="h-24 w-auto object-contain mx-auto mb-2"
+              className="grayscale h-24 w-auto object-contain mx-auto mb-2"
             />
           </div>
 
           <div style={{textAlign:"center", marginBottom:"32px"}}>
-            <h1 style={{color: "#1e3a8a", fontSize:"26px", fontWeight:"800", margin:"0 0 4px"}}>
+            <h1 style={{color: "#111111", fontSize:"26px", fontWeight:"800", margin:"0 0 4px"}}>
               Check-in Express
             </h1>
-            <p style={{color:"#4a90d9", fontSize:"14px", margin:0, fontWeight:"500"}}>
+            <p style={{color:"#D9541E", fontSize:"14px", margin:0, fontWeight:"500"}}>
               by Percepta
             </p>
             <p style={{
-              color: "#64748b",
+              color: "#6B6560",
               fontSize: "13px",
               margin: "8px 0 0",
               padding: "8px 16px",
-              background: "rgba(30,58,138,0.06)",
+              background: "rgba(17,17,17,0.06)",
               borderRadius: "20px",
               display: "inline-block"
             }}>
@@ -205,18 +205,18 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   style={{
-                    background: "rgba(232,244,253,0.60)",
-                    border: "1.5px solid #bfdbfe",
-                    borderRadius: "10px",
+                    background: "#FFFFFF",
+                    border: "1.5px solid #E5DFD5",
+                    borderRadius: "12px",
                     padding: "12px 16px",
                     fontSize: "15px",
-                    color: "#1e293b",
+                    color: "#111111",
                     width: "100%",
                     boxSizing: "border-box",
                     outline: "none"
                   }}
-                  onFocus={(e) => { e.target.style.borderColor = "#1e3a8a" }}
-                  onBlur={(e) => { e.target.style.borderColor = "#bfdbfe" }}
+                  onFocus={(e) => { e.target.style.borderColor = "#D9541E" }}
+                  onBlur={(e) => { e.target.style.borderColor = "#E5DFD5" }}
                 />
               </div>
 
@@ -227,18 +227,18 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   style={{
-                    background: "rgba(232,244,253,0.60)",
-                    border: "1.5px solid #bfdbfe",
-                    borderRadius: "10px",
+                    background: "#FFFFFF",
+                    border: "1.5px solid #E5DFD5",
+                    borderRadius: "12px",
                     padding: "12px 16px",
                     fontSize: "15px",
-                    color: "#1e293b",
+                    color: "#111111",
                     width: "100%",
                     boxSizing: "border-box",
                     outline: "none"
                   }}
-                  onFocus={(e) => { e.target.style.borderColor = "#1e3a8a" }}
-                  onBlur={(e) => { e.target.style.borderColor = "#bfdbfe" }}
+                  onFocus={(e) => { e.target.style.borderColor = "#D9541E" }}
+                  onBlur={(e) => { e.target.style.borderColor = "#E5DFD5" }}
                 />
               </div>
 
@@ -247,7 +247,7 @@ export default function Login() {
                 alignItems: "center",
                 gap: "8px",
                 fontSize: "14px",
-                color: "#64748b",
+                color: "#6B6560",
                 cursor: "pointer",
                 marginBottom: "24px"
               }}>
@@ -259,7 +259,7 @@ export default function Login() {
                     width: "16px",
                     height: "16px",
                     borderRadius: "4px",
-                    border: "1px solid #bfdbfe",
+                    border: "1px solid #E5DFD5",
                     backgroundColor: "white"
                   }}
                 />
@@ -272,12 +272,12 @@ export default function Login() {
                 whileHover={!isLoading ? { scale: 1.03, transition: { duration: 0.12 } } : {}}
                 whileTap={!isLoading ? { scale: 0.97 } : {}}
                 style={{
-                  background: "linear-gradient(135deg, #1e3a8a, #4a90d9)",
+                  background: "#D9541E",
                   color: "white",
-                  borderRadius: "10px",
+                  borderRadius: "12px",
                   padding: "14px",
                   fontWeight: "700",
-                  boxShadow: "0 4px 16px rgba(30,58,138,0.3)",
+                  boxShadow: "0 4px 14px rgba(217,84,30,0.25)",
                   width: "100%",
                   border: "none",
                   fontSize: "15px",
@@ -306,7 +306,7 @@ export default function Login() {
             <>
               <p style={{
                 textAlign: "center",
-                color: "#64748b",
+                color: "#6B6560",
                 fontSize: "14px",
                 marginBottom: "20px",
                 lineHeight: "1.6"
@@ -325,20 +325,20 @@ export default function Login() {
                     onChange={e => setMfaCode(e.target.value.replace(/\D/g, ''))}
                     autoFocus
                     style={{
-                      background: "rgba(232,244,253,0.60)",
-                      border: "1.5px solid #bfdbfe",
-                      borderRadius: "10px",
+                      background: "#FFFFFF",
+                      border: "1.5px solid #E5DFD5",
+                      borderRadius: "12px",
                       padding: "16px",
                       fontSize: "28px",
                       letterSpacing: "0.4em",
-                      color: "#1e293b",
+                      color: "#111111",
                       width: "100%",
                       boxSizing: "border-box",
                       outline: "none",
                       textAlign: "center"
                     }}
-                    onFocus={e => { e.target.style.borderColor = "#1e3a8a" }}
-                    onBlur={e => { e.target.style.borderColor = "#bfdbfe" }}
+                    onFocus={e => { e.target.style.borderColor = "#D9541E" }}
+                    onBlur={e => { e.target.style.borderColor = "#E5DFD5" }}
                   />
                 </div>
                 <button
@@ -346,10 +346,10 @@ export default function Login() {
                   disabled={isLoading || mfaCode.length !== 6}
                   style={{
                     background: isLoading || mfaCode.length !== 6
-                      ? "#94a3b8"
-                      : "linear-gradient(135deg, #1e3a8a, #4a90d9)",
+                      ? "#6B6560"
+                      : "#D9541E",
                     color: "white",
-                    borderRadius: "10px",
+                    borderRadius: "12px",
                     padding: "14px",
                     fontWeight: "700",
                     width: "100%",
@@ -371,7 +371,7 @@ export default function Login() {
                 marginTop: "16px",
                 fontSize: "14px",
                 textAlign: "center",
-                color: feedback.type === 'success' ? '#16a34a' : '#dc2626',
+                color: feedback.type === 'success' ? '#2D6A4F' : '#C1121F',
                 marginBottom: "12px"
               }}
             >
@@ -386,8 +386,8 @@ export default function Login() {
               disabled={isLoading}
               style={{
                 background: "transparent",
-                color: "#1e3a8a",
-                border: "1px solid #1e3a8a",
+                color: "#111111",
+                border: "1px solid #D9541E",
                 borderRadius: "8px",
                 padding: "8px 16px",
                 fontSize: "13px",
@@ -396,7 +396,7 @@ export default function Login() {
                 width: "100%",
                 marginTop: "8px"
               }}
-              className="hover:bg-brand/90 hover:text-white"
+              className="hover:bg-burnt-dark hover:text-white"
             >
               {isLoading ? 'Envoi en cours...' : 'Renvoyer l\'email de confirmation'}
             </button>
@@ -408,18 +408,18 @@ export default function Login() {
             gap: "16px",
             marginTop: "16px",
             paddingTop: "16px",
-            borderTop: "1px solid #e2e8f0"
+            borderTop: "1px solid #E5DFD5"
           }}>
-            <span style={{color: "#64748b", fontSize:"12px"}}>🔒 Sécurisé</span>
-            <span style={{color: "#64748b", fontSize:"12px"}}>🇪🇺 RGPD</span>
-            <span style={{color: "#64748b", fontSize:"12px"}}>⚡ Rapide</span>
+            <span style={{color: "#6B6560", fontSize:"12px"}}>🔒 Sécurisé</span>
+            <span style={{color: "#6B6560", fontSize:"12px"}}>🇪🇺 RGPD</span>
+            <span style={{color: "#6B6560", fontSize:"12px"}}>⚡ Rapide</span>
           </div>
 
           <div style={{textAlign: "center", marginTop: "14px"}}>
             <button
               type="button"
               onClick={() => navigate('/register')}
-              style={{background: "none", border: "none", color: "#4a90d9", fontWeight: "600", fontSize: "14px", cursor: "pointer"}}
+              style={{background: "none", border: "none", color: "#D9541E", fontWeight: "600", fontSize: "14px", cursor: "pointer"}}
             >
               Pas encore de compte ? S'inscrire
             </button>

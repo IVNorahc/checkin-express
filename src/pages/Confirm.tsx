@@ -651,8 +651,8 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
         actions={confidencePercent !== null && (
           <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-semibold ${
             confidencePercent >= 80
-              ? 'bg-emerald-100 text-emerald-800'
-              : 'bg-amber-100 text-amber-800'
+              ? 'bg-success/10 text-success'
+              : 'bg-burnt-light text-burnt-dark'
           }`}>
             Confiance : {confidencePercent}%
           </span>
@@ -676,17 +676,17 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
             {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
               <motion.div
                 key={key}
-                className="bg-slate-50 rounded-xl p-3"
+                className="bg-cream rounded-xl p-3"
                 variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } } }}
               >
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-muted mb-1">
                   {fieldLabels[key]}
                 </label>
                 {key === 'sex' ? (
                   <select
                     value={formData[key]}
                     onChange={handleFieldChange(key)}
-                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-base bg-white focus:border-brand min-h-[48px] text-slate-800"
+                    className="w-full border border-cream-dark rounded-xl px-3 py-2 text-base bg-white focus:border-burnt min-h-[48px] text-ink focus:ring-2 focus:ring-burnt/20"
                   >
                     <option value="">— Sélectionner —</option>
                     <option value="M">M — Masculin</option>
@@ -697,7 +697,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                     type="text"
                     value={formData[key]}
                     onChange={handleFieldChange(key)}
-                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-base bg-white focus:border-brand min-h-[48px] text-slate-800"
+                    className="w-full border border-cream-dark rounded-xl px-3 py-2 text-base bg-white focus:border-burnt min-h-[48px] text-ink focus:ring-2 focus:ring-burnt/20"
                   />
                 )}
               </motion.div>
@@ -705,7 +705,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
           </motion.div>
 
           {/* Desktop Table View */}
-          <div className="hidden sm:block overflow-x-auto rounded-xl border border-slate-200">
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-cream-dark">
             <table className="w-full text-sm">
               <motion.tbody
                 variants={{ show: { transition: { staggerChildren: 0.05 } } }}
@@ -715,10 +715,10 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                 {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
                   <motion.tr
                     key={key}
-                    className="border-b border-slate-200 last:border-b-0"
+                    className="border-b border-cream-dark last:border-b-0"
                     variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }}
                   >
-                    <th className="w-1/3 text-left font-semibold text-slate-500 bg-slate-50 px-4 py-3">
+                    <th className="w-1/3 text-left font-semibold text-muted bg-cream px-4 py-3">
                       {fieldLabels[key]}
                     </th>
                     <td className="px-4 py-3">
@@ -726,7 +726,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                         <select
                           value={formData[key]}
                           onChange={handleFieldChange(key)}
-                          className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white focus:border-brand text-slate-800"
+                          className="w-full border border-cream-dark rounded-xl px-3 py-2 bg-white focus:border-burnt text-ink focus:ring-2 focus:ring-burnt/20"
                         >
                           <option value="">— Sélectionner —</option>
                           <option value="M">M — Masculin</option>
@@ -737,7 +737,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                           type="text"
                           value={formData[key]}
                           onChange={handleFieldChange(key)}
-                          className="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white focus:border-brand text-slate-800"
+                          className="w-full border border-cream-dark rounded-xl px-3 py-2 bg-white focus:border-burnt text-ink focus:ring-2 focus:ring-burnt/20"
                         />
                       )}
                     </td>
@@ -753,14 +753,14 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
           <Card className="lg:col-span-2 lg:self-start" title="Séjour et signature" icon={PenLine}>
           <div className="space-y-5">
           <div>
-            <label htmlFor="objetVoyage" className="block text-sm font-semibold text-slate-800 mb-2">
+            <label htmlFor="objetVoyage" className="block text-sm font-semibold text-ink mb-2">
               Objet du voyage
             </label>
             <select
               id="objetVoyage"
               value={objetVoyage}
               onChange={(e) => { setObjetVoyage(e.target.value); setObjetVoyageAutre('') }}
-              className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-base bg-white focus:border-brand min-h-[48px] text-slate-800"
+              className="w-full border border-cream-dark rounded-2xl px-4 py-3 text-base bg-white focus:border-burnt min-h-[48px] text-ink focus:ring-2 focus:ring-burnt/20"
             >
               <option value="">— Sélectionner —</option>
               <option value="Tourisme">Tourisme</option>
@@ -775,14 +775,14 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
                 value={objetVoyageAutre}
                 onChange={(e) => setObjetVoyageAutre(e.target.value)}
                 placeholder="Précisez l'objet du voyage…"
-                className="mt-2 w-full border border-slate-200 rounded-2xl px-4 py-3 text-base bg-white focus:border-brand min-h-[48px] text-slate-800"
+                className="mt-2 w-full border border-cream-dark rounded-2xl px-4 py-3 text-base bg-white focus:border-burnt min-h-[48px] text-ink focus:ring-2 focus:ring-burnt/20"
               />
             )}
           </div>
 
           <div>
-            <label htmlFor="roomNumber" className="block text-sm font-semibold text-slate-800 mb-2">
-              Numéro de chambre <span className="text-red-600">*</span>
+            <label htmlFor="roomNumber" className="block text-sm font-semibold text-ink mb-2">
+              Numéro de chambre <span className="text-danger">*</span>
             </label>
             <input
               id="roomNumber"
@@ -790,24 +790,24 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
               required
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
-              className="w-full border border-slate-200 rounded-2xl px-4 py-3 text-base bg-white focus:border-brand min-h-[48px] text-slate-800"
+              className="w-full border border-cream-dark rounded-2xl px-4 py-3 text-base bg-white focus:border-burnt min-h-[48px] text-ink focus:ring-2 focus:ring-burnt/20"
               placeholder="Ex: 204"
             />
             {submitted && !roomNumber.trim() && (
-              <p className="mt-2 text-sm text-red-600">Le numéro de chambre est obligatoire.</p>
+              <p className="mt-2 text-sm text-danger">Le numéro de chambre est obligatoire.</p>
             )}
             {submitted && signatureEmpty && (
-              <p className="mt-2 text-sm text-red-600">La signature du client est obligatoire.</p>
+              <p className="mt-2 text-sm text-danger">La signature du client est obligatoire.</p>
             )}
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-slate-500 mb-2">Signature du client</p>
+            <p className="text-sm font-semibold text-muted mb-2">Signature du client</p>
             <canvas
               ref={canvasRef}
               width={800}
               height={300}
-              className="w-full h-[120px] sm:h-[150px] bg-white border-2 border-slate-200 rounded-xl touch-none"
+              className="w-full h-[120px] sm:h-[150px] bg-white border-2 border-cream-dark rounded-xl touch-none"
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
               onMouseUp={stopDrawing}
@@ -819,7 +819,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
             <button
               type="button"
               onClick={handleClearSignature}
-              className="mt-2 text-xs text-slate-500 hover:underline"
+              className="mt-2 text-xs text-muted hover:underline"
             >
               Effacer la signature
             </button>
@@ -829,7 +829,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
             <button
               type="submit"
               disabled={isGenerating}
-              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-brand text-white font-bold hover:bg-brand/90 transition-colors text-base sm:text-sm"
+              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-burnt text-white font-bold hover:bg-burnt-dark transition-colors text-base sm:text-sm"
             >
               {isGenerating ? 'Génération…' : '✓ Confirmer'}
             </button>
@@ -837,15 +837,15 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
               type="button"
               disabled={isGenerating}
               onClick={handleReset}
-              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 font-semibold transition-colors text-base sm:text-sm"
+              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-cream text-muted border border-cream-dark font-semibold transition-colors text-base sm:text-sm"
             >
               ↻ Recommencer
             </button>
           </div>
 
-          {successMessage && <p className="text-sm text-green-600 font-medium">{successMessage}</p>}
+          {successMessage && <p className="text-sm text-success font-medium">{successMessage}</p>}
           {syncError && (
-            <p className="text-sm text-orange-600 font-medium bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+            <p className="text-sm text-burnt font-medium bg-burnt-light border border-burnt/30 rounded-xl px-3 py-2">
               ⚠️ {syncError}
             </p>
           )}
