@@ -1,36 +1,39 @@
-import { Component, useEffect, useState } from 'react'
+import { Component, Suspense, lazy, useEffect, useState } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { supabase } from './lib/supabase'
+import { authRedirect, supabase } from './lib/supabase'
 import { HotelContext, useHotel, type HotelContextValue } from './contexts/HotelContext'
 import type { OCRData } from './types/ocr'
 import Login from './pages/Login'
-import Register from './pages/Register'
-import Subscribe from './pages/Subscribe'
-import Dashboard from './pages/Dashboard'
-import Scan from './pages/Scan'
-import Confirm from './pages/Confirm'
-import ConfirmEmail from './pages/ConfirmEmail'
-import SetupHotel from './pages/SetupHotel'
-import AdminDashboard from './pages/AdminDashboard'
-import AdminAnalytics from './pages/AdminAnalytics'
-import AdminParametres from './pages/AdminParametres'
-import AdminUsers from './pages/AdminUsers'
-import AdminPaiements from './pages/AdminPaiements'
-import Historique from './pages/Historique'
-import FichesControle from './pages/FichesControle'
-import Parametres from './pages/Parametres'
-import Support from './pages/Support'
-import Aide from './pages/Aide'
-import Stats from './pages/Stats'
-import CGU from './pages/CGU'
-import Confidentialite from './pages/Confidentialite'
-import MentionsLegales from './pages/MentionsLegales'
+const Register = lazy(() => import('./pages/Register'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Subscribe = lazy(() => import('./pages/Subscribe'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Scan = lazy(() => import('./pages/Scan'))
+const Confirm = lazy(() => import('./pages/Confirm'))
+const ConfirmEmail = lazy(() => import('./pages/ConfirmEmail'))
+const SetupHotel = lazy(() => import('./pages/SetupHotel'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
+const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'))
+const AdminParametres = lazy(() => import('./pages/AdminParametres'))
+const AdminUsers = lazy(() => import('./pages/AdminUsers'))
+const AdminPaiements = lazy(() => import('./pages/AdminPaiements'))
+const Historique = lazy(() => import('./pages/Historique'))
+const FichesControle = lazy(() => import('./pages/FichesControle'))
+const Parametres = lazy(() => import('./pages/Parametres'))
+const Support = lazy(() => import('./pages/Support'))
+const Aide = lazy(() => import('./pages/Aide'))
+const Stats = lazy(() => import('./pages/Stats'))
+const CGU = lazy(() => import('./pages/CGU'))
+const Confidentialite = lazy(() => import('./pages/Confidentialite'))
+const MentionsLegales = lazy(() => import('./pages/MentionsLegales'))
 import LandingPage from './pages/LandingPage'
 import Layout from './components/Layout'
 import { isAdminUser } from './utils/isAdmin'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { RefreshCw } from 'lucide-react'
+import { LoadingState, Spinner } from './components/ui'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; message: string }> {
   constructor(props: { children: ReactNode }) {
@@ -95,34 +98,18 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
 
 const OCR_SESSION_KEY = 'pending_ocr_data'
 
-// Loading spinner shared by route guards
-function RouteLoadingSpinner() {
+// Écran de chargement des gardes de route (design system)
+function RouteLoadingSpinner({ label = 'Chargement de votre espace…' }: { label?: string }) {
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "rgb(var(--color-canvas))",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    }}>
-      <div style={{
-        background: "#FFFFFF",
-        borderRadius: "20px",
-        padding: "48px",
-        textAlign: "center",
-        boxShadow: "0 10px 30px rgb(var(--color-ink) / 0.08)"
-      }}>
-        <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏨</div>
-        <h2 style={{ color: "rgb(var(--color-ink))", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
-        <p style={{ color: "rgb(var(--color-muted))", margin: "0 0 24px" }}>by Percepta</p>
-        <div style={{
-          width: "40px", height: "40px",
-          border: "4px solid rgb(var(--color-line))",
-          borderTop: "4px solid rgb(var(--color-primary))",
-          borderRadius: "50%",
-          animation: "spin 1s linear infinite",
-          margin: "0 auto"
-        }} />
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
+      <div role="status" className="flex flex-col items-center gap-4 rounded-modal border border-line bg-surface px-12 py-10 text-center shadow-md">
+        <span className="flex h-12 w-12 items-center justify-center rounded-control bg-brand-gradient font-display text-xl font-extrabold text-white shadow-primary" aria-hidden>C</span>
+        <div>
+          <p className="font-display text-h4 text-ink">Check-in Express</p>
+          <p className="text-caption text-muted">by Percepta</p>
+        </div>
+        <Spinner size={28} className="text-primary" />
+        <span className="sr-only">{label}</span>
       </div>
     </div>
   )
@@ -217,27 +204,7 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
     checkAuthAndHotel()
   }, [])
 
-  if (loading) {
-    return (
-      <div style={{
-        minHeight: "100vh", background: "rgb(var(--color-canvas))",
-        display: "flex", alignItems: "center", justifyContent: "center"
-      }}>
-        <div style={{
-          background: "#FFFFFF", borderRadius: "20px",
-          padding: "48px", textAlign: "center",
-          boxShadow: "0 10px 30px rgb(var(--color-ink) / 0.08)"
-        }}>
-          <div style={{
-            width: "40px", height: "40px",
-            border: "4px solid rgb(var(--color-line))", borderTop: "4px solid rgb(var(--color-primary))",
-            borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto"
-          }} />
-          <p style={{ color: "rgb(var(--color-ink))", marginTop: "16px" }}>Vérification...</p>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <RouteLoadingSpinner label="Vérification…" />
 
   if (!session?.user || hasHotel === null) return null
   return <>{children}</>
@@ -406,7 +373,12 @@ function EmployeeGuard() {
   const { pathname } = useLocation()
   const { isEmployee } = useHotel()
   if (isEmployee && EMPLOYEE_RESTRICTED.has(pathname)) return <Navigate to="/dashboard" replace />
-  return <Outlet />
+  // Pages chargées à la demande : la barre latérale / les onglets restent affichés pendant le chargement
+  return (
+    <Suspense fallback={<LoadingState className="min-h-[60vh]" />}>
+      <Outlet />
+    </Suspense>
+  )
 }
 
 // Chemins rendus dans le cadre d'application : pas de fondu global entre eux
@@ -471,6 +443,14 @@ function AppContent() {
     isEmployee: false,
   })
 
+  // Lien de réinitialisation arrivé ailleurs que sur /reset-password (ex. URL du site
+  // par défaut de Supabase) : on y renvoie avant toute autre redirection.
+  // La page marque le lien comme traité (authRedirect.handled) une fois ouverte.
+  // Le fragment #access_token… est conservé : Supabase peut ne pas l'avoir encore lu.
+  if (authRedirect.isRecovery && !authRedirect.handled && location.pathname !== '/reset-password') {
+    return <Navigate to={{ pathname: '/reset-password', search: location.search, hash: location.hash }} replace />
+  }
+
 
   return (
     <HotelContext.Provider value={hotelCtx}>
@@ -485,10 +465,12 @@ function AppContent() {
         >
       {/* location figée : pendant le fondu de sortie, la page sortante reste l'ancienne
           (sinon la nouvelle route se monte deux fois et relance ses requêtes) */}
+      <Suspense fallback={<RouteLoadingSpinner />}>
       <Routes location={location}>
         {/* ── Public routes ──────────────────────────────────────────────────── */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/subscribe" element={<Subscribe />} />
         <Route path="/pricing" element={<Subscribe />} />
         <Route path="/confirm-email" element={<ConfirmEmail />} />
@@ -558,6 +540,7 @@ function AppContent() {
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      </Suspense>
         </motion.div>
       </AnimatePresence>
     </HotelContext.Provider>
@@ -570,37 +553,16 @@ export default function App() {
     <ErrorBoundary>
       <BrowserRouter>
         {needRefresh && (
-          <div style={{
-            position: 'fixed',
-            bottom: '16px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'rgb(var(--color-primary))',
-            color: 'white',
-            padding: '12px 20px',
-            borderRadius: '12px',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-            fontSize: '14px',
-            fontWeight: '600',
-            whiteSpace: 'nowrap',
-          }}>
-            🔄 Mise à jour disponible
+          <div
+            role="status"
+            className="fixed left-1/2 z-[95] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-control bg-primary py-2.5 pl-4 pr-2.5 text-body-sm font-semibold text-white shadow-lg bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4"
+          >
+            <RefreshCw size={16} aria-hidden />
+            Mise à jour disponible
             <button
+              type="button"
               onClick={() => updateServiceWorker(true)}
-              style={{
-                background: 'white',
-                color: 'rgb(var(--color-ink))',
-                border: 'none',
-                borderRadius: '8px',
-                padding: '6px 14px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                fontSize: '13px',
-              }}
+              className="h-9 rounded-lg bg-white px-3.5 text-caption font-bold text-ink transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               Mettre à jour
             </button>

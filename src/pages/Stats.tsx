@@ -150,7 +150,7 @@ export default function Stats() {
               <Skeleton className="h-56 w-full" rounded="rounded-control" />
             ) : (
               <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height={224}>
                   <AreaChart data={series} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                     {chartDefs()}
                     <CartesianGrid {...chartTheme.grid} />

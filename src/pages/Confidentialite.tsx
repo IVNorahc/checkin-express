@@ -237,7 +237,7 @@ export default function Confidentialite() {
 
           <Section title="12. Contact">
             <p>Pour toute question relative à cette politique :</p>
-            <address className="not-italic bg-[#f0f7ff] border border-line rounded-lg p-4 text-sm">
+            <address className="not-italic bg-primary-soft border border-line rounded-lg p-4 text-sm">
               <strong>{COMPANY}</strong> — Délégué à la Protection des Données<br />
               E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-primary font-semibold hover:underline">{DPO_EMAIL}</a>
             </address>

@@ -416,7 +416,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               <Skeleton className="h-48 w-full" rounded="rounded-control" />
             ) : (
               <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height={192}>
                   <BarChart data={weekSeries} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                     {chartDefs()}
                     <CartesianGrid {...chartTheme.grid} />

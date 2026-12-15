@@ -210,7 +210,16 @@ export default function Login() {
                   </button>
                 }
               />
-              <Checkbox label="Se souvenir de moi" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                <Checkbox label="Se souvenir de moi" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                <button
+                  type="button"
+                  onClick={() => navigate('/reset-password')}
+                  className="inline-flex min-h-[2.5rem] items-center text-body-sm font-semibold text-primary hover:text-primary-dark sm:min-h-0"
+                >
+                  Mot de passe oublié ?
+                </button>
+              </div>
               <Button type="submit" size="lg" fullWidth loading={isLoading} iconRight={isLoading ? undefined : ArrowRight}>
                 {isLoading ? 'Connexion…' : 'Se connecter'}
               </Button>
