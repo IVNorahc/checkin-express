@@ -14,7 +14,7 @@ type PageHeaderProps = {
 
 export default function PageHeader({ title, subtitle, icon: Icon, eyebrow, actions }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:mb-8">
+    <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:mb-8">
       <div className="flex min-w-0 items-center gap-3.5">
         {Icon && (
           <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-control bg-primary-soft ring-1 ring-inset ring-primary/10">
@@ -23,11 +23,11 @@ export default function PageHeader({ title, subtitle, icon: Icon, eyebrow, actio
         )}
         <div className="min-w-0">
           {eyebrow && <p className="mb-0.5 text-overline uppercase text-primary">{eyebrow}</p>}
-          <h1 className="truncate text-h2 text-ink sm:text-h1">{title}</h1>
+          <h1 className="line-clamp-2 break-words text-h2 text-ink sm:line-clamp-none sm:truncate sm:text-h1">{title}</h1>
           {subtitle && <p className="mt-0.5 text-body-sm text-muted">{subtitle}</p>}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 md:flex-shrink-0 md:justify-end">{actions}</div>}
     </div>
   )
 }

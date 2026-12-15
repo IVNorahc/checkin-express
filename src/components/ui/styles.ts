@@ -38,7 +38,8 @@ export const buttonVariants: Record<ButtonVariant, string> = {
 }
 
 export const buttonSizes: Record<ControlSize, string> = {
-  sm: 'h-9 px-3 text-body-sm gap-1.5',
+  // 40px de haut sur mobile (cible tactile), 36px à partir de sm
+  sm: 'h-10 px-3 text-body-sm gap-1.5 sm:h-9',
   md: 'h-11 px-4 text-body-sm gap-2',
   lg: 'h-12 px-6 text-body gap-2.5',
 }
@@ -77,8 +78,9 @@ export const controlStates = {
 }
 
 export const controlSizes: Record<ControlSize, string> = {
-  sm: 'h-9 px-3 text-body-sm',
-  md: 'h-11 px-3.5 text-body-sm',
+  // text-body (16px) sous sm : iOS zoome sur tout champ < 16px au focus
+  sm: 'h-10 px-3 text-body sm:h-9 sm:text-body-sm',
+  md: 'h-11 px-3.5 text-body sm:text-body-sm',
   lg: 'h-12 px-4 text-body',
 }
 

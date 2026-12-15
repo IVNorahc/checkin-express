@@ -15,7 +15,7 @@ import LogoutConfirmModal from '../components/LogoutConfirmModal'
 import { BrandPanel } from '../components/ui/Decor'
 import { PageContainer } from '../components/ui/PageHeader'
 import { buttonClasses } from '../components/ui/styles'
-import { Alert, Badge, Button, Card, EmptyState, Input, Skeleton, StatCard, Table, TBody, TD, TH, THead, TR, useToast } from '../components/ui'
+import { Alert, Badge, Button, Card, EmptyState, Input, Skeleton, StatCard, Table, TBody, TD, TH, THead, TR, useToast, cx } from '../components/ui'
 import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
 
 type HotelInfo = {
@@ -299,13 +299,14 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             )}
             <div className="min-w-0">
               <p className="text-caption font-medium text-white/75">{greeting} 👋</p>
-              <h1 className="truncate text-h2 text-white">{hotelName}</h1>
+              <h1 className="line-clamp-2 break-words text-h3 text-white sm:text-h2">{hotelName}</h1>
               <p className="text-caption capitalize text-white/70">{todayLabel}</p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="glass" icon={RefreshCw} onClick={handleRefresh} disabled={isRefreshing} className={isRefreshing ? '[&>svg]:animate-spin' : ''}>
-              Actualiser
+          {/* Mobile : « Actualiser » réduit à son icône, le scan prend toute la largeur restante */}
+          <div className="grid grid-cols-[auto_1fr] items-center gap-2 sm:flex sm:flex-shrink-0">
+            <Button variant="glass" icon={RefreshCw} onClick={handleRefresh} disabled={isRefreshing} aria-label="Actualiser" className={cx('w-11 px-0 sm:w-auto sm:px-4', isRefreshing && '[&>svg]:animate-spin')}>
+              <span className="hidden sm:inline">Actualiser</span>
             </Button>
             <Button variant="inverse" icon={isExpired ? Lock : Camera} onClick={goScan}>
               {isExpired ? 'Scan désactivé' : 'Scanner un document'}
@@ -403,8 +404,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
           {/* ── Activité 7 jours ── */}
           <Card
             title="Activité des 7 derniers jours"
@@ -518,8 +519,8 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           </Card>
         </div>
 
-        {/* ── Colonne latérale ── */}
-        <div className="space-y-6">
+        {/* ── Colonne latérale (sous le contenu jusqu'à xl, deux cartes côte à côte sur tablette) ── */}
+        <div className="space-y-6 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0 xl:block xl:space-y-6">
           <Card title="Raccourcis">
             <div className="grid grid-cols-2 gap-3">
               {shortcuts.map(({ label, desc, Icon, onClick, primary }) => (
@@ -527,7 +528,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                   key={label}
                   type="button"
                   onClick={onClick}
-                  className={`group flex flex-col items-start gap-3 rounded-control border p-3.5 text-left transition duration-base ease-smooth hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  className={`group flex min-w-0 flex-col items-start gap-3 rounded-control border p-3.5 text-left transition duration-base ease-smooth hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     primary ? 'border-transparent bg-brand-gradient text-white shadow-primary' : 'border-line bg-surface hover:border-primary/30'
                   }`}
                 >
@@ -535,7 +536,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                     <Icon size={18} aria-hidden />
                   </span>
                   <span>
-                    <span className={`block text-body-sm font-semibold ${primary ? 'text-white' : 'text-ink'}`}>{label}</span>
+                    <span className={`block break-words text-body-sm font-semibold ${primary ? 'text-white' : 'text-ink'}`}>{label}</span>
                     <span className={`block text-caption ${primary ? 'text-white/75' : 'text-muted'}`}>{desc}</span>
                   </span>
                 </button>
@@ -557,13 +558,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
       {/* ── Liens légaux ── */}
       <footer className="mt-8 border-t border-line pt-4 text-center text-caption text-muted">
-        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+        <div className="flex flex-wrap justify-center gap-x-1">
           {[
             { label: 'CGU', path: '/cgu' },
             { label: 'Confidentialité', path: '/confidentialite' },
             { label: 'Mentions légales', path: '/mentions-legales' },
           ].map(({ label, path }) => (
-            <button key={path} onClick={() => navigate(path)} className="hover:text-ink hover:underline">
+            <button key={path} type="button" onClick={() => navigate(path)} className="rounded-control px-2 py-2 hover:text-ink hover:underline">
               {label}
             </button>
           ))}

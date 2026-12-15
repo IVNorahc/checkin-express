@@ -162,7 +162,7 @@ export default function Login() {
             <TrustRow />
             <p className="text-body-sm text-muted">
               Pas encore de compte ?{' '}
-              <button type="button" onClick={() => navigate('/register')} className="font-semibold text-primary hover:text-primary-dark">
+              <button type="button" onClick={() => navigate('/register')} className="inline-flex min-h-[2.5rem] items-center font-semibold text-primary hover:text-primary-dark sm:min-h-0">
                 Créer un compte
               </button>
             </p>

@@ -128,7 +128,7 @@ const AdminAnalytics: React.FC = () => {
 
         {error && <Alert tone="danger" className="mb-5" title="Chargement impossible">{error}</Alert>}
 
-        <div className="stagger mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="stagger mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
           <StatCard label="Inscriptions (3 mois)" value={totals.inscriptions} icon={UserPlus} loading={loading} />
           <StatCard label="Scans ce mois" value={totals.scansMonth} icon={CalendarDays} tone="info" loading={loading} />
           <StatCard label="Scans aujourd'hui" value={totals.scansToday} icon={ScanLine} tone="success" loading={loading} />

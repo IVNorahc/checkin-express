@@ -87,7 +87,7 @@ export default function Modal({ open, onClose, title, description, footer, size 
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
             className={cx(
-              'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-modal border border-line bg-surface shadow-xl outline-none sm:rounded-modal',
+              'relative flex max-h-[92dvh] w-full flex-col sm:max-h-[90vh] overflow-hidden rounded-t-modal border border-line bg-surface shadow-xl outline-none sm:rounded-modal',
               SIZES[size],
             )}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -96,7 +96,7 @@ export default function Modal({ open, onClose, title, description, footer, size 
             transition={{ duration: motionTokens.slow, ease: motionTokens.ease }}
           >
             {(title || dismissible) && (
-              <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-5">
+              <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-5 sm:px-6">
                 <div className="min-w-0">
                   {title && <h2 id={titleId} className="text-h3 text-ink">{title}</h2>}
                   {description && <p id={descId} className="mt-1 text-body-sm text-muted">{description}</p>}
@@ -106,16 +106,16 @@ export default function Modal({ open, onClose, title, description, footer, size 
                     type="button"
                     onClick={onClose}
                     aria-label="Fermer"
-                    className={cx('-mr-2 rounded-control p-2 text-subtle transition-colors hover:bg-surface-muted hover:text-ink', focusRing)}
+                    className={cx('-mr-2 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control text-subtle transition-colors hover:bg-surface-muted hover:text-ink', focusRing)}
                   >
                     <X size={18} />
                   </button>
                 )}
               </div>
             )}
-            <div className="overflow-y-auto px-6 py-4">{children}</div>
+            <div className="overflow-y-auto overscroll-contain px-5 py-4 sm:px-6">{children}</div>
             {footer && (
-              <div className="flex flex-col-reverse gap-2 border-t border-line bg-surface-muted/60 px-6 py-4 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-line bg-surface-muted/60 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6 sm:pb-4 [&>*]:w-full sm:[&>*]:w-auto">
                 {footer}
               </div>
             )}

@@ -135,7 +135,7 @@ function AdminBackButton() {
     <div style={{
       background: 'white',
       borderBottom: '1px solid rgb(var(--color-line))',
-      padding: '10px 16px',
+      padding: '2px 16px',
     }}>
       <button
         onClick={() => navigate(-1)}
@@ -149,7 +149,9 @@ function AdminBackButton() {
           fontWeight: '600',
           color: 'rgb(var(--color-ink))',
           cursor: 'pointer',
-          padding: '4px 0',
+          minHeight: '44px', // cible tactile
+          padding: '0 8px',
+          marginLeft: '-8px',
         }}
       >
         ← Retour

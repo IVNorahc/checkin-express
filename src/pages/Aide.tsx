@@ -225,7 +225,7 @@ export default function Aide() {
                       <button
                         type="button"
                         onClick={() => navigate(step.href)}
-                        className="mt-2 inline-flex items-center gap-1 rounded text-caption font-semibold text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="-mx-1 mt-1 inline-flex min-h-[2.5rem] items-center gap-1 rounded px-1 text-caption font-semibold text-primary sm:min-h-0 hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         {step.cta} <ArrowRight size={12} aria-hidden />
                       </button>

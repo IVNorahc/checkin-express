@@ -24,7 +24,7 @@ export default function Table({
   caption?: string
 }) {
   return (
-    <div className={cx('w-full overflow-x-auto', !bare && surfaceCard, className)}>
+    <div className={cx('relative w-full overflow-x-auto overscroll-x-contain', !bare && surfaceCard, className)}>
       <table className="w-full min-w-[36rem] border-collapse text-left text-body-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}

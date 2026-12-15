@@ -108,7 +108,7 @@ export function Textarea({ label, hint, error, id: idProp, required, className =
         id={id}
         rows={rows}
         required={required}
-        className={cx(controlBase, 'min-h-[6rem] px-3.5 py-2.5 text-body-sm', error ? controlStates.invalid : controlStates.default, className)}
+        className={cx(controlBase, 'min-h-[6rem] px-3.5 py-2.5 text-body sm:text-body-sm', error ? controlStates.invalid : controlStates.default, className)}
         {...fieldAria(id, hint, error)}
         {...rest}
       />

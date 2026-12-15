@@ -849,11 +849,11 @@ export default function Parametres() {
 
       {/* Footer légal */}
       <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line pt-4 pb-4 text-caption text-muted">
-        <a href="/cgu" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">CGU</a>
+        <a href="/cgu" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[2.5rem] items-center transition-colors hover:text-primary sm:min-h-0">CGU</a>
         <span aria-hidden>·</span>
-        <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">Politique de confidentialité</a>
+        <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[2.5rem] items-center transition-colors hover:text-primary sm:min-h-0">Politique de confidentialité</a>
         <span aria-hidden>·</span>
-        <a href="mailto:perceptasn@gmail.com" className="transition-colors hover:text-primary">perceptasn@gmail.com</a>
+        <a href="mailto:perceptasn@gmail.com" className="inline-flex min-h-[2.5rem] items-center transition-colors hover:text-primary sm:min-h-0">perceptasn@gmail.com</a>
       </footer>
     </PageContainer>
   )

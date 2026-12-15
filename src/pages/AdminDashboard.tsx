@@ -378,7 +378,7 @@ const AdminDashboard: React.FC = () => {
             <EmptyState compact illustration="list" title="Aucun hôtel inscrit" description="Les nouveaux établissements apparaîtront ici en temps réel." />
           ) : (
             <>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <Table bare caption="Hôtels inscrits">
                   <THead>
                     <tr>
@@ -422,7 +422,7 @@ const AdminDashboard: React.FC = () => {
                 </Table>
               </div>
 
-              <ul className="divide-y divide-line md:hidden">
+              <ul className="divide-y divide-line lg:hidden">
                 {hotels.map((hotel) => (
                   <li key={hotel.id} className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">

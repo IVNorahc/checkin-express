@@ -477,8 +477,8 @@ export default function Historique() {
 
         {/* ── Recherche + filtres ── */}
         <Card className="mb-5" padding="sm">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="lg:flex-1">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+            <div className="xl:min-w-[14rem] xl:flex-1">
               <Input
                 aria-label="Rechercher un client"
                 placeholder="Nom, prénom, chambre, n° document…"
@@ -486,13 +486,13 @@ export default function Historique() {
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1) }}
                 rightSlot={search ? (
-                  <button type="button" onClick={() => { setSearch(''); setPage(1) }} aria-label="Effacer la recherche" className="rounded p-1 text-muted hover:text-ink">
+                  <button type="button" onClick={() => { setSearch(''); setPage(1) }} aria-label="Effacer la recherche" className="flex h-9 w-9 items-center justify-center rounded-control text-muted hover:text-ink">
                     <X size={14} />
                   </button>
                 ) : undefined}
               />
             </div>
-            <div role="tablist" aria-label="Période" className="inline-flex flex-shrink-0 self-start rounded-control border border-line bg-surface-muted p-1 text-body-sm font-semibold">
+            <div role="tablist" aria-label="Période" className="grid flex-shrink-0 grid-cols-2 gap-1 rounded-control border border-line bg-surface-muted p-1 text-body-sm font-semibold min-[400px]:grid-cols-4 sm:inline-flex sm:gap-0 sm:self-start">
               {DATE_FILTERS.map(({ v, label }) => (
                 <button
                   key={v}
@@ -500,7 +500,7 @@ export default function Historique() {
                   role="tab"
                   aria-selected={dateFilter === v}
                   onClick={() => { setDateFilter(v); setPage(1) }}
-                  className={`rounded-[9px] px-3 py-1.5 transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  className={`min-h-[2.5rem] whitespace-nowrap rounded-[9px] px-3 py-1.5 transition duration-base sm:min-h-0 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     dateFilter === v ? 'bg-surface text-primary shadow-xs' : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -508,7 +508,7 @@ export default function Historique() {
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2 lg:w-[22rem]">
+            <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 xl:w-[22rem]">
               <Select
                 aria-label="Filtrer par nationalité"
                 value={nationaliteFilter}
@@ -540,8 +540,8 @@ export default function Historique() {
 
         {filteredClients.length === 0 ? emptyState : (
           <>
-            {/* ── Desktop : tableau ── */}
-            <div className="hidden md:block">
+            {/* ── Grand écran : tableau (8 colonnes, lisible sans défilement à partir de xl) ── */}
+            <div className="hidden xl:block">
               <Table caption="Historique des clients">
                 <THead>
                   <tr>
@@ -550,7 +550,7 @@ export default function Historique() {
                     <TH>Pièce</TH>
                     <TH>Chambre</TH>
                     <TH>Check-in</TH>
-                    <TH className="hidden lg:table-cell">Nationalité</TH>
+                    <TH className="hidden min-[1400px]:table-cell">Nationalité</TH>
                     <TH>Statut</TH>
                     <TH align="right">Actions</TH>
                   </tr>
@@ -570,7 +570,7 @@ export default function Historique() {
                       </TD>
                       <TD className="whitespace-nowrap text-muted">{client.chambre || 'Non spécifiée'}</TD>
                       <TD className="whitespace-nowrap text-muted">{new Date(client.created_at).toLocaleDateString('fr-FR')}</TD>
-                      <TD className="hidden whitespace-nowrap text-muted lg:table-cell">{client.nationalite}</TD>
+                      <TD className="hidden whitespace-nowrap text-muted min-[1400px]:table-cell">{client.nationalite}</TD>
                       <TD>
                         <Badge tone={isPresent(client) ? 'success' : 'neutral'} dot>{isPresent(client) ? 'Présent' : 'Parti'}</Badge>
                       </TD>
@@ -606,10 +606,10 @@ export default function Historique() {
               </Table>
             </div>
 
-            {/* ── Mobile : cartes ── */}
-            <ul className="space-y-3 md:hidden">
+            {/* ── Mobile et tablette : cartes (2 colonnes à partir de md) ── */}
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:hidden">
               {pageClients.map(client => (
-                <li key={client.id} className="rounded-card border border-line bg-surface p-4 shadow-xs">
+                <li key={client.id} className="flex flex-col rounded-card border border-line bg-surface p-4 shadow-xs">
                   <div className="mb-1 flex items-start justify-between gap-2">
                     <h3 className="text-body font-semibold text-ink">{client.nom} {client.prenoms}</h3>
                     <Badge tone={isPresent(client) ? 'success' : 'neutral'} dot size="sm" className="flex-shrink-0">
@@ -633,7 +633,7 @@ export default function Historique() {
                       </div>
                     ))}
                   </dl>
-                  <div className="grid grid-cols-2 gap-2 border-t border-line pt-3">
+                  <div className="mt-auto grid grid-cols-2 gap-2 border-t border-line pt-3">
                     <Button size="sm" icon={Eye} onClick={() => setSelectedClient(client)}>Voir fiche</Button>
                     <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditingClient(client)}>Modifier</Button>
                     {isPresent(client) && (

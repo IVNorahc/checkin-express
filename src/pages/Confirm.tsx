@@ -796,7 +796,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
               )}
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <Button type="submit" size="lg" icon={Check} loading={isGenerating} disabled={isGenerating} className="flex-1">
+                <Button type="submit" size="lg" icon={Check} loading={isGenerating} disabled={isGenerating} className="sm:flex-1 lg:flex-none xl:flex-1">
                   {isGenerating ? 'Génération…' : 'Confirmer le check-in'}
                 </Button>
                 <Button type="button" size="lg" variant="secondary" icon={RotateCcw} disabled={isGenerating} onClick={handleReset}>

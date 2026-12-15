@@ -85,7 +85,7 @@ export default function Register() {
         footer={
           <p className="text-body-sm text-muted">
             Déjà un compte ?{' '}
-            <button type="button" onClick={() => navigate('/login')} className="font-semibold text-primary hover:text-primary-dark">
+            <button type="button" onClick={() => navigate('/login')} className="inline-flex min-h-[2.5rem] items-center font-semibold text-primary hover:text-primary-dark sm:min-h-0">
               Se connecter
             </button>
           </p>

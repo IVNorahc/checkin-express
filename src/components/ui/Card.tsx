@@ -57,7 +57,7 @@ export default function Card({
       {...rest}
     >
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             {Icon && (
               <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-control bg-primary-soft">
@@ -65,8 +65,8 @@ export default function Card({
               </span>
             )}
             <div className="min-w-0">
-              {title && <h2 className="truncate text-h4 text-ink">{title}</h2>}
-              {description && <p className="truncate text-caption text-muted">{description}</p>}
+              {title && <h2 className="text-h4 text-ink sm:truncate">{title}</h2>}
+              {description && <p className="line-clamp-2 text-caption text-muted sm:line-clamp-none sm:truncate">{description}</p>}
             </div>
           </div>
           {action && <div className="flex-shrink-0">{action}</div>}

@@ -122,10 +122,10 @@ export default function AuthShell({ title, subtitle, children }: AuthShellProps)
       {/* ── Mobile / tablette : bandeau compact ──────────────────────── */}
       <BrandPanel intensity="subtle" shape="none" className="h-36 lg:hidden">
         <Sphere size={64} tone="light" className="right-6 top-5" />
-        <Sphere size={22} tone="glass" className="right-24 top-16" />
+        <Sphere size={22} tone="glass" className="right-[5.5rem] top-3" />
         <div className="relative px-5 pt-5">
           <Brand />
-          <p className="mt-3 max-w-[15rem] text-body-sm font-medium leading-snug text-white/85">{title}</p>
+          <p className="mt-3 max-w-[14rem] text-body-sm font-medium leading-snug text-white/85">{title}</p>
         </div>
         <CurveEdge side="bottom" className="h-8 text-canvas" />
       </BrandPanel>

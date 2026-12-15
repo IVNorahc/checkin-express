@@ -336,7 +336,7 @@ export default function AdminPaiements() {
             </Card>
           ) : (
             <>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <Table caption="Paiements enregistrés">
                   <THead>
                     <tr>
@@ -376,7 +376,7 @@ export default function AdminPaiements() {
                 </Table>
               </div>
 
-              <ul className="space-y-3 md:hidden">
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
                 {paiements.map(p => (
                   <li key={p.id} className="rounded-card border border-line bg-surface p-4 shadow-xs">
                     <div className="mb-2 flex items-start justify-between gap-3">

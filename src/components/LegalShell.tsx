@@ -37,7 +37,7 @@ export default function LegalShell({
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-body-sm font-medium text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="-ml-2 inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-control px-2 py-1.5 text-body-sm font-medium text-primary sm:min-h-0 transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <ArrowLeft size={16} aria-hidden /> Retour
           </button>
@@ -55,14 +55,14 @@ export default function LegalShell({
         </div>
 
         <nav aria-label="Documents légaux" className="mb-6">
-          <ul className="inline-flex flex-wrap gap-1 rounded-control border border-line bg-surface p-1 text-body-sm font-medium shadow-xs">
+          <ul className="grid grid-cols-3 gap-1 rounded-control border border-line bg-surface p-1 text-caption font-medium shadow-xs sm:inline-flex sm:text-body-sm">
             {LEGAL_DOCS.map(({ label, path }) => (
               <li key={path}>
                 <NavLink
                   to={path}
                   replace
                   className={({ isActive }) =>
-                    `block rounded-[9px] px-3 py-1.5 transition-colors duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    `flex min-h-[2.75rem] items-center justify-center rounded-[9px] px-1.5 py-1.5 text-center leading-tight transition-colors sm:block sm:min-h-0 sm:px-3 duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                       isActive ? 'bg-primary text-white shadow-xs' : 'text-muted hover:text-ink'
                     }`
                   }

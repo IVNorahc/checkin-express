@@ -332,7 +332,7 @@ const AdminUsers: React.FC = () => {
             </div>
 
             {/* ── Mobile : cartes ── */}
-            <ul className="space-y-3 lg:hidden">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
               {filtered.map(hotel => {
                 const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
                 return (

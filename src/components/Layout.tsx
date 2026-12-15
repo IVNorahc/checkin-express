@@ -98,7 +98,7 @@ function SidebarContent({ onNavigate, onLogout, layoutId }: { onNavigate: () => 
                       type="button"
                       onClick={() => go(path)}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative flex w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                      className={`relative flex min-h-[2.75rem] w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm lg:min-h-0 font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                         active ? 'text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
                       }`}
                     >
@@ -127,7 +127,7 @@ function SidebarContent({ onNavigate, onLogout, layoutId }: { onNavigate: () => 
         })}
       </nav>
 
-      <div className="space-y-1 border-t border-white/10 p-3">
+      <div className="space-y-1 border-t border-white/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-3 rounded-control bg-white/5 px-3 py-2.5">
           <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control bg-white/10 font-display text-sm font-bold text-white">
             {(hotelName || 'M').charAt(0).toUpperCase()}
@@ -147,7 +147,7 @@ function SidebarContent({ onNavigate, onLogout, layoutId }: { onNavigate: () => 
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+          className="flex min-h-[2.75rem] w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white lg:min-h-0"
         >
           <span className="flex h-7 w-7 items-center justify-center"><LogOut size={16} aria-hidden /></span>
           Déconnexion
@@ -162,6 +162,23 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [showLogout, setShowLogout] = useState(false)
   const online = useOnline()
+
+  // Tiroir ouvert : page figée derrière, Échap ferme, fermeture si on passe en largeur desktop.
+  useEffect(() => {
+    if (!drawerOpen) return
+    const { overflow } = document.body.style
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawerOpen(false) }
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onMq = () => { if (mq.matches) setDrawerOpen(false) }
+    document.addEventListener('keydown', onKey)
+    mq.addEventListener('change', onMq)
+    return () => {
+      document.body.style.overflow = overflow
+      document.removeEventListener('keydown', onKey)
+      mq.removeEventListener('change', onMq)
+    }
+  }, [drawerOpen])
 
   const signOut = async () => {
     await supabase.auth.signOut()
@@ -196,7 +213,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="rounded-xl p-2 text-white transition-colors hover:bg-white/10"
+            className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             aria-label="Ouvrir le menu"
             aria-expanded={drawerOpen}
           >
@@ -207,7 +224,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <AnimatePresence>
         {drawerOpen && (
-          <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <motion.div
               className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -224,7 +241,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-xl p-2 text-white/70 hover:bg-white/10 hover:text-white"
+                  className="-mr-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white"
                   aria-label="Fermer le menu"
                 >
                   <X size={20} />
@@ -237,7 +254,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </AnimatePresence>
 
       {/* ── Contenu : à côté de la barre latérale, espace réservé à la barre d'onglets mobile ── */}
-      <main className="pb-20 lg:pb-0 lg:pl-60">
+      <main className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 8 }}

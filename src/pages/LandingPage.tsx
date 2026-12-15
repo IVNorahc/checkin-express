@@ -88,8 +88,8 @@ function Hero() {
       {/* Accueil : motifs visibles (forme organique, anneaux, sphères) */}
       <Backdrop intensity="visible" />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
-        <div className="relative isolate mx-auto w-full max-w-[280px] sm:max-w-sm lg:order-last lg:max-w-none">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-10 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
+        <div className="relative isolate order-last mx-auto w-full max-w-[240px] sm:max-w-sm lg:max-w-none">
           {/* Sphères en volume autour de l'illustration (desktop uniquement) */}
           <Sphere size={150} tone="primary" float groundShadow className="-right-4 -top-6 hidden lg:block" />
           <Sphere size={64} tone="glass" float delay={2} className="-left-6 bottom-10 hidden sm:block" />
@@ -98,7 +98,7 @@ function Hero() {
         </div>
 
         <div className="text-center lg:text-left">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface/80 px-4 py-1.5 text-sm font-semibold text-primary shadow-xs backdrop-blur-sm mb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface/80 px-3 py-1.5 text-caption font-semibold sm:px-4 sm:text-sm text-primary shadow-xs backdrop-blur-sm mb-6">
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Essai gratuit 7 jours — sans carte bancaire
         </div>
@@ -107,7 +107,7 @@ function Hero() {
           L’enregistrement hôtelier <span className="text-brand-gradient">intelligent</span>
         </h1>
 
-        <p className="text-body-lg sm:text-xl text-muted mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+        <p className="text-body-lg sm:text-xl text-muted mb-8 sm:mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
           Scannez les pièces d'identité, générez les fiches de police et gérez vos check-ins en quelques secondes.
         </p>
 
@@ -415,11 +415,11 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
             <p className="text-white/60 text-sm leading-relaxed">
               La solution d'enregistrement hôtelier intelligente, conçue pour les hôteliers.
             </p>
-            <div className="mt-4 space-y-1">
-              <a href="mailto:perceptasn@gmail.com" className="block text-sm text-white/60 hover:text-primary transition-colors">
+            <div className="mt-3 sm:mt-4 sm:space-y-1">
+              <a href="mailto:perceptasn@gmail.com" className="flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:block sm:min-h-0">
                 perceptasn@gmail.com
               </a>
-              <a href="https://wa.me/221711279503" className="block text-sm text-white/60 hover:text-primary transition-colors">
+              <a href="https://wa.me/221711279503" className="flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:block sm:min-h-0">
                 WhatsApp : +221 71 127 95 03
               </a>
             </div>
@@ -428,29 +428,29 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
           <div className="grid grid-cols-2 gap-8 sm:gap-16">
             <div>
               <h4 className="font-semibold text-white text-sm mb-4">Produit</h4>
-              <ul className="space-y-2">
+              <ul className="sm:space-y-2">
                 <li>
                   <button
                     onClick={onDemoClick}
-                    className="text-sm text-white/60 hover:text-primary transition-colors bg-transparent border-none cursor-pointer p-0"
+                    className="inline-flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:inline sm:min-h-0 bg-transparent border-none cursor-pointer p-0"
                   >
                     Demander une démo
                   </button>
                 </li>
                 <li>
-                  <a href="#tarifs" className="text-sm text-white/60 hover:text-primary transition-colors">Tarifs</a>
+                  <a href="#tarifs" className="inline-flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:inline sm:min-h-0">Tarifs</a>
                 </li>
                 <li>
-                  <a href="/login" className="text-sm text-white/60 hover:text-primary transition-colors">Se connecter</a>
+                  <a href="/login" className="inline-flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:inline sm:min-h-0">Se connecter</a>
                 </li>
                 <li>
-                  <a href="/register" className="text-sm text-white/60 hover:text-primary transition-colors">Créer un compte</a>
+                  <a href="/register" className="inline-flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:inline sm:min-h-0">Créer un compte</a>
                 </li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold text-white text-sm mb-4">Légal</h4>
-              <ul className="space-y-2">
+              <ul className="sm:space-y-2">
                 {[
                   { label: 'CGU', href: '/cgu' },
                   { label: 'Confidentialité', href: '/confidentialite' },
@@ -458,7 +458,7 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
                   { label: 'Support', href: '/support' },
                 ].map(({ label, href }) => (
                   <li key={label}>
-                    <a href={href} className="text-sm text-white/60 hover:text-primary transition-colors">{label}</a>
+                    <a href={href} className="inline-flex min-h-[2.5rem] items-center text-sm text-white/60 hover:text-primary transition-colors sm:inline sm:min-h-0">{label}</a>
                   </li>
                 ))}
               </ul>
