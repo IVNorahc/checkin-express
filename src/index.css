@@ -74,18 +74,6 @@
   }
 }
 
-/* ── Écrans d'authentification (login, inscription, configuration) ───────── */
-.bg-hotel {
-  background:
-    radial-gradient(48rem 32rem at 8% -8%, rgb(var(--color-primary-light) / 0.14), transparent 60%),
-    radial-gradient(40rem 28rem at 105% 108%, rgb(var(--color-primary) / 0.12), transparent 60%),
-    rgb(var(--color-canvas));
-}
-
-.bg-overlay {
-  background: transparent;
-}
-
 /* ── Animations historiques (utilisées par App, Scan, Confirm) ──────────── */
 @keyframes spin {
   0% { transform: rotate(0deg); }

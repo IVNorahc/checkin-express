@@ -20,7 +20,7 @@ export const focusRing =
 
 /* ── Boutons ──────────────────────────────────────────────────────────────── */
 
-export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'inverse' | 'glass'
 export type ControlSize = 'sm' | 'md' | 'lg'
 
 export const buttonVariants: Record<ButtonVariant, string> = {
@@ -30,6 +30,9 @@ export const buttonVariants: Record<ButtonVariant, string> = {
     'border border-line-strong bg-surface text-ink shadow-xs hover:border-primary/40 hover:bg-surface-muted disabled:bg-surface-muted disabled:text-disabled-fg disabled:border-line',
   soft: 'bg-primary-soft text-primary hover:bg-primary/15 disabled:bg-disabled disabled:text-disabled-fg',
   ghost: 'text-muted hover:bg-surface-muted hover:text-ink disabled:text-disabled-fg disabled:bg-transparent',
+  // Sur fond bleu (panneaux de marque) : bouton blanc, ou translucide
+  inverse: 'bg-white text-primary shadow-sm hover:bg-primary-soft disabled:bg-white/60 disabled:text-disabled-fg',
+  glass: 'border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 disabled:text-white/50',
   danger:
     'bg-danger text-white shadow-sm hover:bg-danger/90 disabled:bg-disabled disabled:text-disabled-fg disabled:shadow-none',
 }

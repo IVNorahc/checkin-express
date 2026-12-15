@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import Navigation from './Navigation'
 import LogoutConfirmModal from './LogoutConfirmModal'
+import { Disc, Ring } from './ui/Decor'
 
 type NavItem = { path: string; label: string; Icon: LucideIcon; ownerOnly?: boolean }
 
@@ -119,7 +120,10 @@ export default function Layout({ children }: { children: ReactNode }) {
       {showLogout && <LogoutConfirmModal onConfirm={() => void signOut()} onCancel={() => setShowLogout(false)} />}
 
       {/* ── Desktop : barre latérale fixe 240px ─────────────────────────── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-ink lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 isolate flex-col overflow-hidden bg-ink lg:flex">
+        {/* Rappel discret de l'univers graphique : lumière diffuse + anneau partiel */}
+        <Disc size={320} tone="glow" className="-left-40 -top-40 opacity-60" />
+        <Ring size={260} tone="white" thickness={1} className="-bottom-28 -right-32 opacity-70" />
         <div className="flex h-16 items-center border-b border-white/10 px-5">
           <Brand />
         </div>

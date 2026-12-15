@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  BarChart, Bar, LineChart, Line,
+  BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
-import { palette } from '../design/tokens'
+import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 
 async function callAdminApi(action: string, params?: Record<string, unknown>) {
@@ -208,14 +208,16 @@ const AdminAnalytics: React.FC = () => {
               {weeklyData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
-                    <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    {chartDefs()}
+                    <CartesianGrid {...chartTheme.grid} />
+                    <XAxis dataKey="week" {...chartTheme.axis} />
+                    <YAxis allowDecimals={false} {...chartTheme.axis} />
                     <Tooltip
                       formatter={(v) => [v, 'Inscriptions']}
-                      contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
+                      {...chartTheme.tooltip}
+                      cursor={chartTheme.cursorBar}
                     />
-                    <Bar dataKey="inscriptions" fill={palette.primary} radius={[4, 4, 0, 0]} name="Inscriptions" />
+                    <Bar dataKey="inscriptions" fill={chartFill.bar} {...chartTheme.bar} name="Inscriptions" />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -232,22 +234,18 @@ const AdminAnalytics: React.FC = () => {
                 {hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)}
               </p>
               <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={dailyScans} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <AreaChart data={dailyScans} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                  {chartDefs()}
+                  <CartesianGrid {...chartTheme.grid} />
+                  <XAxis dataKey="date" interval="preserveStartEnd" {...chartTheme.axis} />
+                  <YAxis allowDecimals={false} {...chartTheme.axis} />
                   <Tooltip
                     formatter={(v) => [v, 'Scans']}
-                    contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
+                    {...chartTheme.tooltip}
+                    cursor={chartTheme.cursorLine}
                   />
-                  <Line
-                    type="monotone" dataKey="scans" stroke="#7c3aed"
-                    strokeWidth={2}
-                    dot={{ r: 2, fill: '#7c3aed' }}
-                    activeDot={{ r: 5 }}
-                    name="Scans"
-                  />
-                </LineChart>
+                  <Area dataKey="scans" fill={chartFill.area} {...chartTheme.area} name="Scans" />
+                </AreaChart>
               </ResponsiveContainer>
               {dailyScans.every(d => d.scans === 0) && (
                 <p className="text-center text-muted text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>

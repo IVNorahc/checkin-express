@@ -246,39 +246,3 @@ export function FeatureIcon({ kind }: { kind: 'scan' | 'pdf' | 'export' }) {
     </svg>
   )
 }
-
-/* ── Décorations d'arrière-plan : cercles crème et petits amas de points ───── */
-
-export function DotCluster({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 40" fill="none" className={className} aria-hidden>
-      {Array.from({ length: 4 }).flatMap((_, r) =>
-        Array.from({ length: 7 }).map((__, c) => (
-          <circle key={`${r}-${c}`} cx={4 + c * 9.3} cy={4 + r * 10.6} r="1.6" fill={MUTED} opacity=".35" />
-        )),
-      )}
-    </svg>
-  )
-}
-
-/** Cercles et points, positionnés en absolu dans une section `relative overflow-hidden`. */
-export function BackgroundDecor({ variant = 'a' }: { variant?: 'a' | 'b' }) {
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {variant === 'a' ? (
-        <>
-          <div className="absolute -left-24 top-16 h-72 w-72 rounded-full bg-primary/[0.06]" />
-          <div className="absolute -right-16 bottom-10 h-56 w-56 rounded-full bg-primary/[0.06]" />
-          <DotCluster className="absolute right-[8%] top-20 hidden w-16 sm:block" />
-          <DotCluster className="absolute bottom-16 left-[6%] hidden w-16 sm:block" />
-        </>
-      ) : (
-        <>
-          <div className="absolute -right-24 -top-10 h-80 w-80 rounded-full bg-primary/[0.06]" />
-          <div className="absolute -left-10 bottom-0 h-44 w-44 rounded-full bg-primary/[0.06]" />
-          <DotCluster className="absolute left-[10%] top-12 hidden w-16 sm:block" />
-        </>
-      )}
-    </div>
-  )
-}

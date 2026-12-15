@@ -14,6 +14,7 @@ export const palette = {
   primaryDark: '#10418F',
   primaryLight: '#3679D5',
   primarySoft: '#EAF1FB',
+  primaryDeep: '#0B2A5E',
   canvas: '#F7F8FC',
   surface: '#FFFFFF',
   surfaceMuted: '#F1F4F9',
@@ -35,7 +36,7 @@ export const palette = {
 } as const
 
 export type ColorToken =
-  | 'primary' | 'primary-dark' | 'primary-light' | 'primary-soft' | 'on-primary'
+  | 'primary' | 'primary-dark' | 'primary-light' | 'primary-soft' | 'primary-deep' | 'on-primary'
   | 'canvas' | 'surface' | 'surface-muted' | 'line' | 'line-strong'
   | 'ink' | 'muted' | 'subtle'
   | 'success' | 'success-soft' | 'warning' | 'warning-soft'

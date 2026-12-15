@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { supabase } from '../lib/supabase'
+import AuthShell from '../components/AuthShell'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -78,8 +79,8 @@ export default function Register() {
   }
 
   return (
-    <div className="bg-hotel" style={{ minHeight: '100vh' }}>
-      <div className="bg-overlay" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <AuthShell title="Essayez gratuitement pendant 7 jours." subtitle="Sans carte bancaire. Votre hôtel est opérationnel en quelques minutes.">
+      <div className="flex w-full justify-center">
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -105,7 +106,7 @@ export default function Register() {
               transition={{ duration: 0.25, ease: 'easeOut' }}
               src="/percepta-logo.png"
               alt="Check-in Express by Percepta"
-              className="grayscale h-24 w-auto object-contain mx-auto mb-2"
+              className="h-24 w-auto object-contain mx-auto mb-2"
             />
           </div>
 
@@ -299,6 +300,6 @@ export default function Register() {
       <style>{`
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       `}</style>
-    </div>
+    </AuthShell>
   )
 }

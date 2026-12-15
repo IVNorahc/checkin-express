@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BackButton from '../components/BackButton'
+import AuthShell from '../components/AuthShell'
 
 const ConfirmEmail = () => {
   const [searchParams] = useSearchParams()
@@ -74,8 +75,8 @@ const ConfirmEmail = () => {
   }, [])
 
   return (
-    <div className="bg-hotel" style={{ minHeight: '100vh' }}>
-      <div className="bg-overlay" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <AuthShell title="Plus qu’une étape." subtitle="Confirmez votre adresse e-mail pour activer votre compte.">
+      <div className="flex w-full justify-center">
 
         <div style={{
           background: '#FFFFFF',
@@ -146,7 +147,7 @@ const ConfirmEmail = () => {
       <style>{`
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
       `}</style>
-    </div>
+    </AuthShell>
   )
 }
 

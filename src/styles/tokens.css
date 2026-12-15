@@ -18,6 +18,7 @@
   --color-primary-dark:   16 65 143;   /* #10418F — survol, pressé */
   --color-primary-light:  54 121 213;  /* #3679D5 — dégradés, accents */
   --color-primary-soft:   234 241 251; /* #EAF1FB — fonds teintés */
+  --color-primary-deep:   11 42 94;    /* #0B2A5E — ombres de volume (sphères, panneaux) */
   --color-on-primary:     255 255 255; /* texte sur fond primaire */
 
   /* ── Surfaces ───────────────────────────────────────────────────────────── */

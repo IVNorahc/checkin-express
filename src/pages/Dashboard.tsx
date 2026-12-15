@@ -11,6 +11,7 @@ import { initDB } from '../lib/db'
 import { useHotel } from '../contexts/HotelContext'
 import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import { BrandPanel } from '../components/ui/Decor'
 import { PageContainer } from '../components/ui/PageHeader'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -294,18 +295,19 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   return (
     <PageContainer>
       {/* ── Bandeau hôtel ── */}
-      <div className="mb-6 flex flex-col gap-4 rounded-2xl bg-ink px-5 py-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <BrandPanel intensity="subtle" className="mb-6 shadow-md">
+        <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6">
         <div className="flex min-w-0 items-center gap-4">
           {hotelInfo?.logo_url ? (
-            <img src={hotelInfo.logo_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover ring-2 ring-white/10" />
+            <img src={hotelInfo.logo_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover ring-2 ring-white/25" />
           ) : (
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-xl font-bold text-white">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-white/15 text-xl font-bold text-white ring-1 ring-white/25">
               {hotelName.charAt(0).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-bold tracking-tight text-white">{hotelName}</h1>
-            <p className="text-sm capitalize text-white/60">{todayLabel}</p>
+            <p className="text-sm capitalize text-white/75">{todayLabel}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -313,16 +315,17 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-white/15 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:border-primary disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 disabled:opacity-50"
           >
             <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
             Actualiser
           </button>
-          <Button icon={isExpired ? Lock : Camera} onClick={goScan}>
+          <Button variant="inverse" icon={isExpired ? Lock : Camera} onClick={goScan}>
             {isExpired ? 'Scan désactivé' : 'Scanner un document'}
           </Button>
         </div>
       </div>
+      </BrandPanel>
 
       {/* ── Bandeau essai gratuit / essai terminé ── */}
       {isTrial && (

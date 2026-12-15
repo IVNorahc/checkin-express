@@ -13,6 +13,7 @@ export default {
           dark: color("primary-dark"),
           light: color("primary-light"),
           soft: color("primary-soft"),
+          deep: color("primary-deep"),
           fg: color("on-primary"),
         },
         canvas: color("canvas"),

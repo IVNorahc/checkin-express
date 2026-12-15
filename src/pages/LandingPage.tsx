@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import {
-  BackgroundDecor,
-  DotCluster,
   FeatureIcon,
   HeroIllustration,
   PaperStackIllustration,
   PhoneSuccessIllustration,
 } from '../components/landing/Illustrations'
+import { Backdrop, BrandPanel, Ring, Sphere } from '../components/ui/Decor'
+import { buttonClasses } from '../components/ui/styles'
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -83,17 +83,16 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 pt-16 bg-gradient-to-b from-canvas to-white">
-      {/* décorations discrètes */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -left-32 top-24 h-80 w-80 rounded-full bg-line opacity-30" />
-        <div className="absolute -right-20 bottom-24 h-64 w-64 rounded-full bg-line opacity-30" />
-        <DotCluster className="absolute left-[4%] bottom-28 hidden w-16 lg:block" />
-        <DotCluster className="absolute right-[46%] top-28 hidden w-14 lg:block" />
-      </div>
+    <section className="relative isolate min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 pt-16 bg-gradient-to-b from-canvas to-white">
+      {/* Accueil : motifs visibles (forme organique, anneaux, sphères) */}
+      <Backdrop intensity="visible" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 py-16 lg:grid-cols-2 lg:gap-12 lg:py-24">
-        <div className="mx-auto w-full max-w-[280px] sm:max-w-sm lg:order-last lg:max-w-none">
+        <div className="relative isolate mx-auto w-full max-w-[280px] sm:max-w-sm lg:order-last lg:max-w-none">
+          {/* Sphères en volume autour de l'illustration (desktop uniquement) */}
+          <Sphere size={150} tone="primary" float groundShadow className="-right-4 -top-6 hidden lg:block" />
+          <Sphere size={64} tone="glass" float delay={2} className="-left-6 bottom-10 hidden sm:block" />
+          <Sphere size={26} tone="light" float delay={4} className="left-[12%] top-2 hidden lg:block" />
           <HeroIllustration className="h-auto w-full" />
         </div>
 
@@ -156,8 +155,8 @@ function Hero() {
 
 function ProblemSolution() {
   return (
-    <section className="relative overflow-hidden py-20 px-4 bg-canvas">
-      <BackgroundDecor variant="b" />
+    <section className="relative isolate overflow-hidden py-20 px-4 bg-canvas">
+      <Backdrop intensity="subtle" flip />
       <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
@@ -246,8 +245,8 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
   ]
 
   return (
-    <section className="relative overflow-hidden py-20 px-4 bg-white">
-      <BackgroundDecor variant="a" />
+    <section className="relative isolate overflow-hidden py-20 px-4 bg-white">
+      <Backdrop intensity="subtle" />
       <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
@@ -285,23 +284,20 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
         </div>
 
         {/* CTA section finale */}
-        <div className="mt-16 text-center rounded-2xl border border-line bg-canvas px-8 py-12">
-          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">
+        <BrandPanel intensity="visible" className="mt-16 px-6 py-12 text-center shadow-lg sm:px-8 sm:py-14">
+          <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3">
             Prêt à transformer vos check-ins ?
           </h3>
-          <p className="text-muted mb-8 max-w-md mx-auto">
+          <p className="text-white/80 mb-8 max-w-md mx-auto">
             Découvrez Check-in Express en action lors d'une démonstration personnalisée, adaptée à votre établissement.
           </p>
-          <button
-            onClick={onDemoClick}
-            className="px-8 py-4 rounded-xl bg-primary text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-primary-dark hover:shadow-xl"
-          >
+          <button onClick={onDemoClick} className={buttonClasses({ variant: 'inverse', size: 'lg' }) + ' px-8'}>
             Demander une démo
           </button>
-          <p className="mt-4 text-sm text-muted">
+          <p className="mt-4 text-sm text-white/70">
             Démonstration personnalisée · Sans engagement · Réponse sous 24h
           </p>
-        </div>
+        </BrandPanel>
       </div>
     </section>
   )
@@ -408,7 +404,9 @@ function Pricing() {
 
 function Footer({ onDemoClick }: { onDemoClick: () => void }) {
   return (
-    <footer className="bg-ink text-white py-12 px-4">
+    <footer className="relative isolate overflow-hidden bg-ink text-white py-12 px-4">
+      <Ring size={420} tone="white" thickness={1} className="-right-40 -top-56 hidden sm:block" />
+      <Ring size={240} tone="white" thickness={1} className="-bottom-32 -left-20 hidden sm:block" />
       <div className="max-w-5xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between gap-8 mb-10">
           <div className="max-w-xs">

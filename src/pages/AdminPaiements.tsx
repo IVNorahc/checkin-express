@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
-import { palette } from '../design/tokens'
+import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
 import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 
@@ -362,17 +362,19 @@ export default function AdminPaiements() {
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={kpis!.monthlyChart} margin={{ top: 4, right: 8, left: -8, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
-                  <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                  {chartDefs()}
+                  <CartesianGrid {...chartTheme.grid} />
+                  <XAxis dataKey="month" {...chartTheme.axis} />
                   <YAxis
-                    tick={{ fontSize: 10 }}
+                    {...chartTheme.axis}
                     tickFormatter={(v) => v === 0 ? '0' : `${v / 1000}k`}
                   />
                   <Tooltip
                     formatter={(v) => [fmtFCFA(Number(v)), 'CA']}
-                    contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                    {...chartTheme.tooltip}
+                    cursor={chartTheme.cursorBar}
                   />
-                  <Bar dataKey="montant" fill={palette.primary} radius={[4, 4, 0, 0]} name="CA" />
+                  <Bar dataKey="montant" fill={chartFill.bar} {...chartTheme.bar} name="CA" />
                 </BarChart>
               </ResponsiveContainer>
             )}

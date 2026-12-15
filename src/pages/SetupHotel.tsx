@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BackButton from '../components/BackButton'
+import AuthShell from '../components/AuthShell'
 
 export default function SetupHotel() {
   const navigate = useNavigate()
@@ -106,8 +107,8 @@ export default function SetupHotel() {
   }
 
   return (
-    <div className="bg-hotel" style={{minHeight:"100vh"}}>
-      <div className="bg-overlay" style={{minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center"}}>
+    <AuthShell title="Configurons votre établissement." subtitle="Ces informations figureront sur vos fiches de police.">
+      <div className="flex w-full justify-center">
         
         <div style={{
           background: "#FFFFFF",
@@ -127,7 +128,7 @@ export default function SetupHotel() {
             <img
               src="/percepta-logo.png"
               alt="Check-in Express by Percepta"
-              className="grayscale h-24 w-auto object-contain mx-auto mb-2"
+              className="h-24 w-auto object-contain mx-auto mb-2"
             />
           </div>
 
@@ -407,6 +408,6 @@ export default function SetupHotel() {
           100% { transform: rotate(360deg); }
         }
       `}</style>
-    </div>
+    </AuthShell>
   )
 }

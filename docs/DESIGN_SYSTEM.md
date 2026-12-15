@@ -110,3 +110,32 @@ Les variantes communes sont définies une seule fois dans `components/ui/styles.
 - **Changer une couleur, un rayon ou une ombre :** modifiez `tokens.css` et, pour une couleur, `tokens.ts`.
 - **Ajouter un ton :** ajoutez la variable dans `tokens.css`, la couleur dans `tailwind.config.js`, puis une entrée dans `toneSoft`, `toneSolid`, `toneOutline` et `toneDot`.
 - **Ajouter un composant :** n'utilisez que des classes de tokens et réutilisez les recettes de `styles.ts`, puis exportez-le dans `components/ui/index.ts`.
+
+## Univers graphique (`components/ui/Decor.tsx`)
+
+| Élément | Rôle |
+|---|---|
+| `Sphere` | Sphère en volume : dégradé radial, ombre propre, reflet, lumière réfléchie. Tons `primary`, `light`, `glass`, `deep`. Options `float` et `groundShadow`. |
+| `Ring` / `Disc` | Cercles partiellement visibles : anneau fin ou halo dégradé. |
+| `Blob` | Forme organique en dégradé. |
+| `CurveEdge` | Bord en vague asymétrique pour découper un panneau, sur le côté (`right`) ou en bas (`bottom`). |
+| `BrandPanel` | Grande surface bleue en dégradé, angles asymétriques, décor selon `intensity`. |
+| `Backdrop` | Calque décoratif de section sur fond clair, selon `intensity`. |
+
+**Intensité par type de page**
+
+| Pages | Intensité | Mise en œuvre |
+|---|---|---|
+| Authentification (connexion, inscription, configuration, confirmation) | `expressive` | `AuthShell` : panneau bleu plein écran à gauche sur desktop, bandeau compact sur mobile |
+| Landing | `visible` | `Backdrop` sur le hero, sphères autour de l'illustration, `BrandPanel` pour l'appel à l'action final |
+| Tableau de bord | `subtle` | Bandeau hôtel en `BrandPanel` (un anneau, une petite sphère hors des boutons) |
+| Gestion (historique, fiches, paramètres, support, aide, admin) | aucune | Priorité à la lisibilité |
+| Graphiques | — | `design/chartTheme.tsx` : grille horizontale, axes sans trait, dégradé de marque, infobulle unifiée. Aucun décor dans les graphiques. |
+| Barre latérale | minimale | Halo et anneau partiel très atténués |
+
+**Règles**
+
+- Un décor ne masque jamais le contenu : il est placé dans un parent `relative isolate`, en `-z-10`.
+- Un décor n'est jamais cliquable (`pointer-events-none`) et reste invisible pour les lecteurs d'écran (`aria-hidden`).
+- Uniquement du CSS et du SVG : aucune image, aucun moteur 3D. Seules des transformations sont animées, et elles s'arrêtent si l'utilisateur active « réduire les animations ».
+- Sur mobile, les grands éléments sont masqués (`hidden sm:block`, `lg:block`) ; le bandeau d'authentification mesure environ 9 rem.
