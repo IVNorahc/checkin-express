@@ -95,8 +95,9 @@ export default function Dropdown({ trigger, triggerClassName = '', triggerLabel,
             transition={{ duration: motionTokens.fast, ease: motionTokens.ease }}
             className={cx(
               surfaceFloating,
-              'absolute z-[70] mt-2 min-w-[12rem] origin-top p-1.5',
-              align === 'end' ? 'right-0' : 'left-0',
+              'absolute z-[70] mt-2 min-w-[12rem] p-1.5',
+              // le menu s'ouvre depuis le coin de son bouton
+              align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left',
             )}
           >
             {items.map((item, i) =>

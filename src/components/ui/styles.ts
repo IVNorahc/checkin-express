@@ -25,7 +25,7 @@ export type ControlSize = 'sm' | 'md' | 'lg'
 
 export const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary text-primary-fg shadow-sm hover:bg-primary-dark hover:shadow-primary active:bg-primary-dark disabled:bg-disabled disabled:text-disabled-fg disabled:shadow-none',
+    'bg-primary text-primary-fg shadow-sm hover:-translate-y-px hover:bg-primary-dark hover:shadow-primary active:translate-y-0 active:bg-primary-dark disabled:bg-disabled disabled:text-disabled-fg disabled:shadow-none',
   secondary:
     'border border-line-strong bg-surface text-ink shadow-xs hover:border-primary/40 hover:bg-surface-muted disabled:bg-surface-muted disabled:text-disabled-fg disabled:border-line',
   soft: 'bg-primary-soft text-primary hover:bg-primary/15 disabled:bg-disabled disabled:text-disabled-fg',
@@ -34,7 +34,7 @@ export const buttonVariants: Record<ButtonVariant, string> = {
   inverse: 'bg-white text-primary shadow-sm hover:bg-primary-soft disabled:bg-white/60 disabled:text-disabled-fg',
   glass: 'border border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 disabled:text-white/50',
   danger:
-    'bg-danger text-white shadow-sm hover:bg-danger/90 disabled:bg-disabled disabled:text-disabled-fg disabled:shadow-none',
+    'bg-danger text-white shadow-sm hover:-translate-y-px hover:bg-danger/90 active:translate-y-0 disabled:bg-disabled disabled:text-disabled-fg disabled:shadow-none',
 }
 
 export const buttonSizes: Record<ControlSize, string> = {

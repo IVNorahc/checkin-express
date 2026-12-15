@@ -7,7 +7,7 @@ import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
 import { isAdminUser } from '../utils/isAdmin'
 import AdminHeader from '../components/AdminHeader'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import { Alert, Badge, Button, Card, EmptyState, Input, Modal, Select, Skeleton as SkeletonBlock, Table, TBody, TD, TH, THead, TR, Tooltip as UiTooltip } from '../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, Card, EmptyState, Input, Modal, Select, Skeleton as SkeletonBlock, Table, TBody, TD, TH, THead, TR, Tooltip as UiTooltip } from '../components/ui'
 import { cx, surfaceCard, toneSoft, type Tone } from '../components/ui/styles'
 import { BellRing, CalendarClock, Coins, CreditCard, Hotel, Pencil, Plus, RefreshCw, Save, ShieldAlert, Trash2, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
 
@@ -240,7 +240,7 @@ export default function AdminPaiements() {
         />
 
         {/* ── Indicateurs ── */}
-        <section aria-label="Chiffre d'affaires" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <section aria-label="Chiffre d'affaires" className="stagger mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           <KpiTile loading={kpisLoading} label="CA mois en cours" value={fmtFCFA(kpis?.caCurrentMonth ?? 0)} icon={Wallet} />
           <KpiTile
             loading={kpisLoading}
@@ -468,7 +468,7 @@ function KpiTile({ label, value, icon: Icon, tone = 'primary', hint, loading }: 
           <div className={cx('mb-3 flex h-8 w-8 items-center justify-center rounded-control', toneSoft[tone])}>
             <Icon size={16} aria-hidden />
           </div>
-          <p className="truncate font-display text-h3 tabular-nums text-ink">{value}</p>
+          <p className="truncate font-display text-h3 tabular-nums text-ink">{typeof value === 'number' ? <AnimatedNumber value={value} /> : value}</p>
           <p className="text-caption text-muted">{label}</p>
           {hint && <p className="mt-1 text-caption text-subtle">{hint}</p>}
         </>

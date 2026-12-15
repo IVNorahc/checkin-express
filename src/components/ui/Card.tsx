@@ -51,7 +51,7 @@ export default function Card({
         'overflow-hidden rounded-card',
         transition,
         VARIANTS[variant],
-        hoverable && 'hover:-translate-y-0.5 hover:shadow-md',
+        hoverable && 'hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md',
         className,
       )}
       {...rest}

@@ -7,7 +7,7 @@ import {
 import { supabase } from '../lib/supabase'
 import AdminHeader from '../components/AdminHeader'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import { Alert, Badge, Button, Card, Dropdown, EmptyState, Modal, Skeleton, Table, TBody, TD, TH, THead, TR, useToast, type DropdownItem } from '../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, Card, Dropdown, EmptyState, Modal, Skeleton, Table, TBody, TD, TH, THead, TR, useToast, type DropdownItem } from '../components/ui'
 import { buttonClasses, cx, surfaceCard, toneSoft, type Tone } from '../components/ui/styles'
 import { formatFCFA } from '../utils/currency'
 
@@ -47,7 +47,7 @@ const KPICard: React.FC<KPICardProps> = ({ title, value, icon: Icon, tone = 'pri
       <div className={cx('mb-3 flex h-8 w-8 items-center justify-center rounded-control', toneSoft[tone])}>
         <Icon size={16} aria-hidden />
       </div>
-      <p className="truncate font-display text-h3 tabular-nums text-ink">{value}</p>
+      <p className="truncate font-display text-h3 tabular-nums text-ink">{typeof value === 'number' ? <AnimatedNumber value={value} /> : value}</p>
       <p className="truncate text-caption text-muted">{title}</p>
       {sub && <p className="mt-0.5 truncate text-caption text-subtle">{sub}</p>}
     </div>
@@ -310,7 +310,7 @@ const AdminDashboard: React.FC = () => {
             </Alert>
           )}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
             <KPICard title="Total hôtels" value={kpis?.totalHotels ?? hotels.length} icon={Building2} loading={kpisLoading && hotels.length === 0} />
             <KPICard title="Trial actif" value={kpis?.trialActive ?? 0} icon={Clock} tone="warning" loading={kpisLoading} />
             <KPICard title="Trial expiré" value={kpis?.trialExpired ?? 0} icon={AlertCircle} tone="danger" loading={kpisLoading} />

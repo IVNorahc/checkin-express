@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { MotionConfig } from 'framer-motion'
 import { ToastProvider } from './components/ui/Toast'
 
 // When a new service worker takes control, reload to load fresh assets (Chrome/Android)
@@ -38,8 +39,11 @@ if (import.meta.env.PROD) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ToastProvider>
-      <App />
-    </ToastProvider>
+    {/* reducedMotion="user" : les déplacements framer-motion sont coupés si l'OS demande moins d'animations */}
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <App />
+      </ToastProvider>
+    </MotionConfig>
   </StrictMode>,
 )

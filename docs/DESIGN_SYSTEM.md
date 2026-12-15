@@ -139,3 +139,25 @@ Les variantes communes sont définies une seule fois dans `components/ui/styles.
 - Un décor n'est jamais cliquable (`pointer-events-none`) et reste invisible pour les lecteurs d'écran (`aria-hidden`).
 - Uniquement du CSS et du SVG : aucune image, aucun moteur 3D. Seules des transformations sont animées, et elles s'arrêtent si l'utilisateur active « réduire les animations ».
 - Sur mobile, les grands éléments sont masqués (`hidden sm:block`, `lg:block`) ; le bandeau d'authentification mesure environ 9 rem.
+
+## Animations et micro-interactions
+
+Principes : `transform` et `opacity` uniquement, aucune animation qui décale la mise en page,
+rien d'animé « pour animer ». Durées : `motionTokens` (JS) / `duration-fast|base|slow` (CSS),
+courbe `ease-smooth`.
+
+| Besoin | Outil |
+| --- | --- |
+| Transition de page | `App.tsx` (fondu global, `Routes location` figée pendant la sortie) et `Layout.tsx` (fondu + léger glissement du contenu) |
+| Grille d'indicateurs qui entre progressivement | classe CSS `stagger` sur le conteneur |
+| Chiffre qui compte / se met à jour | `<AnimatedNumber value={n} />` (intégré à `StatCard`) |
+| Graphiques | `chartTheme.bar` / `chartTheme.area` portent la durée et la courbe d'entrée |
+| Modale, menu, notification, tiroir | déjà animés dans `Modal`, `Dropdown`, `Toast`, `Layout` |
+| Survol | boutons primaires (−1 px), cartes `hoverable` ; `hover:` n'existe que sur les appareils qui survolent (`hoverOnlyWhenSupported`) |
+| Décor | sphères `float`, blobs `drift` (28 s), halo `glow`, reflet `sheen` des panneaux de marque |
+
+Garde-fous :
+- `MotionConfig reducedMotion="user"` (main.tsx) : framer-motion coupe les déplacements si l'OS le demande ;
+  `index.css` arrête toutes les animations CSS décoratives dans ce cas.
+- Mobile et écrans tactiles : aucune animation décorative permanente (`index.css`).
+- `.stagger` utilise `animation-fill-mode: backwards` pour ne pas bloquer les effets de survol après l'entrée.

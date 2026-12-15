@@ -134,7 +134,7 @@ export default function Stats() {
 
       {hotelId && !error && (
         <>
-          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className="stagger mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <StatCard label="Check-ins aujourd'hui" value={scansToday} icon={Calendar} loading={loading} />
             <StatCard label="Check-ins ce mois" value={scansThisMonth} icon={CalendarRange} loading={loading} />
             <StatCard label="Check-ins au total" value={scansTotal} icon={Users} tone="success" loading={loading} />

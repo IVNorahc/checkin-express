@@ -18,6 +18,7 @@ export { default as Checkbox } from './Checkbox'
 // Affichage
 export { default as Card } from './Card'
 export { default as StatCard } from './StatCard'
+export { default as AnimatedNumber } from './AnimatedNumber'
 export { default as Badge } from './Badge'
 export { default as Table, THead, TBody, TR, TH, TD } from './Table'
 export { default as Tooltip } from './Tooltip'

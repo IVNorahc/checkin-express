@@ -20,6 +20,15 @@ import { palette } from './tokens'
 /** Séries successives d'un graphique multi-séries. */
 export const chartSeries = [palette.primary, palette.primaryLight, palette.info, palette.success, palette.warning] as const
 
+/** Entrée des séries : montée douce, désactivée si l'OS demande moins d'animations. */
+const prefersReducedMotion =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const chartAnimation = {
+  isAnimationActive: !prefersReducedMotion,
+  animationDuration: 750,
+  animationEasing: 'ease-out' as const,
+}
+
 export const chartTheme = {
   grid: { stroke: palette.line, strokeDasharray: '4 4', vertical: false },
   axis: {
@@ -41,13 +50,14 @@ export const chartTheme = {
   },
   cursorBar: { fill: palette.primarySoft, opacity: 0.7 },
   cursorLine: { stroke: palette.lineStrong, strokeWidth: 1 },
-  bar: { radius: [6, 6, 0, 0] as [number, number, number, number], maxBarSize: 40 },
+  bar: { radius: [6, 6, 0, 0] as [number, number, number, number], maxBarSize: 40, ...chartAnimation },
   area: {
     type: 'monotone' as const,
     stroke: palette.primary,
     strokeWidth: 2.5,
     dot: false,
     activeDot: { r: 5, strokeWidth: 2, stroke: '#FFFFFF', fill: palette.primary },
+    ...chartAnimation,
   },
 } as const
 

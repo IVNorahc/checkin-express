@@ -114,6 +114,42 @@
   transform: translateY(0);
 }
 
+/* ── Apparition échelonnée (CSS seul : opacity + transform) ──────────────────
+   Sur une grille d'indicateurs : <div class="stagger grid …">. Les enfants
+   entrent l'un après l'autre, sans décaler la mise en page. */
+@keyframes stagger-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.stagger > * {
+  /* backwards : rien ne reste appliqué après l'entrée, le survol (transform) fonctionne */
+  animation: stagger-in 420ms var(--ease-smooth) backwards;
+}
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(7) { animation-delay: 300ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 350ms; }
+
+/* Valeur mise à jour : bref repère visuel (couleur seulement) */
+@keyframes value-flash {
+  0% { color: rgb(var(--color-primary)); }
+  100% { color: inherit; }
+}
+.value-flash { animation: value-flash 900ms var(--ease-smooth); }
+
+/* ── Mobile et tactile : aucune animation décorative permanente ─────────── */
+@media (max-width: 767px), (hover: none) {
+  .animate-float,
+  .animate-drift,
+  .animate-glow,
+  .animate-sheen {
+    animation: none !important;
+  }
+}
+
 /* ── Accessibilité : mouvement réduit ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -125,12 +161,19 @@
 
   /* Les animations décoratives s'arrêtent ; les spinners restent actifs. */
   .animate-float,
+  .animate-drift,
+  .animate-glow,
+  .animate-sheen,
+  .animate-scanline,
   .animate-bounce,
   .animate-pulse,
+  .animate-ping,
   .animate-fade-in,
   .animate-slide-up,
   .animate-scale-in,
   .animate-shimmer,
+  .stagger > *,
+  .value-flash,
   .page-transition {
     animation: none !important;
   }

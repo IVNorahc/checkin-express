@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { Skeleton } from './Spinner'
+import AnimatedNumber from './AnimatedNumber'
 import { cx, surfaceCard, toneSoft, transition, type Tone } from './styles'
 
 type StatCardProps = {
@@ -41,7 +42,9 @@ export default function StatCard({ label, value, icon: Icon, tone = 'primary', t
               </span>
             )}
           </div>
-          <p className="mt-3 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-3xl">{value}</p>
+          <p className="mt-3 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-3xl">
+            {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
+          </p>
           <p className="mt-0.5 text-body-sm text-muted">
             {label}
             {trend?.label && <span> · {trend.label}</span>}

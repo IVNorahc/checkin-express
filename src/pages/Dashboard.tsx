@@ -40,28 +40,6 @@ type RecentClient = {
   present: boolean
 }
 
-// ─── Animated counter 0 → target, respects prefers-reduced-motion ───────────
-function useCountUp(target: number, duration = 600, active = true) {
-  const [count, setCount] = useState(0)
-  useEffect(() => {
-    if (!active) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || target === 0) {
-      setCount(target)
-      return
-    }
-    const start = performance.now()
-    let raf: number
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1)
-      setCount(Math.round(target * (1 - (1 - p) ** 3)))
-      if (p < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, duration, active])
-  return count
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const navigate = useNavigate()
@@ -214,11 +192,6 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
   const scansLeft = hotelInfo?.ocr_scans_limit != null
     ? Math.max(0, hotelInfo.ocr_scans_limit - (hotelInfo.ocr_scans_period_used ?? 0))
     : null
-
-  // ── Animated counters ─────────────────────────────────────────────────────────
-  const countToday    = useCountUp(scansToday,      600, !clientsLoading)
-  const countPresents = useCountUp(clientsPresents, 600, !clientsLoading)
-  const countMonth    = useCountUp(scansThisMonth,  600, !clientsLoading)
 
   const weekSeries = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => {
@@ -378,10 +351,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       )}
 
       {/* ── Indicateurs ── */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Check-ins aujourd'hui" value={countToday} icon={Calendar} loading={clientsLoading} />
-        <StatCard label="Clients présents" value={countPresents} icon={Users} tone="success" loading={clientsLoading} />
-        <StatCard label="Check-ins ce mois" value={countMonth} icon={BarChart3} tone="info" loading={clientsLoading} />
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Check-ins aujourd'hui" value={scansToday} icon={Calendar} loading={clientsLoading} />
+        <StatCard label="Clients présents" value={clientsPresents} icon={Users} tone="success" loading={clientsLoading} />
+        <StatCard label="Check-ins ce mois" value={scansThisMonth} icon={BarChart3} tone="info" loading={clientsLoading} />
         <StatCard
           label={scansLeft !== null ? 'Scans restants' : 'Scans'}
           value={scansLeft !== null ? scansLeft : 'Illimités'}

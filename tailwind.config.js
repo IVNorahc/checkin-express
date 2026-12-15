@@ -90,6 +90,13 @@ export default {
         shimmer: { from: { backgroundPosition: "-200% 0" }, to: { backgroundPosition: "200% 0" } },
         float: { "0%, 100%": { transform: "translate3d(0, 0, 0)" }, "50%": { transform: "translate3d(0, -14px, 0)" } },
         scanline: { "0%": { transform: "translateY(-100%)" }, "100%": { transform: "translateY(300%)" } },
+        drift: {
+          "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(0deg) scale(1)" },
+          "33%": { transform: "translate3d(18px, -12px, 0) rotate(4deg) scale(1.03)" },
+          "66%": { transform: "translate3d(-14px, 10px, 0) rotate(-3deg) scale(0.98)" },
+        },
+        glow: { "0%, 100%": { opacity: "0.55" }, "50%": { opacity: "1" } },
+        sheen: { "0%": { transform: "translateX(-120%) skewX(-18deg)" }, "100%": { transform: "translateX(320%) skewX(-18deg)" } },
       },
       animation: {
         "fade-in": "fade-in var(--duration-base) var(--ease-smooth) both",
@@ -98,8 +105,13 @@ export default {
         shimmer: "shimmer 1.6s linear infinite",
         float: "float 8s ease-in-out infinite",
         scanline: "scanline 1.6s ease-in-out infinite",
+        drift: "drift 28s ease-in-out infinite",
+        glow: "glow 7s ease-in-out infinite",
+        sheen: "sheen 9s ease-in-out infinite",
       },
     },
   },
+  // hover: seulement sur les appareils qui survolent vraiment (pas d'état collé au tactile)
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 }

@@ -136,7 +136,8 @@ export function Disc({ size, className = '', tone = 'primary', style }: CirclePr
       : tone === 'glow'
         ? 'radial-gradient(closest-side, rgb(var(--color-primary-light) / 0.35), rgb(var(--color-primary-light) / 0))'
         : 'radial-gradient(circle at 30% 30%, rgb(var(--color-primary-light) / 0.16), rgb(var(--color-primary) / 0.05) 70%)'
-  return <span aria-hidden className={cx(decorBase, 'rounded-full', className)} style={{ width: size, height: size, background, ...style }} />
+  // Le halo « respire » lentement (opacity seule) ; coupé sur mobile et en mouvement réduit (index.css)
+  return <span aria-hidden className={cx(decorBase, 'rounded-full', tone === 'glow' && 'animate-glow', className)} style={{ width: size, height: size, background, ...style }} />
 }
 
 /* ── Formes organiques ────────────────────────────────────────────────────── */
@@ -147,10 +148,11 @@ const BLOB_PATHS = [
 ]
 
 /** Forme organique en dégradé, à placer en fond de section (position absolue). */
-export function Blob({ variant = 0, className = '', opacity = 0.12 }: { variant?: 0 | 1; className?: string; opacity?: number }) {
+export function Blob({ variant = 0, className = '', opacity = 0.12, drift = true }: { variant?: 0 | 1; className?: string; opacity?: number; drift?: boolean }) {
   const gradientId = useId()
+  // Dérive très lente (transform seul, 28 s) ; coupée sur mobile et en mouvement réduit (index.css)
   return (
-    <svg aria-hidden viewBox="0 0 500 500" className={cx(decorBase, className)}>
+    <svg aria-hidden viewBox="0 0 500 500" className={cx(decorBase, drift && 'animate-drift', className)} style={variant === 1 ? { animationDelay: '-9s' } : undefined}>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" style={{ stopColor: 'rgb(var(--color-primary-light))' }} />
@@ -204,6 +206,15 @@ export function BrandPanel({ intensity = 'subtle', shape = 'organic', className 
       {/* lumière diffuse en haut à gauche, profondeur en bas à droite */}
       <Disc size={420} tone="white" className="-left-40 -top-48 opacity-70" />
       <span aria-hidden className={cx(decorBase, 'inset-0')} style={{ background: 'radial-gradient(120% 90% at 100% 100%, rgb(var(--color-primary-deep) / 0.45), transparent 60%)' }} />
+
+      {/* reflet lumineux qui traverse lentement le panneau (desktop seulement) */}
+      {intensity !== 'subtle' && (
+        <span
+          aria-hidden
+          className={cx(decorBase, 'inset-y-0 left-0 hidden w-1/3 animate-sheen motion-reduce:hidden md:block')}
+          style={{ background: 'linear-gradient(90deg, transparent, rgb(255 255 255 / 0.09), transparent)' }}
+        />
+      )}
 
       <Ring size={260} tone="white" className="-right-20 -top-24" />
       {intensity !== 'subtle' && <Ring size={180} tone="white" className="-bottom-24 right-1/4 hidden sm:block" />}

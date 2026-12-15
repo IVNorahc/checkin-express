@@ -477,11 +477,13 @@ function AppContent() {
           key={SHELL_PATHS.has(location.pathname) ? 'app-shell' : location.pathname}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           style={{ minHeight: '100vh' }}
         >
-      <Routes>
+      {/* location figée : pendant le fondu de sortie, la page sortante reste l'ancienne
+          (sinon la nouvelle route se monte deux fois et relance ses requêtes) */}
+      <Routes location={location}>
         {/* ── Public routes ──────────────────────────────────────────────────── */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

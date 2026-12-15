@@ -66,9 +66,9 @@ export default function Input({
   const id = idProp ?? autoId
   return (
     <Field id={id} label={label} hint={hint} error={error} required={required} className={containerClassName}>
-      <div className="relative">
+      <div className="group relative">
         {LeftIcon && (
-          <LeftIcon size={16} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle" />
+          <LeftIcon size={16} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle transition-colors duration-base group-focus-within:text-primary" />
         )}
         <input
           id={id}
