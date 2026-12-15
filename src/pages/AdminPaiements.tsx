@@ -4,6 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
+import { palette } from '../design/tokens'
 import { isAdminUser } from '../utils/isAdmin'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 
@@ -207,7 +208,7 @@ export default function AdminPaiements() {
   // ── Render guards ─────────────────────────────────────────────────────────
   if (denied) {
     return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="bg-white p-8 rounded-lg shadow text-center">
           <p className="text-danger font-bold text-xl">Accès refusé ❌</p>
         </div>
@@ -224,13 +225,13 @@ export default function AdminPaiements() {
   ]
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       {showLogout && (
         <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-burnt">
+      <header className="flex items-center justify-between px-4 py-3 bg-primary">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
             <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
@@ -249,7 +250,7 @@ export default function AdminPaiements() {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-cream-dark px-4 overflow-x-auto">
+      <nav className="bg-white border-b border-line px-4 overflow-x-auto">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {NAV_ITEMS.map(item => (
             <button
@@ -257,8 +258,8 @@ export default function AdminPaiements() {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 item.path === '/admin/paiements'
-                  ? 'border-burnt text-burnt'
-                  : 'border-transparent text-muted hover:text-ink hover:border-cream-dark'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted hover:text-ink hover:border-line'
               }`}
             >
               {item.label}
@@ -273,21 +274,21 @@ export default function AdminPaiements() {
         <section>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-semibold text-ink">Chiffre d'affaires</h2>
-            <button onClick={fetchAll} className="text-sm text-burnt hover:text-burnt-dark font-medium">↻ Actualiser</button>
+            <button onClick={fetchAll} className="text-sm text-primary hover:text-primary-dark font-medium">↻ Actualiser</button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {/* CA mois en cours */}
-            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-line p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
                   <p className="text-xs text-muted uppercase tracking-wide mb-1">CA mois en cours</p>
-                  <p className="text-xl font-bold text-burnt leading-tight">{fmtFCFA(kpis?.caCurrentMonth ?? 0)}</p>
+                  <p className="text-xl font-bold text-primary leading-tight">{fmtFCFA(kpis?.caCurrentMonth ?? 0)}</p>
                 </>
               )}
             </div>
 
             {/* CA mois précédent */}
-            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-line p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
                   <p className="text-xs text-muted uppercase tracking-wide mb-1">Mois précédent</p>
@@ -323,18 +324,18 @@ export default function AdminPaiements() {
             </div>
 
             {/* Hôtels actifs */}
-            <div className="bg-white rounded-xl border border-cream-dark p-4 col-span-1">
+            <div className="bg-white rounded-xl border border-line p-4 col-span-1">
               {kpisLoading ? <Skeleton /> : (
                 <>
                   <p className="text-xs text-muted uppercase tracking-wide mb-1">Hôtels actifs</p>
-                  <p className="text-xl font-bold text-burnt leading-tight">{kpis?.activeHotels ?? 0}</p>
+                  <p className="text-xl font-bold text-primary leading-tight">{kpis?.activeHotels ?? 0}</p>
                   <p className="text-xs text-muted mt-1">période payée en cours</p>
                 </>
               )}
             </div>
 
             {/* À relancer */}
-            <div className={`bg-white rounded-xl border p-4 col-span-1 ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'border-danger/30' : 'border-cream-dark'}`}>
+            <div className={`bg-white rounded-xl border p-4 col-span-1 ${(kpis?.relanceHotels?.length ?? 0) > 0 ? 'border-danger/30' : 'border-line'}`}>
               {kpisLoading ? <Skeleton /> : (
                 <>
                   <p className="text-xs text-muted uppercase tracking-wide mb-1">À relancer</p>
@@ -352,16 +353,16 @@ export default function AdminPaiements() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Graphique CA mensuel */}
-          <div className="lg:col-span-2 bg-white rounded-xl border border-cream-dark p-5">
+          <div className="lg:col-span-2 bg-white rounded-xl border border-line p-5">
             <h3 className="font-semibold text-ink mb-4">CA mensuel — 12 derniers mois</h3>
             {kpisLoading ? (
-              <div className="h-52 flex items-center justify-center text-cream-dark">Chargement…</div>
+              <div className="h-52 flex items-center justify-center text-line">Chargement…</div>
             ) : (kpis?.monthlyChart?.length ?? 0) === 0 ? (
-              <div className="h-52 flex items-center justify-center text-cream-dark text-sm">Aucun paiement enregistré</div>
+              <div className="h-52 flex items-center justify-center text-line text-sm">Aucun paiement enregistré</div>
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={kpis!.monthlyChart} margin={{ top: 4, right: 8, left: -8, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
                   <XAxis dataKey="month" tick={{ fontSize: 10 }} />
                   <YAxis
                     tick={{ fontSize: 10 }}
@@ -371,14 +372,14 @@ export default function AdminPaiements() {
                     formatter={(v) => [fmtFCFA(Number(v)), 'CA']}
                     contentStyle={{ fontSize: 12, borderRadius: 8 }}
                   />
-                  <Bar dataKey="montant" fill="#D9541E" radius={[4, 4, 0, 0]} name="CA" />
+                  <Bar dataKey="montant" fill={palette.primary} radius={[4, 4, 0, 0]} name="CA" />
                 </BarChart>
               </ResponsiveContainer>
             )}
           </div>
 
           {/* Liste de relance */}
-          <div className="bg-white rounded-xl border border-cream-dark p-5">
+          <div className="bg-white rounded-xl border border-line p-5">
             <h3 className="font-semibold text-ink mb-3">
               Liste de relance
               {(kpis?.relanceHotels?.length ?? 0) > 0 && (
@@ -388,21 +389,21 @@ export default function AdminPaiements() {
               )}
             </h3>
             {kpisLoading ? (
-              <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-cream rounded-lg animate-pulse" />)}</div>
+              <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-10 bg-canvas rounded-lg animate-pulse" />)}</div>
             ) : (kpis?.relanceHotels?.length ?? 0) === 0 ? (
               <p className="text-sm text-muted text-center py-6">Aucun hôtel à relancer</p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {kpis!.relanceHotels.map(h => (
                   <div key={h.id} className={`flex items-start justify-between gap-2 p-2.5 rounded-lg border ${
-                    h.expired ? 'bg-danger/10 border-danger/30' : 'bg-burnt-light border-burnt/30'
+                    h.expired ? 'bg-danger/10 border-danger/30' : 'bg-primary-soft border-primary/30'
                   }`}>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-ink truncate">{h.hotel_name}</p>
                       <p className="text-xs text-muted">Fin période : {fmtDate(h.periode_fin)}</p>
                     </div>
                     <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${
-                      h.expired ? 'bg-danger/10 text-danger' : 'bg-burnt-light text-burnt'
+                      h.expired ? 'bg-danger/10 text-danger' : 'bg-primary-soft text-primary'
                     }`}>
                       {h.expired ? 'Expiré' : '< 7 j'}
                     </span>
@@ -421,7 +422,7 @@ export default function AdminPaiements() {
             </h2>
             <button
               onClick={showForm && !editingId ? () => setShowForm(false) : openAdd}
-              className="px-4 py-2 bg-burnt text-white text-sm font-medium rounded-lg hover:bg-burnt-dark"
+              className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-dark"
             >
               {showForm && !editingId ? 'Annuler' : '+ Nouveau paiement'}
             </button>
@@ -429,7 +430,7 @@ export default function AdminPaiements() {
 
           {/* Formulaire */}
           {showForm && (
-            <div className="bg-white rounded-xl border border-cream-dark p-5 mb-4">
+            <div className="bg-white rounded-xl border border-line p-5 mb-4">
               <h3 className="font-semibold text-ink mb-4">
                 {editingId ? 'Modifier le paiement' : 'Enregistrer un paiement'}
               </h3>
@@ -443,7 +444,7 @@ export default function AdminPaiements() {
                       value={form.hotel_id}
                       onChange={e => setForm(f => ({ ...f, hotel_id: e.target.value }))}
                       required
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     >
                       <option value="">— Choisir un hôtel —</option>
                       {hotels.map(h => (
@@ -462,7 +463,7 @@ export default function AdminPaiements() {
                       onChange={e => setForm(f => ({ ...f, montant: e.target.value }))}
                       required
                       placeholder="40000"
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -474,7 +475,7 @@ export default function AdminPaiements() {
                       value={form.date_paiement}
                       onChange={e => setForm(f => ({ ...f, date_paiement: e.target.value }))}
                       required
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -486,7 +487,7 @@ export default function AdminPaiements() {
                       value={form.periode_debut}
                       onChange={e => setForm(f => ({ ...f, periode_debut: e.target.value }))}
                       required
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -498,7 +499,7 @@ export default function AdminPaiements() {
                       value={form.periode_fin}
                       onChange={e => setForm(f => ({ ...f, periode_fin: e.target.value }))}
                       required
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -509,7 +510,7 @@ export default function AdminPaiements() {
                       value={form.moyen}
                       onChange={e => setForm(f => ({ ...f, moyen: e.target.value }))}
                       required
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     >
                       {MOYENS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
@@ -523,7 +524,7 @@ export default function AdminPaiements() {
                       value={form.reference}
                       onChange={e => setForm(f => ({ ...f, reference: e.target.value }))}
                       placeholder="Ex : WV-2026-001"
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -535,7 +536,7 @@ export default function AdminPaiements() {
                       value={form.note}
                       onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
                       placeholder="Remarque optionnelle…"
-                      className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-burnt focus:ring-2 focus:ring-burnt/20"
+                      className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
@@ -548,14 +549,14 @@ export default function AdminPaiements() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 bg-burnt text-white text-sm font-semibold rounded-lg hover:bg-burnt-dark disabled:opacity-50"
+                    className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark disabled:opacity-50"
                   >
                     {saving ? 'Enregistrement…' : editingId ? 'Mettre à jour' : 'Enregistrer'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setShowForm(false); setEditingId(null); setForm(EMPTY_FORM) }}
-                    className="px-5 py-2 bg-cream text-ink text-sm font-medium rounded-lg hover:bg-cream-dark"
+                    className="px-5 py-2 bg-canvas text-ink text-sm font-medium rounded-lg hover:bg-line"
                   >
                     Annuler
                   </button>
@@ -565,10 +566,10 @@ export default function AdminPaiements() {
           )}
 
           {/* Tableau */}
-          <div className="bg-white rounded-xl border border-cream-dark overflow-hidden">
+          <div className="bg-white rounded-xl border border-line overflow-hidden">
             {loading ? (
               <div className="text-center py-10">
-                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-burnt" />
+                <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
               </div>
             ) : paiements.length === 0 ? (
               <p className="text-center py-10 text-muted text-sm">
@@ -578,21 +579,21 @@ export default function AdminPaiements() {
               <>
                 {/* Desktop */}
                 <div className="hidden md:block overflow-x-auto">
-                  <table className="min-w-full divide-y divide-cream-dark">
-                    <thead className="bg-cream">
+                  <table className="min-w-full divide-y divide-line">
+                    <thead className="bg-canvas">
                       <tr>
                         {['Hôtel', 'Montant', 'Date paiement', 'Période', 'Moyen', 'Référence', 'Note', 'Actions'].map(h => (
                           <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-cream-dark">
+                    <tbody className="divide-y divide-line">
                       {paiements.map(p => (
-                        <tr key={p.id} className="hover:bg-cream">
+                        <tr key={p.id} className="hover:bg-canvas">
                           <td className="px-4 py-3 text-sm font-medium text-ink max-w-[140px] truncate">
                             {p.hotels?.hotel_name ?? '—'}
                           </td>
-                          <td className="px-4 py-3 text-sm font-semibold text-burnt whitespace-nowrap">
+                          <td className="px-4 py-3 text-sm font-semibold text-primary whitespace-nowrap">
                             {fmtFCFA(p.montant)}
                           </td>
                           <td className="px-4 py-3 text-sm text-muted whitespace-nowrap">
@@ -610,7 +611,7 @@ export default function AdminPaiements() {
                             <div className="flex gap-2">
                               <button
                                 onClick={() => openEdit(p)}
-                                className="px-2 py-1 bg-burnt-light text-burnt text-xs rounded hover:bg-burnt-light"
+                                className="px-2 py-1 bg-primary-soft text-primary text-xs rounded hover:bg-primary-soft"
                               >
                                 Modifier
                               </button>
@@ -629,13 +630,13 @@ export default function AdminPaiements() {
                 </div>
 
                 {/* Mobile */}
-                <div className="md:hidden divide-y divide-cream-dark">
+                <div className="md:hidden divide-y divide-line">
                   {paiements.map(p => (
                     <div key={p.id} className="p-4 space-y-2">
                       <div className="flex items-start justify-between">
                         <div>
                           <p className="font-semibold text-ink">{p.hotels?.hotel_name ?? '—'}</p>
-                          <p className="text-sm font-bold text-burnt">{fmtFCFA(p.montant)}</p>
+                          <p className="text-sm font-bold text-primary">{fmtFCFA(p.montant)}</p>
                           <p className="text-xs text-muted">Payé le {fmtDate(p.date_paiement)}</p>
                           <p className="text-xs text-muted">Période : {fmtDate(p.periode_debut)} → {fmtDate(p.periode_fin)}</p>
                         </div>
@@ -645,7 +646,7 @@ export default function AdminPaiements() {
                         <p className="text-xs text-muted">{[p.reference, p.note].filter(Boolean).join(' · ')}</p>
                       )}
                       <div className="flex gap-2">
-                        <button onClick={() => openEdit(p)} className="px-3 py-1.5 bg-burnt-light text-burnt text-xs rounded">Modifier</button>
+                        <button onClick={() => openEdit(p)} className="px-3 py-1.5 bg-primary-soft text-primary text-xs rounded">Modifier</button>
                         <button onClick={() => void handleDelete(p)} className="px-3 py-1.5 bg-danger/10 text-danger text-xs rounded">Supprimer</button>
                       </div>
                     </div>
@@ -665,18 +666,18 @@ export default function AdminPaiements() {
 function Skeleton() {
   return (
     <div className="animate-pulse space-y-1.5">
-      <div className="h-2.5 bg-cream rounded w-2/3" />
-      <div className="h-6 bg-cream-dark rounded w-3/4" />
+      <div className="h-2.5 bg-canvas rounded w-2/3" />
+      <div className="h-6 bg-line rounded w-3/4" />
     </div>
   )
 }
 
 const MOYEN_COLORS: Record<string, string> = {
-  'Wave':         'bg-burnt-light text-burnt',
-  'Orange Money': 'bg-burnt-light text-burnt',
-  'Virement':     'bg-burnt-light text-burnt',
+  'Wave':         'bg-primary-soft text-primary',
+  'Orange Money': 'bg-primary-soft text-primary',
+  'Virement':     'bg-primary-soft text-primary',
   'Especes':      'bg-success/10 text-success',
-  'Autre':        'bg-cream text-muted',
+  'Autre':        'bg-canvas text-muted',
 }
 
 const MOYEN_LABELS: Record<string, string> = {
@@ -685,7 +686,7 @@ const MOYEN_LABELS: Record<string, string> = {
 
 function MoyenBadge({ moyen }: { moyen: string }) {
   return (
-    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${MOYEN_COLORS[moyen] ?? 'bg-cream text-muted'}`}>
+    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${MOYEN_COLORS[moyen] ?? 'bg-canvas text-muted'}`}>
       {MOYEN_LABELS[moyen] ?? moyen}
     </span>
   )

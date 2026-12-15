@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { palette } from '../design/tokens'
 
 // ─── Tuneable constants ────────────────────────────────────────────────────────
 // Increase COVERAGE_MIN if it fires on partial documents, decrease if it never triggers
@@ -483,14 +484,14 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
           stableStart.current = null; setStableProgress(0)
           setGuidance('Tenez stable…')
           setDiagDetail(`mouvement ${delta.toFixed(0)}px > ${STABILITY_THRESHOLD_PX}px max`)
-          drawOverlay(corners, '#D9541E'); return
+          drawOverlay(corners, palette.primary); return
         }
       }
 
       if (!stableStart.current) stableStart.current = ts
       const stableMs = ts - stableStart.current
       const pct = Math.min(100, (stableMs / STABILITY_DURATION_MS) * 100)
-      setStableProgress(pct); drawOverlay(corners, '#2D6A4F'); setGuidance('Tenez stable…')
+      setStableProgress(pct); drawOverlay(corners, palette.success); setGuidance('Tenez stable…')
       setDiagDetail(`stable ${stableMs.toFixed(0)}ms / ${STABILITY_DURATION_MS}ms — net. ${sharpness.toFixed(0)} — surf. ${coveragePct}%`)
 
       if (stableMs >= STABILITY_DURATION_MS) {
@@ -564,7 +565,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <select
           value={deviceId}
           onChange={e => setDeviceId(e.target.value)}
-          className="w-full rounded-lg border border-cream-dark px-3 py-2 text-sm text-ink bg-white"
+          className="w-full rounded-lg border border-line px-3 py-2 text-sm text-ink bg-white"
         >
           {devices.map(d => (
             <option key={d.deviceId} value={d.deviceId}>
@@ -624,7 +625,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <p className="text-sm font-medium text-ink">{guidance}</p>
 
         {stableProgress > 0 && stableProgress < 100 && (
-          <div className="mt-2 w-full bg-cream-dark rounded-full h-2 overflow-hidden">
+          <div className="mt-2 w-full bg-line rounded-full h-2 overflow-hidden">
             <div
               className="bg-success h-2 rounded-full transition-all duration-100"
               style={{ width: `${stableProgress}%` }}
@@ -634,14 +635,14 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
 
         {/* OpenCV unavailable message — non-blocking, just informative */}
         {cvError && (
-          <p className="mt-1 text-xs text-burnt">
+          <p className="mt-1 text-xs text-primary">
             Détection auto indisponible — utilisez "Capturer manuellement"
           </p>
         )}
       </div>
 
       {/* ── Diagnostic panel (visible on mobile, no console needed) ────────── */}
-      <div className="px-3 py-2 bg-cream border border-cream-dark rounded-lg text-xs font-mono text-muted space-y-0.5">
+      <div className="px-3 py-2 bg-canvas border border-line rounded-lg text-xs font-mono text-muted space-y-0.5">
         <p>
           <span className="font-semibold text-ink">OpenCV : </span>
           {cvLoading
@@ -664,7 +665,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
       <button
         type="button"
         onClick={handleManualCapture}
-        className="w-full h-12 rounded-xl bg-cream border border-cream-dark text-muted text-sm font-medium hover:bg-cream-dark transition-colors"
+        className="w-full h-12 rounded-xl bg-canvas border border-line text-muted text-sm font-medium hover:bg-line transition-colors"
       >
         📷 Capturer manuellement
       </button>
@@ -674,7 +675,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onManualInput}
-          className="w-full h-11 rounded-xl bg-white border border-cream-dark text-burnt text-sm font-medium hover:bg-burnt-light transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-line text-primary text-sm font-medium hover:bg-primary-soft transition-colors"
         >
           ✏️ Saisie manuelle
         </button>
@@ -684,7 +685,7 @@ export default function AutoScanCamera({ onCapture, onManualInput, onBack }: Aut
         <button
           type="button"
           onClick={onBack}
-          className="w-full h-11 rounded-xl bg-white border border-cream-dark text-muted text-sm hover:bg-cream transition-colors"
+          className="w-full h-11 rounded-xl bg-white border border-line text-muted text-sm hover:bg-canvas transition-colors"
         >
           ✕ Annuler
         </button>

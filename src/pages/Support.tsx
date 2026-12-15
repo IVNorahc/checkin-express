@@ -129,7 +129,7 @@ export default function Support() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-burnt mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
           <p className="mt-4 text-muted">Chargement du support...</p>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function Support() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Section 1 - Formulaire de contact */}
-          <div className="rounded-2xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
             <h2 className="mb-5 text-lg font-semibold text-ink">Formulaire de contact</h2>
             
             <form onSubmit={handleSubmitContact} className="space-y-4">
@@ -168,7 +168,7 @@ export default function Support() {
                   value={formData.sujet}
                   onChange={handleFormChange}
                   required
-                  className="w-full border border-cream-dark rounded-xl px-3 py-2 focus:ring-2 focus:ring-burnt/20 focus:border-transparent"
+                  className="w-full border border-line rounded-xl px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-transparent"
                 >
                   <option value="">Sélectionner un sujet</option>
                   <option value="Bug">Bug</option>
@@ -187,7 +187,7 @@ export default function Support() {
                     type="email"
                     value={user?.email || ''}
                     disabled
-                    className="flex-1 border border-cream-dark rounded-xl px-3 py-2 bg-cream text-muted"
+                    className="flex-1 border border-line rounded-xl px-3 py-2 bg-canvas text-muted"
                   />
                   <span className="text-sm text-muted">Non éditable</span>
                 </div>
@@ -203,7 +203,7 @@ export default function Support() {
                   onChange={handleFormChange}
                   required
                   rows={6}
-                  className="w-full border border-cream-dark rounded-xl px-3 py-2 focus:ring-2 focus:ring-burnt/20 focus:border-transparent resize-none"
+                  className="w-full border border-line rounded-xl px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-transparent resize-none"
                   placeholder="Décrivez votre question, votre problème ou votre demande..."
                 />
               </div>
@@ -212,7 +212,7 @@ export default function Support() {
                 <button
                   type="submit"
                   disabled={sending || !formData.sujet || !formData.message}
-                  className="bg-burnt hover:bg-burnt-dark disabled:bg-burnt text-white px-6 py-2 rounded-xl font-medium transition-colors"
+                  className="bg-primary hover:bg-primary-dark disabled:bg-primary text-white px-6 py-2 rounded-xl font-medium transition-colors"
                 >
                   {sending ? 'Envoi en cours...' : 'Envoyer'}
                 </button>
@@ -221,15 +221,15 @@ export default function Support() {
           </div>
 
           {/* Section 2 - FAQ rapide */}
-          <div className="rounded-2xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6 lg:col-span-3">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-3">
             <h2 className="mb-5 text-lg font-semibold text-ink">FAQ rapide</h2>
             
             <div className="space-y-3">
               {faqData.map((faq) => (
-                <div key={faq.id} className="border border-cream-dark rounded-xl">
+                <div key={faq.id} className="border border-line rounded-xl">
                   <button
                     onClick={() => toggleFAQ(faq.id)}
-                    className="w-full px-4 py-3 text-left flex items-center justify-between hover:bg-cream transition-colors"
+                    className="w-full px-4 py-3 text-left flex items-center justify-between hover:bg-canvas transition-colors"
                   >
                     <span className="font-medium text-ink">{faq.question}</span>
                     <svg
@@ -243,7 +243,7 @@ export default function Support() {
                   </button>
                   
                   {expandedFAQ === faq.id && (
-                    <div className="px-4 py-3 bg-cream border-t border-cream-dark">
+                    <div className="px-4 py-3 bg-canvas border-t border-line">
                       <p className="text-ink">{faq.reponse}</p>
                     </div>
                   )}
@@ -253,15 +253,15 @@ export default function Support() {
           </div>
 
           {/* Section 3 - Contact direct */}
-          <div className="rounded-2xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6 lg:col-start-3 lg:row-start-1">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-start-3 lg:row-start-1">
             <h2 className="mb-5 text-lg font-semibold text-ink">Contact direct</h2>
 
             <div className="space-y-4">
               {/* Email */}
               <div className="flex items-center gap-4">
                 <div className="flex-shrink-0">
-                  <div className="w-12 h-12 bg-burnt-light rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-burnt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center">
+                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
@@ -270,7 +270,7 @@ export default function Support() {
                   <h3 className="font-medium text-ink">Email</h3>
                   <a
                     href="mailto:perceptasn@gmail.com"
-                    className="text-burnt hover:text-burnt-dark underline"
+                    className="text-primary hover:text-primary-dark underline"
                   >
                     perceptasn@gmail.com
                   </a>

@@ -24,13 +24,13 @@ export default function LogoutConfirmModal({ onConfirm, onCancel }: Props) {
         <div className="flex gap-3">
           <button
             onClick={onCancel}
-            className="flex-1 px-4 py-2.5 border border-cream-dark rounded-xl text-sm font-semibold text-ink hover:bg-cream transition-colors"
+            className="flex-1 px-4 py-2.5 border border-line rounded-xl text-sm font-semibold text-ink hover:bg-canvas transition-colors"
           >
             Annuler
           </button>
           <button
             onClick={onConfirm}
-            className="flex-1 px-4 py-2.5 bg-burnt text-white rounded-xl text-sm font-semibold hover:bg-burnt-dark transition-colors"
+            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
           >
             Se déconnecter
           </button>

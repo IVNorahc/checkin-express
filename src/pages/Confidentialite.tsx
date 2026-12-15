@@ -9,11 +9,11 @@ export default function Confidentialite() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
-      <header className="bg-white border-b border-cream-dark px-4 py-4">
+      <header className="bg-white border-b border-line px-4 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-burnt font-medium text-sm">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-primary font-medium text-sm">
             ← Retour
           </button>
           <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
@@ -21,13 +21,13 @@ export default function Confidentialite() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-cream-dark p-6 sm:p-10">
+        <div className="bg-white rounded-2xl shadow-sm border border-line p-6 sm:p-10">
 
           <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
             Politique de Confidentialité
           </h1>
           <p className="text-sm text-muted mb-2">Dernière mise à jour : {LAST_UPDATE}</p>
-          <p className="text-xs text-burnt bg-burnt-light border border-burnt/30 rounded-lg px-3 py-2 mb-8">
+          <p className="text-xs text-primary bg-primary-soft border border-primary/30 rounded-lg px-3 py-2 mb-8">
             ⚠️ Cette politique concerne le traitement de données à caractère personnel, y compris des
             données biométriques (pièces d'identité officielles). Veuillez la lire attentivement.
           </p>
@@ -36,10 +36,10 @@ export default function Confidentialite() {
             <p>
               Le responsable du traitement des données personnelles collectées via {APP} est :
             </p>
-            <address className="not-italic bg-cream rounded-lg p-3 text-sm">
+            <address className="not-italic bg-canvas rounded-lg p-3 text-sm">
               <strong>{COMPANY}</strong><br />
               Dakar, Sénégal<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-primary hover:underline">{DPO_EMAIL}</a>
             </address>
             <p>
               Dans le cadre de la relation avec les hôtels clients, {COMPANY} agit en tant que
@@ -126,9 +126,9 @@ export default function Confidentialite() {
           <Section title="5. Durée de conservation">
             <table className="w-full text-sm border-collapse mt-2">
               <thead>
-                <tr className="bg-cream">
-                  <th className="text-left px-3 py-2 border border-cream-dark font-semibold text-ink">Type de donnée</th>
-                  <th className="text-left px-3 py-2 border border-cream-dark font-semibold text-ink">Durée</th>
+                <tr className="bg-canvas">
+                  <th className="text-left px-3 py-2 border border-line font-semibold text-ink">Type de donnée</th>
+                  <th className="text-left px-3 py-2 border border-line font-semibold text-ink">Durée</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,8 +139,8 @@ export default function Confidentialite() {
                   ['Données de facturation', '10 ans (obligation comptable)'],
                 ].map(([type, duree]) => (
                   <tr key={type}>
-                    <td className="px-3 py-2 border border-cream-dark">{type}</td>
-                    <td className="px-3 py-2 border border-cream-dark text-muted">{duree}</td>
+                    <td className="px-3 py-2 border border-line">{type}</td>
+                    <td className="px-3 py-2 border border-line text-muted">{duree}</td>
                   </tr>
                 ))}
               </tbody>
@@ -220,10 +220,10 @@ export default function Confidentialite() {
               Pour exercer ces droits, adressez votre demande écrite accompagnée d'une copie de
               votre pièce d'identité à :
             </p>
-            <address className="not-italic bg-cream rounded-lg p-3 text-sm">
+            <address className="not-italic bg-canvas rounded-lg p-3 text-sm">
               <strong>Délégué à la Protection des Données (DPO)</strong><br />
               {COMPANY}<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-primary hover:underline">{DPO_EMAIL}</a>
             </address>
             <p>
               Nous nous engageons à répondre à votre demande dans un délai d'un (1) mois à compter
@@ -260,9 +260,9 @@ export default function Confidentialite() {
 
           <Section title="12. Contact">
             <p>Pour toute question relative à cette politique :</p>
-            <address className="not-italic bg-[#f0f7ff] border border-cream-dark rounded-lg p-4 text-sm">
+            <address className="not-italic bg-[#f0f7ff] border border-line rounded-lg p-4 text-sm">
               <strong>{COMPANY}</strong> — Délégué à la Protection des Données<br />
-              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-burnt font-semibold hover:underline">{DPO_EMAIL}</a>
+              E-mail : <a href={`mailto:${DPO_EMAIL}`} className="text-primary font-semibold hover:underline">{DPO_EMAIL}</a>
             </address>
           </Section>
 
@@ -279,7 +279,7 @@ export default function Confidentialite() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-cream-dark">{title}</h2>
+      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-line">{title}</h2>
       <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
     </section>
   )

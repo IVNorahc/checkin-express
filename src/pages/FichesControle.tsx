@@ -4,6 +4,7 @@ import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock, Camera } from 'lu
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
 import EmptyState from '../components/ui/EmptyState'
 import { supabase } from '../lib/supabase'
+import { palette } from '../design/tokens'
 import { useHotel } from '../contexts/HotelContext'
 import { generateFicheA6, generateFichesGroupees, type FicheParams } from '../utils/generateFicheControle'
 
@@ -76,7 +77,7 @@ function Field({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
       <span className="block text-[10px] text-muted uppercase tracking-wide leading-none mb-0.5">{label}</span>
-      <span className="text-burnt font-medium text-sm truncate block">{value || '—'}</span>
+      <span className="text-primary font-medium text-sm truncate block">{value || '—'}</span>
     </div>
   )
 }
@@ -143,7 +144,7 @@ export default function FichesControle() {
     const pdfWin = window.open('', '_blank')
     if (pdfWin) {
       pdfWin.document.write(
-        '<html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#D9541E">' +
+        '<html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:' + palette.primary + '">' +
         '<p>⏳ Génération du PDF en cours…</p></body></html>'
       )
     }
@@ -234,7 +235,7 @@ export default function FichesControle() {
           <button
             onClick={() => void handlePrintAll()}
             disabled={printing || displayedClients.length === 0}
-            className="flex items-center gap-2 px-6 py-3 bg-burnt text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {printing ? (
               <>
@@ -247,7 +248,7 @@ export default function FichesControle() {
           </button>
           <button
             onClick={() => setShowAll(v => !v)}
-            className="flex items-center gap-2 px-4 py-3 border border-cream-dark bg-white text-muted font-semibold rounded-2xl hover:bg-cream transition-colors text-sm"
+            className="flex items-center gap-2 px-4 py-3 border border-line bg-white text-muted font-semibold rounded-2xl hover:bg-canvas transition-colors text-sm"
           >
             {showAll
               ? <><Eye size={15} /> Voir uniquement les présents</>
@@ -258,19 +259,19 @@ export default function FichesControle() {
         />
 
         {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
-          <div className="mb-4 rounded-xl bg-burnt-light border border-burnt/30 px-4 py-3 text-burnt font-medium text-sm">
+          <div className="mb-4 rounded-xl bg-primary-soft border border-primary/30 px-4 py-3 text-primary font-medium text-sm">
             <span className="inline-flex items-center gap-1.5"><Clock size={14} /> Impression automatique dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''}</span>
           </div>
         )}
 
         {loading && (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-burnt" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         )}
 
         {!loading && displayedClients.length === 0 && (
-          <div className="rounded-2xl border border-cream-dark bg-white">
+          <div className="rounded-2xl border border-line bg-white">
             {clients.length > 0 ? (
               <EmptyState
                 illustration="document"
@@ -292,7 +293,7 @@ export default function FichesControle() {
         {!loading && displayedClients.length > 0 && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {displayedClients.map((c) => (
-              <div key={c.id} className="flex flex-col rounded-2xl border border-cream-dark bg-white px-5 py-4 shadow-sm">
+              <div key={c.id} className="flex flex-col rounded-2xl border border-line bg-white px-5 py-4 shadow-sm">
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="font-bold text-ink text-base leading-tight">
@@ -315,7 +316,7 @@ export default function FichesControle() {
 
                 <button
                   onClick={() => handleViewSingle(c)}
-                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-burnt border border-burnt/40 rounded-xl hover:bg-burnt-light transition-colors"
+                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary border border-primary/40 rounded-xl hover:bg-primary-soft transition-colors"
                 >
                   <FileText size={14} /> Voir la fiche PDF
                 </button>

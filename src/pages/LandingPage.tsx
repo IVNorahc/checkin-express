@@ -55,7 +55,7 @@ function Nav() {
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'bg-white shadow-sm' : 'bg-transparent'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-burnt text-sm font-black text-white" aria-hidden>C</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-black text-white" aria-hidden>C</span>
           <span className="font-bold tracking-tight text-base sm:text-lg hidden sm:block text-ink">
             Check-in Express
           </span>
@@ -63,13 +63,13 @@ function Nav() {
         <div className="flex items-center gap-2 sm:gap-3">
           <a
             href="/login"
-            className="text-sm font-semibold px-3 py-2 rounded-xl text-ink transition-colors hover:text-burnt"
+            className="text-sm font-semibold px-3 py-2 rounded-xl text-ink transition-colors hover:text-primary"
           >
             Se connecter
           </a>
           <a
             href="/register"
-            className="text-sm font-bold px-3 py-2 rounded-xl bg-burnt text-white shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
+            className="text-sm font-bold px-3 py-2 rounded-xl bg-primary text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
           >
             Essai gratuit
           </a>
@@ -83,11 +83,11 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 pt-16 bg-gradient-to-b from-cream to-white">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 sm:px-6 pt-16 bg-gradient-to-b from-canvas to-white">
       {/* décorations discrètes */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -left-32 top-24 h-80 w-80 rounded-full bg-cream-dark opacity-30" />
-        <div className="absolute -right-20 bottom-24 h-64 w-64 rounded-full bg-cream-dark opacity-30" />
+        <div className="absolute -left-32 top-24 h-80 w-80 rounded-full bg-line opacity-30" />
+        <div className="absolute -right-20 bottom-24 h-64 w-64 rounded-full bg-line opacity-30" />
         <DotCluster className="absolute left-[4%] bottom-28 hidden w-16 lg:block" />
         <DotCluster className="absolute right-[46%] top-28 hidden w-14 lg:block" />
       </div>
@@ -98,8 +98,8 @@ function Hero() {
         </div>
 
         <div className="text-center lg:text-left">
-        <div className="inline-flex items-center gap-2 bg-burnt/10 border border-burnt/30 rounded-full px-4 py-1.5 text-burnt text-sm font-semibold mb-6">
-          <span className="w-2 h-2 rounded-full bg-burnt animate-pulse" />
+        <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-primary text-sm font-semibold mb-6">
+          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Essai gratuit 7 jours — sans carte bancaire
         </div>
 
@@ -114,13 +114,13 @@ function Hero() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
           <a
             href="/register"
-            className="px-8 py-4 rounded-xl bg-burnt text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-burnt-dark hover:shadow-xl"
+            className="px-8 py-4 rounded-xl bg-primary text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-primary-dark hover:shadow-xl"
           >
             Commencer l'essai gratuit
           </a>
           <a
             href="/login"
-            className="px-8 py-4 rounded-xl bg-transparent border-2 border-ink text-ink font-semibold text-base sm:text-lg transition-all duration-200 hover:border-burnt hover:text-burnt"
+            className="px-8 py-4 rounded-xl bg-transparent border-2 border-ink text-ink font-semibold text-base sm:text-lg transition-all duration-200 hover:border-primary hover:text-primary"
           >
             Se connecter
           </a>
@@ -156,7 +156,7 @@ function Hero() {
 
 function ProblemSolution() {
   return (
-    <section className="relative overflow-hidden py-20 px-4 bg-cream">
+    <section className="relative overflow-hidden py-20 px-4 bg-canvas">
       <BackgroundDecor variant="b" />
       <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
@@ -262,18 +262,18 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           {features.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-cream-dark bg-white p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-burnt hover:shadow-md"
+              className="rounded-2xl border border-line bg-white p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
             >
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-burnt/10">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
                 <FeatureIcon kind={f.icon} />
               </div>
               <h3 className="font-extrabold text-ink text-lg mb-1">{f.title}</h3>
-              <p className="text-xs font-semibold text-burnt uppercase tracking-wide mb-3">{f.subtitle}</p>
+              <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-3">{f.subtitle}</p>
               <p className="text-sm text-muted mb-5 leading-relaxed">{f.description}</p>
               <ul className="space-y-2 mt-auto">
                 {f.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-2 text-sm text-ink">
-                    <svg className="w-4 h-4 text-burnt shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     {b}
@@ -285,7 +285,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
         </div>
 
         {/* CTA section finale */}
-        <div className="mt-16 text-center rounded-2xl border border-cream-dark bg-cream px-8 py-12">
+        <div className="mt-16 text-center rounded-2xl border border-line bg-canvas px-8 py-12">
           <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mb-3">
             Prêt à transformer vos check-ins ?
           </h3>
@@ -294,7 +294,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           </p>
           <button
             onClick={onDemoClick}
-            className="px-8 py-4 rounded-xl bg-burnt text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-burnt-dark hover:shadow-xl"
+            className="px-8 py-4 rounded-xl bg-primary text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-primary-dark hover:shadow-xl"
           >
             Demander une démo
           </button>
@@ -311,7 +311,7 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
 
 function Pricing() {
   return (
-    <section id="tarifs" className="py-20 px-4 bg-cream scroll-mt-16">
+    <section id="tarifs" className="py-20 px-4 bg-canvas scroll-mt-16">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
@@ -324,7 +324,7 @@ function Pricing() {
 
         <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {/* Starter */}
-          <div className="bg-white rounded-2xl border border-cream-dark p-6 sm:p-8 flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <h3 className="font-extrabold text-ink text-xl mb-1">Starter</h3>
             <p className="text-muted text-sm mb-5">Idéal pour les petits établissements</p>
             <div className="mb-6">
@@ -340,8 +340,8 @@ function Pricing() {
                 'Historique clients',
                 'Support email',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-cream-dark pb-3 last:border-0 last:pb-0">
-                  <svg className="w-4 h-4 text-burnt shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-line pb-3 last:border-0 last:pb-0">
+                  <svg className="w-4 h-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   {item}
@@ -350,16 +350,16 @@ function Pricing() {
             </ul>
             <a
               href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-burnt text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
+              className="block w-full text-center py-3.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
             >
               Démarrer l'essai gratuit
             </a>
           </div>
 
           {/* Business */}
-          <div className="relative bg-white rounded-2xl border-2 border-burnt p-6 sm:p-8 flex flex-col shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
+          <div className="relative bg-white rounded-2xl border-2 border-primary p-6 sm:p-8 flex flex-col shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
             <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="bg-burnt text-white text-xs font-bold px-4 py-1.5 rounded-full shadow">
+              <span className="bg-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow">
                 Plus populaire
               </span>
             </div>
@@ -379,8 +379,8 @@ function Pricing() {
                 'Support prioritaire',
                 'Dashboard statistiques',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-cream-dark pb-3 last:border-0 last:pb-0">
-                  <svg className="w-4 h-4 text-burnt shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-line pb-3 last:border-0 last:pb-0">
+                  <svg className="w-4 h-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   {item}
@@ -389,7 +389,7 @@ function Pricing() {
             </ul>
             <a
               href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-burnt text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
+              className="block w-full text-center py-3.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
             >
               Démarrer l'essai gratuit
             </a>
@@ -413,17 +413,17 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
         <div className="flex flex-col sm:flex-row justify-between gap-8 mb-10">
           <div className="max-w-xs">
             <div className="flex items-center gap-2 mb-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-burnt text-sm font-black text-white" aria-hidden>C</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-black text-white" aria-hidden>C</span>
               <span className="font-bold text-white">Check-in Express</span>
             </div>
             <p className="text-white/60 text-sm leading-relaxed">
               La solution d'enregistrement hôtelier intelligente, conçue pour les hôteliers.
             </p>
             <div className="mt-4 space-y-1">
-              <a href="mailto:perceptasn@gmail.com" className="block text-sm text-white/60 hover:text-burnt transition-colors">
+              <a href="mailto:perceptasn@gmail.com" className="block text-sm text-white/60 hover:text-primary transition-colors">
                 perceptasn@gmail.com
               </a>
-              <a href="https://wa.me/221711279503" className="block text-sm text-white/60 hover:text-burnt transition-colors">
+              <a href="https://wa.me/221711279503" className="block text-sm text-white/60 hover:text-primary transition-colors">
                 WhatsApp : +221 71 127 95 03
               </a>
             </div>
@@ -436,19 +436,19 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
                 <li>
                   <button
                     onClick={onDemoClick}
-                    className="text-sm text-white/60 hover:text-burnt transition-colors bg-transparent border-none cursor-pointer p-0"
+                    className="text-sm text-white/60 hover:text-primary transition-colors bg-transparent border-none cursor-pointer p-0"
                   >
                     Demander une démo
                   </button>
                 </li>
                 <li>
-                  <a href="#tarifs" className="text-sm text-white/60 hover:text-burnt transition-colors">Tarifs</a>
+                  <a href="#tarifs" className="text-sm text-white/60 hover:text-primary transition-colors">Tarifs</a>
                 </li>
                 <li>
-                  <a href="/login" className="text-sm text-white/60 hover:text-burnt transition-colors">Se connecter</a>
+                  <a href="/login" className="text-sm text-white/60 hover:text-primary transition-colors">Se connecter</a>
                 </li>
                 <li>
-                  <a href="/register" className="text-sm text-white/60 hover:text-burnt transition-colors">Créer un compte</a>
+                  <a href="/register" className="text-sm text-white/60 hover:text-primary transition-colors">Créer un compte</a>
                 </li>
               </ul>
             </div>
@@ -462,7 +462,7 @@ function Footer({ onDemoClick }: { onDemoClick: () => void }) {
                   { label: 'Support', href: '/support' },
                 ].map(({ label, href }) => (
                   <li key={label}>
-                    <a href={href} className="text-sm text-white/60 hover:text-burnt transition-colors">{label}</a>
+                    <a href={href} className="text-sm text-white/60 hover:text-primary transition-colors">{label}</a>
                   </li>
                 ))}
               </ul>
@@ -534,15 +534,15 @@ function DemoModal({ onClose }: { onClose: () => void }) {
   }
 
   const inputClass = `
-    w-full px-4 py-3 rounded-xl border border-cream-dark bg-[#FFFFFF]
-    text-ink text-sm focus:outline-none focus:border-burnt
+    w-full px-4 py-3 rounded-xl border border-line bg-[#FFFFFF]
+    text-ink text-sm focus:outline-none focus:border-primary
     placeholder:text-muted transition-colors
   `
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(17,17,17,0.50)', backdropFilter: 'blur(4px)' }}
+      style={{ background: 'rgb(var(--color-ink) / 0.50)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div
@@ -550,7 +550,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         style={{ maxWidth: '540px', maxHeight: '92vh' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-cream-dark" style={{ background: '#D9541E' }}>
+        <div className="flex items-center justify-between px-6 py-5 border-b border-line" style={{ background: 'rgb(var(--color-primary))' }}>
           <div>
             <h2 className="text-xl font-extrabold text-white">Demander une démo</h2>
             <p className="text-white/70 text-sm mt-0.5">Nous vous recontactons sous 24h</p>
@@ -568,7 +568,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
         <div className="overflow-y-auto flex-1 px-6 py-6">
           {success ? (
             <div className="text-center py-8">
-              <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: 'rgba(45,106,79,0.1)' }}>
+              <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: 'rgb(var(--color-success) / 0.1)' }}>
                 <svg className="w-10 h-10 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
@@ -578,7 +578,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 Merci, votre demande est bien enregistrée.<br />
                 Nous vous recontactons sous 24 heures.
               </p>
-              <div className="rounded-xl p-4 text-left mb-6" style={{ background: 'rgba(217,84,30,0.07)', border: '1px solid rgba(217,84,30,0.18)' }}>
+              <div className="rounded-xl p-4 text-left mb-6" style={{ background: 'rgb(var(--color-primary) / 0.07)', border: '1px solid rgb(var(--color-primary) / 0.18)' }}>
                 <p className="text-sm text-ink">
                   💬 Pour aller plus vite :{' '}
                   <a href="https://wa.me/221711279503" className="font-bold underline" target="_blank" rel="noopener noreferrer">
@@ -589,7 +589,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
               <button
                 onClick={onClose}
                 className="px-8 py-3 rounded-xl font-bold text-white text-sm"
-                style={{ background: '#D9541E' }}
+                style={{ background: 'rgb(var(--color-primary))' }}
               >
                 Fermer
               </button>
@@ -598,7 +598,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Nom de l'établissement <span className="text-danger">*</span>
                   </label>
                   <input
@@ -612,7 +612,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Nom et prénom <span className="text-danger">*</span>
                   </label>
                   <input
@@ -626,7 +626,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Fonction
                   </label>
                   <input
@@ -639,7 +639,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Email <span className="text-danger">*</span>
                   </label>
                   <input
@@ -653,7 +653,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Téléphone / WhatsApp <span className="text-danger">*</span>
                   </label>
                   <input
@@ -667,7 +667,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Ville <span className="text-danger">*</span>
                   </label>
                   <input
@@ -681,7 +681,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Nombre de chambres <span className="text-danger">*</span>
                   </label>
                   <select
@@ -700,7 +700,7 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-burnt mb-1.5 uppercase tracking-wide">
+                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
                     Message (optionnel)
                   </label>
                   <textarea
@@ -725,8 +725,8 @@ function DemoModal({ onClose }: { onClose: () => void }) {
                 disabled={isLoading}
                 className="w-full py-4 rounded-xl font-bold text-white text-base transition-opacity"
                 style={{
-                  background: '#D9541E',
-                  boxShadow: '0 4px 16px rgba(17,17,17,0.30)',
+                  background: 'rgb(var(--color-primary))',
+                  boxShadow: '0 4px 16px rgb(var(--color-ink) / 0.30)',
                   opacity: isLoading ? 0.7 : 1,
                   cursor: isLoading ? 'not-allowed' : 'pointer',
                 }}

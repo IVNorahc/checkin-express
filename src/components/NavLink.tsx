@@ -16,8 +16,8 @@ export default function NavLink({ to, icon, label, isActive }: NavLinkProps) {
       href={to}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
         active
-          ? 'bg-burnt text-white shadow-lg'
-          : 'text-ink hover:bg-cream'
+          ? 'bg-primary text-white shadow-lg'
+          : 'text-ink hover:bg-canvas'
       }`}
     >
       <span className="text-xl">{icon}</span>

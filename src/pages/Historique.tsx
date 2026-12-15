@@ -151,7 +151,7 @@ function EditModal({
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-cream-dark sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line sticky top-0 bg-white z-10">
           <div>
             <h2 className="text-lg font-semibold text-ink flex items-center gap-1.5"><Pencil size={14} /> Modifier la fiche</h2>
             <p className="text-xs text-muted mt-0.5">{client.nom} {client.prenoms}</p>
@@ -159,7 +159,7 @@ function EditModal({
           <button
             onClick={onClose}
             disabled={saving}
-            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-cream disabled:opacity-40"
+            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-canvas disabled:opacity-40"
           >
             ✕
           </button>
@@ -190,7 +190,7 @@ function EditModal({
                 value={form[field]}
                 onChange={setField(field)}
                 disabled={saving || success}
-                className="w-full border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors disabled:bg-cream disabled:text-muted focus:ring-2 focus:ring-burnt/20"
+                className="w-full border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors disabled:bg-canvas disabled:text-muted focus:ring-2 focus:ring-primary/20"
               />
             </div>
           ))}
@@ -201,14 +201,14 @@ function EditModal({
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 border border-cream-dark text-muted py-2.5 rounded-xl font-semibold text-sm hover:bg-cream transition-colors disabled:opacity-50"
+            className="flex-1 border border-line text-muted py-2.5 rounded-xl font-semibold text-sm hover:bg-canvas transition-colors disabled:opacity-50"
           >
             Annuler
           </button>
           <button
             onClick={handleSave}
             disabled={saving || success}
-            className="flex-1 bg-burnt text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-burnt-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+            className="flex-1 bg-primary text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-primary-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {saving ? (
               <>
@@ -261,18 +261,18 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         onClick={e => e.stopPropagation()}
       >
         {/* Header modale */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-cream-dark">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <div>
             <h2 className="text-lg font-semibold text-ink">
               {client.nom} {client.prenoms}
             </h2>
             {client.numero_registre && (
-              <p className="text-xs font-mono text-burnt mt-0.5">N° {client.numero_registre}</p>
+              <p className="text-xs font-mono text-primary mt-0.5">N° {client.numero_registre}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-cream"
+            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-canvas"
           >
             ✕
           </button>
@@ -291,7 +291,7 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
         <div className="px-5 pb-5">
           <button
             onClick={onClose}
-            className="w-full bg-burnt text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-burnt-dark"
+            className="w-full bg-primary text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-primary-dark"
           >
             Fermer
           </button>
@@ -475,7 +475,7 @@ export default function Historique() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-burnt mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
           <p className="mt-4 text-muted">Chargement de l'historique...</p>
         </div>
       </div>
@@ -490,7 +490,7 @@ export default function Historique() {
           <p className="text-muted">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 bg-burnt text-white px-4 py-2 rounded-xl hover:bg-burnt-dark"
+            className="mt-4 bg-primary text-white px-4 py-2 rounded-xl hover:bg-primary-dark"
           >
             Réessayer
           </button>
@@ -500,7 +500,7 @@ export default function Historique() {
   }
 
   const emptyState = (
-    <div className="rounded-2xl border border-cream-dark bg-white">
+    <div className="rounded-2xl border border-line bg-white">
       {hasActiveFilters ? (
         <EmptyState
           illustration="list"
@@ -541,7 +541,7 @@ export default function Historique() {
         />
 
         {/* Barre de recherche + filtres */}
-        <div className="bg-white rounded-2xl border border-cream-dark shadow-sm p-4 mb-5 space-y-3">
+        <div className="bg-white rounded-2xl border border-line shadow-sm p-4 mb-5 space-y-3">
           {/* Recherche texte */}
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
@@ -550,7 +550,7 @@ export default function Historique() {
               placeholder="Nom, prénom, chambre, n° document…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-cream-dark rounded-xl pl-9 pr-4 py-2.5 text-sm text-ink bg-white placeholder-muted focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
+              className="w-full border border-line rounded-xl pl-9 pr-4 py-2.5 text-sm text-ink bg-white placeholder-muted focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
             />
             {search && (
               <button
@@ -567,7 +567,7 @@ export default function Historique() {
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value as typeof dateFilter)}
-              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
+              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
             >
               <option value="all">Toutes les dates</option>
               <option value="today">Aujourd'hui</option>
@@ -578,7 +578,7 @@ export default function Historique() {
             <select
               value={nationaliteFilter}
               onChange={(e) => setNationaliteFilter(e.target.value)}
-              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
+              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
             >
               <option value="">Toutes nationalités</option>
               {nationalites.map(n => (
@@ -589,7 +589,7 @@ export default function Historique() {
             <select
               value={chambreFilter}
               onChange={(e) => setChambreFilter(e.target.value)}
-              className="border border-cream-dark rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-burnt transition-colors focus:ring-2 focus:ring-burnt/20"
+              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
             >
               <option value="">Toutes chambres</option>
               {chambres.map(c => (
@@ -609,14 +609,14 @@ export default function Historique() {
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs text-burnt hover:underline font-medium"
+                  className="text-xs text-primary hover:underline font-medium"
                 >
                   Réinitialiser les filtres
                 </button>
               )}
               <button
                 onClick={handleExportCSV}
-                className="text-xs font-semibold bg-burnt text-white px-3 py-1.5 rounded-xl hover:bg-burnt-dark transition-colors"
+                className="text-xs font-semibold bg-primary text-white px-3 py-1.5 rounded-xl hover:bg-primary-dark transition-colors"
               >
                 ↓ CSV
               </button>
@@ -628,7 +628,7 @@ export default function Historique() {
         <div className="hidden md:block">
           {filteredClients.length > 0 ? (
             <table className="w-full bg-white rounded-xl shadow-sm">
-              <thead className="bg-cream">
+              <thead className="bg-canvas">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
                     N° Registre
@@ -659,9 +659,9 @@ export default function Historique() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-cream-dark">
+              <tbody className="divide-y divide-line">
                 {filteredClients.map(client => (
-                  <tr key={client.id} className="hover:bg-cream">
+                  <tr key={client.id} className="hover:bg-canvas">
                     <td className="px-6 py-4 whitespace-nowrap font-mono text-sm text-ink">
                       {client.numero_registre || '—'}
                     </td>
@@ -689,7 +689,7 @@ export default function Historique() {
                           <span className="w-1.5 h-1.5 rounded-full bg-success flex-shrink-0" /> Présent
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted bg-cream border border-cream-dark rounded-full px-2.5 py-1">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted bg-canvas border border-line rounded-full px-2.5 py-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-muted flex-shrink-0" /> Parti
                         </span>
                       )}
@@ -698,13 +698,13 @@ export default function Historique() {
                       <div className="flex items-center gap-3">
                         <button
                           onClick={() => setSelectedClient(client)}
-                          className="text-burnt hover:text-burnt-dark font-medium text-sm"
+                          className="text-primary hover:text-primary-dark font-medium text-sm"
                         >
                           Voir fiche
                         </button>
                         <button
                           onClick={() => setEditingClient(client)}
-                          className="text-muted hover:text-burnt font-medium text-sm inline-flex items-center gap-1"
+                          className="text-muted hover:text-primary font-medium text-sm inline-flex items-center gap-1"
                         >
                           <Pencil size={13} /> Modifier
                         </button>
@@ -712,7 +712,7 @@ export default function Historique() {
                           <button
                             onClick={() => handleCheckout(client.id)}
                             disabled={checkingOut.has(client.id)}
-                            className="text-burnt hover:text-burnt-dark font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
+                            className="text-primary hover:text-primary-dark font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
                           >
                             {checkingOut.has(client.id) ? '…' : <><DoorOpen size={13} /> Départ</>}
                           </button>
@@ -741,13 +741,13 @@ export default function Historique() {
                         🟢 Présent
                       </span>
                     ) : (
-                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-muted bg-cream border border-cream-dark rounded-full px-2 py-0.5">
+                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-muted bg-canvas border border-line rounded-full px-2 py-0.5">
                         ⚫ Parti
                       </span>
                     )}
                   </div>
                   {client.numero_registre && (
-                    <p className="text-xs font-mono text-burnt font-medium mb-3">N° {client.numero_registre}</p>
+                    <p className="text-xs font-mono text-primary font-medium mb-3">N° {client.numero_registre}</p>
                   )}
 
                   <div className="space-y-2 mb-4">
@@ -779,17 +779,17 @@ export default function Historique() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-cream-dark space-y-2">
+                  <div className="pt-3 border-t border-line space-y-2">
                     <div className="flex gap-2">
                       <button
                         onClick={() => setSelectedClient(client)}
-                        className="flex-1 bg-burnt text-white px-4 py-2 rounded-xl hover:bg-burnt-dark text-sm font-medium"
+                        className="flex-1 bg-primary text-white px-4 py-2 rounded-xl hover:bg-primary-dark text-sm font-medium"
                       >
                         Voir fiche
                       </button>
                       <button
                         onClick={() => setEditingClient(client)}
-                        className="flex-1 border border-cream-dark text-ink px-4 py-2 rounded-xl hover:bg-cream text-sm font-medium inline-flex items-center justify-center gap-1"
+                        className="flex-1 border border-line text-ink px-4 py-2 rounded-xl hover:bg-canvas text-sm font-medium inline-flex items-center justify-center gap-1"
                       >
                         <Pencil size={13} /> Modifier
                       </button>
@@ -798,7 +798,7 @@ export default function Historique() {
                       <button
                         onClick={() => handleCheckout(client.id)}
                         disabled={checkingOut.has(client.id)}
-                        className="w-full bg-burnt-light border border-burnt/30 text-burnt px-4 py-2 rounded-xl hover:bg-burnt-light text-sm font-medium disabled:opacity-50 transition-colors"
+                        className="w-full bg-primary-soft border border-primary/30 text-primary px-4 py-2 rounded-xl hover:bg-primary-soft text-sm font-medium disabled:opacity-50 transition-colors"
                       >
                         {checkingOut.has(client.id)
                         ? 'Enregistrement…'

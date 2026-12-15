@@ -51,25 +51,25 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
       return (
         <div style={{
           minHeight: '100vh', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', background: '#F3EEE3', padding: '24px',
+          justifyContent: 'center', background: 'rgb(var(--color-canvas))', padding: '24px',
         }}>
           <div style={{
             maxWidth: '480px', width: '100%', background: '#fff',
             borderRadius: '16px', padding: '40px', textAlign: 'center',
-            boxShadow: '0 4px 24px rgba(17,17,17,0.10)',
-            border: '1px solid #E5DFD5',
+            boxShadow: '0 4px 24px rgb(var(--color-ink) / 0.10)',
+            border: '1px solid rgb(var(--color-line))',
           }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>⚠️</div>
-            <h2 style={{ color: '#111111', fontWeight: 800, marginBottom: '12px' }}>
+            <h2 style={{ color: 'rgb(var(--color-ink))', fontWeight: 800, marginBottom: '12px' }}>
               Une erreur est survenue
             </h2>
-            <p style={{ color: '#6B6560', marginBottom: '24px', lineHeight: 1.6 }}>
+            <p style={{ color: 'rgb(var(--color-muted))', marginBottom: '24px', lineHeight: 1.6 }}>
               L'application a rencontré un problème inattendu. Rechargez la page pour continuer.
             </p>
             {this.state.message && (
               <p style={{
-                color: '#6B6560', fontSize: '12px', fontFamily: 'monospace',
-                background: '#F3EEE3', borderRadius: '8px', padding: '8px 12px',
+                color: 'rgb(var(--color-muted))', fontSize: '12px', fontFamily: 'monospace',
+                background: 'rgb(var(--color-canvas))', borderRadius: '8px', padding: '8px 12px',
                 marginBottom: '24px', wordBreak: 'break-word',
               }}>
                 {this.state.message}
@@ -78,7 +78,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
             <button
               onClick={() => window.location.reload()}
               style={{
-                background: '#D9541E', color: '#fff', border: 'none',
+                background: 'rgb(var(--color-primary))', color: '#fff', border: 'none',
                 borderRadius: '12px', padding: '12px 28px',
                 fontWeight: 700, fontSize: '15px', cursor: 'pointer',
               }}
@@ -100,7 +100,7 @@ function RouteLoadingSpinner() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#F3EEE3",
+      background: "rgb(var(--color-canvas))",
       display: "flex",
       alignItems: "center",
       justifyContent: "center"
@@ -110,15 +110,15 @@ function RouteLoadingSpinner() {
         borderRadius: "20px",
         padding: "48px",
         textAlign: "center",
-        boxShadow: "0 10px 30px rgba(17,17,17,0.08)"
+        boxShadow: "0 10px 30px rgb(var(--color-ink) / 0.08)"
       }}>
         <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏨</div>
-        <h2 style={{ color: "#111111", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
-        <p style={{ color: "#6B6560", margin: "0 0 24px" }}>by Percepta</p>
+        <h2 style={{ color: "rgb(var(--color-ink))", fontWeight: "800", margin: "0 0 8px" }}>Check-in Express</h2>
+        <p style={{ color: "rgb(var(--color-muted))", margin: "0 0 24px" }}>by Percepta</p>
         <div style={{
           width: "40px", height: "40px",
-          border: "4px solid #E5DFD5",
-          borderTop: "4px solid #D9541E",
+          border: "4px solid rgb(var(--color-line))",
+          borderTop: "4px solid rgb(var(--color-primary))",
           borderRadius: "50%",
           animation: "spin 1s linear infinite",
           margin: "0 auto"
@@ -134,7 +134,7 @@ function AdminBackButton() {
   return (
     <div style={{
       background: 'white',
-      borderBottom: '1px solid #E5DFD5',
+      borderBottom: '1px solid rgb(var(--color-line))',
       padding: '10px 16px',
     }}>
       <button
@@ -147,7 +147,7 @@ function AdminBackButton() {
           gap: '6px',
           fontSize: '14px',
           fontWeight: '600',
-          color: '#111111',
+          color: 'rgb(var(--color-ink))',
           cursor: 'pointer',
           padding: '4px 0',
         }}
@@ -218,20 +218,20 @@ function SetupHotelRoute({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div style={{
-        minHeight: "100vh", background: "#F3EEE3",
+        minHeight: "100vh", background: "rgb(var(--color-canvas))",
         display: "flex", alignItems: "center", justifyContent: "center"
       }}>
         <div style={{
           background: "#FFFFFF", borderRadius: "20px",
           padding: "48px", textAlign: "center",
-          boxShadow: "0 10px 30px rgba(17,17,17,0.08)"
+          boxShadow: "0 10px 30px rgb(var(--color-ink) / 0.08)"
         }}>
           <div style={{
             width: "40px", height: "40px",
-            border: "4px solid #E5DFD5", borderTop: "4px solid #D9541E",
+            border: "4px solid rgb(var(--color-line))", borderTop: "4px solid rgb(var(--color-primary))",
             borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto"
           }} />
-          <p style={{ color: "#111111", marginTop: "16px" }}>Vérification...</p>
+          <p style={{ color: "rgb(var(--color-ink))", marginTop: "16px" }}>Vérification...</p>
         </div>
       </div>
     )
@@ -571,7 +571,7 @@ export default function App() {
             bottom: '16px',
             left: '50%',
             transform: 'translateX(-50%)',
-            background: '#D9541E',
+            background: 'rgb(var(--color-primary))',
             color: 'white',
             padding: '12px 20px',
             borderRadius: '12px',
@@ -589,7 +589,7 @@ export default function App() {
               onClick={() => updateServiceWorker(true)}
               style={{
                 background: 'white',
-                color: '#111111',
+                color: 'rgb(var(--color-ink))',
                 border: 'none',
                 borderRadius: '8px',
                 padding: '6px 14px',

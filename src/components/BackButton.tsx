@@ -7,7 +7,7 @@ const BackButton = () => {
     <button
       type="button"
       onClick={() => navigate(-1)}
-      className="flex items-center gap-1 text-burnt font-medium py-2 mb-4"
+      className="flex items-center gap-1 text-primary font-medium py-2 mb-4"
     >
       <ChevronLeft size={20} />
       Retour

@@ -22,7 +22,7 @@ export default function Navigation() {
       {/* ── Mobile fixed bottom tab bar ───────────────────────────────── */}
       <nav
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -4px 16px rgba(17,17,17,0.08)' }}
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -4px 16px rgb(var(--color-ink) / 0.08)' }}
       >
         <div className="flex items-end justify-around px-1 h-16">
           {mobileItems.map((item) => {
@@ -39,11 +39,11 @@ export default function Navigation() {
                   aria-label={item.label}
                 >
                   <div
-                    className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg bg-burnt"
+                    className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg bg-primary"
                   >
                     <item.Icon size={26} className="text-white" strokeWidth={2.5} />
                   </div>
-                  <span className="text-[10px] font-bold text-burnt mt-1">{item.label}</span>
+                  <span className="text-[10px] font-bold text-primary mt-1">{item.label}</span>
                 </button>
               )
             }
@@ -53,7 +53,7 @@ export default function Navigation() {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 className={`flex flex-col items-center justify-center py-2 px-2 min-w-[48px] transition-colors ${
-                  active ? 'text-burnt' : 'text-muted hover:text-ink'
+                  active ? 'text-primary' : 'text-muted hover:text-ink'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -62,7 +62,7 @@ export default function Navigation() {
                   {item.label}
                 </span>
                 {/* Point indicateur sous l'onglet actif */}
-                <span className={`mt-0.5 h-1 w-1 rounded-full ${active ? 'bg-burnt' : 'bg-transparent'}`} aria-hidden />
+                <span className={`mt-0.5 h-1 w-1 rounded-full ${active ? 'bg-primary' : 'bg-transparent'}`} aria-hidden />
               </button>
             )
           })}

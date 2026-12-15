@@ -67,11 +67,11 @@ export default function Register() {
 
   const inputStyle: React.CSSProperties = {
     background: '#FFFFFF',
-    border: '1.5px solid #E5DFD5',
+    border: '1.5px solid rgb(var(--color-line))',
     borderRadius: '12px',
     padding: '12px 16px',
     fontSize: '15px',
-    color: '#111111',
+    color: 'rgb(var(--color-ink))',
     width: '100%',
     boxSizing: 'border-box',
     outline: 'none',
@@ -93,8 +93,8 @@ export default function Register() {
             width: '100%',
             margin: '16px',
             maxWidth: '420px',
-            boxShadow: '0 10px 30px rgba(17,17,17,0.08)',
-            border: '1px solid #E5DFD5',
+            boxShadow: '0 10px 30px rgb(var(--color-ink) / 0.08)',
+            border: '1px solid rgb(var(--color-line))',
           }}
           className="sm:p-8 sm:mx-auto sm:max-w-md"
         >
@@ -118,27 +118,27 @@ export default function Register() {
             >
               <div style={{
                 width: '80px', height: '80px',
-                backgroundColor: 'rgba(45,106,79,0.1)',
+                backgroundColor: 'rgb(var(--color-success) / 0.1)',
                 borderRadius: '50%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 margin: '0 auto 24px',
               }}>
-                <svg style={{ width: '40px', height: '40px', color: '#2D6A4F' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg style={{ width: '40px', height: '40px', color: 'rgb(var(--color-success))' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h2 style={{ color: '#111111', fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
+              <h2 style={{ color: 'rgb(var(--color-ink))', fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
                 Email de confirmation envoyé !
               </h2>
-              <p style={{ color: '#6B6560', fontSize: '16px', marginBottom: '24px', lineHeight: '1.5' }}>
+              <p style={{ color: 'rgb(var(--color-muted))', fontSize: '16px', marginBottom: '24px', lineHeight: '1.5' }}>
                 Un email de confirmation a été envoyé à <strong>{email}</strong>.<br />
                 Cliquez sur le lien pour activer votre compte et démarrer votre essai gratuit de 7 jours.
               </p>
               <div style={{
-                background: 'rgba(217,84,30,0.1)', border: '1px solid rgba(217,84,30,0.2)',
+                background: 'rgb(var(--color-primary) / 0.1)', border: '1px solid rgb(var(--color-primary) / 0.2)',
                 borderRadius: '12px', padding: '16px', marginBottom: '24px',
               }}>
-                <p style={{ color: '#111111', fontSize: '14px', margin: 0, textAlign: 'left' }}>
+                <p style={{ color: 'rgb(var(--color-ink))', fontSize: '14px', margin: 0, textAlign: 'left' }}>
                   📧 Vérifiez votre boîte de réception<br />
                   ⏰ Le lien est valable 24 heures<br />
                   🔄 Pensez à vérifier vos spams
@@ -149,9 +149,9 @@ export default function Register() {
                 whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
                 whileTap={{ scale: 0.97 }}
                 style={{
-                  background: '#D9541E',
+                  background: 'rgb(var(--color-primary))',
                   color: 'white', borderRadius: '12px', padding: '14px 24px',
-                  fontWeight: '700', boxShadow: '0 4px 14px rgba(217,84,30,0.25)',
+                  fontWeight: '700', boxShadow: '0 4px 14px rgb(var(--color-primary) / 0.25)',
                   border: 'none', fontSize: '15px', cursor: 'pointer', width: '100%',
                 }}
               >
@@ -161,13 +161,13 @@ export default function Register() {
           ) : (
             <>
               <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-                <h1 style={{ color: '#111111', fontSize: '26px', fontWeight: '800', margin: '0 0 4px' }}>
+                <h1 style={{ color: 'rgb(var(--color-ink))', fontSize: '26px', fontWeight: '800', margin: '0 0 4px' }}>
                   Check-in Express
                 </h1>
-                <p style={{ color: '#D9541E', fontSize: '14px', margin: 0, fontWeight: '500' }}>
+                <p style={{ color: 'rgb(var(--color-primary))', fontSize: '14px', margin: 0, fontWeight: '500' }}>
                   Créer votre compte
                 </p>
-                <p style={{ color: '#6B6560', fontSize: '13px', margin: '8px 0 0' }}>
+                <p style={{ color: 'rgb(var(--color-muted))', fontSize: '13px', margin: '8px 0 0' }}>
                   Essai gratuit 7 jours · Sans carte bancaire
                 </p>
               </div>
@@ -181,8 +181,8 @@ export default function Register() {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = '#D9541E' }}
-                    onBlur={(e) => { e.target.style.borderColor = '#E5DFD5' }}
+                    onFocus={(e) => { e.target.style.borderColor = 'rgb(var(--color-primary))' }}
+                    onBlur={(e) => { e.target.style.borderColor = 'rgb(var(--color-line))' }}
                   />
                 </motion.div>
 
@@ -194,8 +194,8 @@ export default function Register() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = '#D9541E' }}
-                    onBlur={(e) => { e.target.style.borderColor = '#E5DFD5' }}
+                    onFocus={(e) => { e.target.style.borderColor = 'rgb(var(--color-primary))' }}
+                    onBlur={(e) => { e.target.style.borderColor = 'rgb(var(--color-line))' }}
                   />
                 </motion.div>
 
@@ -207,8 +207,8 @@ export default function Register() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     style={inputStyle}
-                    onFocus={(e) => { e.target.style.borderColor = '#D9541E' }}
-                    onBlur={(e) => { e.target.style.borderColor = '#E5DFD5' }}
+                    onFocus={(e) => { e.target.style.borderColor = 'rgb(var(--color-primary))' }}
+                    onBlur={(e) => { e.target.style.borderColor = 'rgb(var(--color-line))' }}
                   />
                 </motion.div>
 
@@ -216,8 +216,8 @@ export default function Register() {
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: 0.25, ease: 'easeOut' }}
                   style={{
                     marginBottom: '16px', padding: '12px 14px',
-                    background: acceptedTerms ? 'rgba(45,106,79,0.06)' : '#FFFFFF',
-                    border: `1.5px solid ${acceptedTerms ? 'rgba(45,106,79,0.3)' : '#E5DFD5'}`,
+                    background: acceptedTerms ? 'rgb(var(--color-success) / 0.06)' : '#FFFFFF',
+                    border: `1.5px solid ${acceptedTerms ? 'rgb(var(--color-success) / 0.3)' : 'rgb(var(--color-line))'}`,
                     borderRadius: '12px',
                   }}
                 >
@@ -226,13 +226,13 @@ export default function Register() {
                       type="checkbox"
                       checked={acceptedTerms}
                       onChange={(e) => setAcceptedTerms(e.target.checked)}
-                      style={{ marginTop: '2px', width: '16px', height: '16px', accentColor: '#D9541E', flexShrink: 0, cursor: 'pointer' }}
+                      style={{ marginTop: '2px', width: '16px', height: '16px', accentColor: 'rgb(var(--color-primary))', flexShrink: 0, cursor: 'pointer' }}
                     />
-                    <span style={{ fontSize: '13px', color: '#111111', lineHeight: '1.4' }}>
+                    <span style={{ fontSize: '13px', color: 'rgb(var(--color-ink))', lineHeight: '1.4' }}>
                       J'ai lu et j'accepte les{' '}
-                      <a href="/cgu" target="_blank" rel="noopener noreferrer" style={{ color: '#111111', fontWeight: '600', textDecoration: 'underline' }} onClick={(e) => e.stopPropagation()}>CGU</a>
+                      <a href="/cgu" target="_blank" rel="noopener noreferrer" style={{ color: 'rgb(var(--color-ink))', fontWeight: '600', textDecoration: 'underline' }} onClick={(e) => e.stopPropagation()}>CGU</a>
                       {' '}et la{' '}
-                      <a href="/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: '#111111', fontWeight: '600', textDecoration: 'underline' }} onClick={(e) => e.stopPropagation()}>Politique de Confidentialité</a>.
+                      <a href="/confidentialite" target="_blank" rel="noopener noreferrer" style={{ color: 'rgb(var(--color-ink))', fontWeight: '600', textDecoration: 'underline' }} onClick={(e) => e.stopPropagation()}>Politique de Confidentialité</a>.
                     </span>
                   </label>
                 </motion.div>
@@ -244,10 +244,10 @@ export default function Register() {
                     whileHover={!isLoading && acceptedTerms ? { scale: 1.03, transition: { duration: 0.12 } } : {}}
                     whileTap={!isLoading && acceptedTerms ? { scale: 0.97 } : {}}
                     style={{
-                      background: (!acceptedTerms || isLoading) ? '#6B6560' : '#D9541E',
+                      background: (!acceptedTerms || isLoading) ? 'rgb(var(--color-muted))' : 'rgb(var(--color-primary))',
                       color: 'white', borderRadius: '12px', padding: '14px',
                       fontWeight: '700',
-                      boxShadow: (!acceptedTerms || isLoading) ? 'none' : '0 4px 14px rgba(217,84,30,0.25)',
+                      boxShadow: (!acceptedTerms || isLoading) ? 'none' : '0 4px 14px rgb(var(--color-primary) / 0.25)',
                       width: '100%', border: 'none', fontSize: '15px',
                       cursor: (!acceptedTerms || isLoading) ? 'not-allowed' : 'pointer',
                     }}
@@ -267,28 +267,28 @@ export default function Register() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.15 }}
-                  style={{ marginTop: '12px', fontSize: '14px', textAlign: 'center', color: feedback.type === 'success' ? '#2D6A4F' : '#C1121F' }}
+                  style={{ marginTop: '12px', fontSize: '14px', textAlign: 'center', color: feedback.type === 'success' ? 'rgb(var(--color-success))' : 'rgb(var(--color-danger))' }}
                 >
                   {feedback.text}
                 </motion.p>
               )}
 
               <div style={{
-                background: 'rgba(45,106,79,0.08)', border: '1px solid rgba(45,106,79,0.2)',
+                background: 'rgb(var(--color-success) / 0.08)', border: '1px solid rgb(var(--color-success) / 0.2)',
                 borderRadius: '12px', padding: '10px 16px', marginTop: '16px', textAlign: 'center',
               }}>
-                <p style={{ color: '#2D6A4F', fontSize: '12px', margin: 0 }}>
+                <p style={{ color: 'rgb(var(--color-success))', fontSize: '12px', margin: 0 }}>
                   ✅ 7 jours d'essai gratuit &nbsp;·&nbsp; ✅ Aucune carte requise &nbsp;·&nbsp; ✅ Annulation à tout moment
                 </p>
               </div>
             </>
           )}
 
-          <div style={{ textAlign: 'center', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E5DFD5' }}>
+          <div style={{ textAlign: 'center', marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgb(var(--color-line))' }}>
             <button
               type="button"
               onClick={() => navigate('/login')}
-              style={{ background: 'none', border: 'none', color: '#D9541E', fontWeight: '600', fontSize: '14px', cursor: 'pointer' }}
+              style={{ background: 'none', border: 'none', color: 'rgb(var(--color-primary))', fontWeight: '600', fontSize: '14px', cursor: 'pointer' }}
             >
               Déjà un compte ? Se connecter
             </button>

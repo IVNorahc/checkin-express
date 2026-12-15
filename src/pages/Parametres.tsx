@@ -67,7 +67,7 @@ function Field({
         onChange={onChange}
         required={required}
         placeholder={placeholder}
-        className="w-full border border-cream-dark rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-burnt/20 focus:border-transparent outline-none transition"
+        className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none transition"
       />
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
@@ -76,8 +76,8 @@ function Field({
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-cream-dark bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="mb-5 border-b border-cream-dark pb-3 text-lg font-semibold text-ink">{title}</h2>
+    <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="mb-5 border-b border-line pb-3 text-lg font-semibold text-ink">{title}</h2>
       {children}
     </div>
   )
@@ -478,7 +478,7 @@ export default function Parametres() {
     const expired = s === 'expired'
       || (s === 'trial' && (!trial_end || new Date(trial_end) <= new Date()))
     const isTrial = !expired && s === 'trial'
-    const color = expired ? 'bg-danger/10 text-danger' : isTrial ? 'bg-burnt-light text-burnt-dark' : 'bg-success/10 text-success'
+    const color = expired ? 'bg-danger/10 text-danger' : isTrial ? 'bg-primary-soft text-primary-dark' : 'bg-success/10 text-success'
     const label = expired ? 'Expiré'
       : isTrial ? 'Essai gratuit'
       : s === 'starter' ? 'Starter'
@@ -498,8 +498,8 @@ export default function Parametres() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-burnt" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
       </div>
     )
   }
@@ -540,7 +540,7 @@ export default function Parametres() {
               hint="Optionnel" span />
 
             {/* ── 3. Informations légales (dans le même formulaire) ──────────── */}
-            <div className="pt-4 border-t border-cream-dark">
+            <div className="pt-4 border-t border-line">
               <p className="text-sm font-medium text-ink mb-3">Informations légales</p>
               <FieldRow>
                 <Field label="N° registre de commerce" name="numero_registre"
@@ -556,7 +556,7 @@ export default function Parametres() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 bg-burnt hover:bg-burnt-dark disabled:bg-cream-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                className="px-6 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 {saving ? 'Enregistrement…' : 'Enregistrer'}
               </button>
@@ -568,7 +568,7 @@ export default function Parametres() {
         <SectionCard title="Logo de l'hôtel">
           <div className="flex items-start gap-5">
             {/* Prévisualisation */}
-            <div className="shrink-0 w-24 h-24 rounded-xl border border-cream-dark bg-cream flex items-center justify-center overflow-hidden">
+            <div className="shrink-0 w-24 h-24 rounded-xl border border-line bg-canvas flex items-center justify-center overflow-hidden">
               {hotel?.logo_url ? (
                 <img
                   src={`${hotel.logo_url}?cb=${logoCacheBust}`}
@@ -587,11 +587,11 @@ export default function Parametres() {
               </p>
               <label className={`inline-flex items-center gap-2 cursor-pointer px-4 py-2 rounded-xl text-sm font-medium transition-colors border ${
                 logoUploading
-                  ? 'opacity-50 pointer-events-none bg-cream border-cream-dark text-muted'
-                  : 'bg-white hover:bg-cream border-cream-dark text-ink'
+                  ? 'opacity-50 pointer-events-none bg-canvas border-line text-muted'
+                  : 'bg-white hover:bg-canvas border-line text-ink'
               }`}>
                 {logoUploading ? (
-                  <><div className="w-4 h-4 border-2 border-cream-dark border-t-transparent rounded-full animate-spin" />Téléchargement…</>
+                  <><div className="w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />Téléchargement…</>
                 ) : (
                   <>{hotel?.logo_url ? '🔄 Changer le logo' : '📤 Choisir un logo'}</>
                 )}
@@ -616,7 +616,7 @@ export default function Parametres() {
               <label className="block text-sm font-medium text-ink mb-1">Adresse email</label>
               <input
                 type="email" value={userEmail} disabled
-                className="w-full border border-cream-dark rounded-xl px-3 py-2 text-sm bg-cream text-muted cursor-not-allowed"
+                className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-canvas text-muted cursor-not-allowed"
               />
               <p className="mt-1 text-xs text-muted">Non modifiable</p>
             </div>
@@ -655,7 +655,7 @@ export default function Parametres() {
               <button
                 type="button"
                 onClick={() => void handleStartEnroll()}
-                className="w-full px-4 py-2.5 bg-burnt hover:bg-burnt-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                className="w-full px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 Activer la double authentification
               </button>
@@ -668,12 +668,12 @@ export default function Parametres() {
                   <p className="text-sm text-muted mb-3">
                     Scannez ce QR code avec <strong>Google Authenticator</strong> ou <strong>Authy</strong>, puis entrez le code généré ci-dessous.
                   </p>
-                  <div className="inline-block border border-cream-dark rounded-2xl p-3 bg-white shadow-sm">
+                  <div className="inline-block border border-line rounded-2xl p-3 bg-white shadow-sm">
                     <img src={enrollData.qr_code} alt="QR Code 2FA" className="w-48 h-48 mx-auto" />
                   </div>
                   <details className="mt-3 text-left">
                     <summary className="text-xs text-muted cursor-pointer hover:text-muted text-center">Afficher le code secret (saisie manuelle)</summary>
-                    <p className="mt-1.5 font-mono text-xs text-muted bg-cream border border-cream-dark rounded-xl px-3 py-2 break-all select-all">{enrollData.secret}</p>
+                    <p className="mt-1.5 font-mono text-xs text-muted bg-canvas border border-line rounded-xl px-3 py-2 break-all select-all">{enrollData.secret}</p>
                   </details>
                 </div>
                 <form onSubmit={e => void handleVerifyEnroll(e)} className="space-y-3">
@@ -688,21 +688,21 @@ export default function Parametres() {
                       value={mfaCode}
                       onChange={e => setMfaCode(e.target.value.replace(/\D/g, ''))}
                       autoFocus
-                      className="w-full border border-cream-dark rounded-xl px-3 py-3 text-center text-2xl font-mono tracking-widest bg-white text-ink focus:ring-2 focus:ring-burnt/20 focus:border-transparent outline-none transition"
+                      className="w-full border border-line rounded-xl px-3 py-3 text-center text-2xl font-mono tracking-widest bg-white text-ink focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none transition"
                     />
                   </div>
                   <div className="flex gap-3">
                     <button
                       type="button"
                       onClick={() => { setMfaEnrolling(false); setEnrollData(null); setMfaCode(''); setMfaError(null) }}
-                      className="flex-1 px-4 py-2.5 border border-cream-dark text-muted text-sm font-medium rounded-xl hover:bg-cream transition-colors"
+                      className="flex-1 px-4 py-2.5 border border-line text-muted text-sm font-medium rounded-xl hover:bg-canvas transition-colors"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
                       disabled={mfaVerifying || mfaCode.length !== 6}
-                      className="flex-1 px-4 py-2.5 bg-burnt hover:bg-burnt-dark disabled:bg-cream-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                      className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
                     >
                       {mfaVerifying ? 'Vérification…' : 'Confirmer'}
                     </button>
@@ -743,7 +743,7 @@ export default function Parametres() {
                   placeholder="Marie Diop"
                   value={inviteNom}
                   onChange={e => setInviteNom(e.target.value)}
-                  className="w-full border border-cream-dark rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-burnt/20 focus:border-transparent outline-none"
+                  className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
                 />
               </div>
               <div>
@@ -753,7 +753,7 @@ export default function Parametres() {
                   placeholder="marie@monhotel.sn"
                   value={inviteEmail}
                   onChange={e => setInviteEmail(e.target.value)}
-                  className="w-full border border-cream-dark rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-burnt/20 focus:border-transparent outline-none"
+                  className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
                 />
               </div>
             </div>
@@ -761,7 +761,7 @@ export default function Parametres() {
               <button
                 type="submit"
                 disabled={inviting}
-                className="px-5 py-2 bg-burnt hover:bg-burnt-dark disabled:bg-cream-dark text-white text-sm font-semibold rounded-xl transition-colors"
+                className="px-5 py-2 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
               >
                 {inviting ? 'Envoi…' : '+ Inviter un employé'}
               </button>
@@ -771,12 +771,12 @@ export default function Parametres() {
           {/* Employee list */}
           {empLoading ? (
             <div className="flex justify-center py-4">
-              <div className="w-5 h-5 border-2 border-cream-dark border-t-burnt rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-line border-t-primary rounded-full animate-spin" />
             </div>
           ) : employees.length === 0 ? (
             <p className="text-sm text-muted text-center py-3">Aucun employé pour le moment.</p>
           ) : (
-            <ul className="divide-y divide-cream-dark">
+            <ul className="divide-y divide-line">
               {employees.map(emp => (
                 <li key={emp.id} className="flex items-center justify-between py-3 gap-3">
                   <div className="min-w-0">
@@ -785,7 +785,7 @@ export default function Parametres() {
                     <span className={`inline-flex items-center mt-0.5 px-2 py-0.5 rounded-full text-xs font-medium ${
                       emp.status === 'active'   ? 'bg-success/10 text-success' :
                       emp.status === 'pending'  ? 'bg-yellow-100 text-yellow-700' :
-                                                  'bg-cream text-muted'
+                                                  'bg-canvas text-muted'
                     }`}>
                       {emp.status === 'active' ? 'Actif' : emp.status === 'pending' ? 'Invitation envoyée' : 'Inactif'}
                     </span>
@@ -796,7 +796,7 @@ export default function Parametres() {
                         onClick={() => handleToggleEmployee(emp)}
                         className={`text-xs px-3 py-1.5 rounded-xl font-medium border transition-colors ${
                           emp.status === 'active'
-                            ? 'border-burnt/30 text-burnt hover:bg-burnt-light'
+                            ? 'border-primary/30 text-primary hover:bg-primary-soft'
                             : 'border-success/30 text-success hover:bg-success/10'
                         }`}
                       >
@@ -826,14 +826,14 @@ export default function Parametres() {
             {hotel && ['trial', 'expired'].includes(hotel.subscription_status) ? (
               <a
                 href="/subscribe"
-                className="px-5 py-2 bg-burnt hover:bg-burnt-dark text-white text-sm font-medium rounded-xl transition-colors"
+                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-xl transition-colors"
               >
                 Passer à l'abonnement
               </a>
             ) : (
               <a
                 href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
-                className="px-5 py-2 bg-burnt hover:bg-burnt-dark text-white text-sm font-medium rounded-xl transition-colors"
+                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-xl transition-colors"
               >
                 Nous contacter
               </a>
@@ -845,12 +845,12 @@ export default function Parametres() {
         <SectionCard title="Connexions récentes">
           {logsLoading ? (
             <div className="flex justify-center py-4">
-              <div className="w-5 h-5 border-2 border-cream-dark border-t-burnt rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-line border-t-primary rounded-full animate-spin" />
             </div>
           ) : loginLogs.length === 0 ? (
             <p className="text-sm text-muted text-center py-3">Aucune connexion enregistrée.</p>
           ) : (
-            <ul className="divide-y divide-cream-dark">
+            <ul className="divide-y divide-line">
               {loginLogs.map((log, idx) => {
                 const deviceIcon = log.device === 'mobile' ? '📱' : '💻'
                 const browserIcon =
@@ -887,15 +887,15 @@ export default function Parametres() {
 
         {/* Footer légal */}
         <footer className="pt-2 pb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted">
-          <a href="/cgu" target="_blank" rel="noopener noreferrer" className="hover:text-burnt transition-colors">
+          <a href="/cgu" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
             CGU
           </a>
           <span>·</span>
-          <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="hover:text-burnt transition-colors">
+          <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
             Politique de confidentialité
           </a>
           <span>·</span>
-          <a href="mailto:perceptasn@gmail.com" className="hover:text-burnt transition-colors">
+          <a href="mailto:perceptasn@gmail.com" className="hover:text-primary transition-colors">
             perceptasn@gmail.com
           </a>
         </footer>

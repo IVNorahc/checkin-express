@@ -1,53 +1,101 @@
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Theme variables ───────────────────────────────────────────── */
-:root {
-  --bg-page:      #F3EEE3;
-  --bg-card:      #FFFFFF;
-  --bg-card-solid: #FFFFFF;
-  --bg-section:   #F3EEE3;
-  --bg-input:     #FFFFFF;
-  --border-card:  #E5DFD5;
-  --border-input: #E5DFD5;
-  --text-primary: #111111;
-  --text-secondary: #6B6560;
-  --text-muted:   #6B6560;
-  --overlay-bg:   #F3EEE3;
-  --shadow-card:  0 20px 60px rgba(17, 17, 17, 0.10);
-}
-
-
+/* ── Base ─────────────────────────────────────────────────────────────────── */
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: rgb(var(--color-canvas));
+    color: rgb(var(--color-ink));
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Hiérarchie des titres : police d'affichage, approche resserrée.
+     Les classes utilitaires (text-*, font-*) restent prioritaires. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: rgb(var(--color-ink));
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(var(--color-primary) / 0.18);
+    color: rgb(var(--color-ink));
+  }
+
+  /* Focus clavier visible partout, invisible à la souris */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary) / 0.55);
+    outline-offset: 2px;
+  }
+
+  /* Placeholder homogène pour les champs non migrés */
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--color-subtle));
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: rgb(var(--color-primary));
   }
 }
 
-/* Écrans d'authentification (login, inscription, configuration) : fond crème uni */
+/* ── Utilitaires de marque ────────────────────────────────────────────────── */
+@layer utilities {
+  /* Dégradé de marque, pour CTA et accents */
+  .bg-brand-gradient {
+    background-image: linear-gradient(135deg, rgb(var(--color-primary-light)) 0%, rgb(var(--color-primary)) 55%, rgb(var(--color-primary-dark)) 100%);
+  }
+
+  .text-brand-gradient {
+    background-image: linear-gradient(120deg, rgb(var(--color-primary-light)), rgb(var(--color-primary-dark)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Squelette de chargement */
+  .skeleton {
+    background-image: linear-gradient(90deg, rgb(var(--color-surface-muted)) 0%, rgb(var(--color-line)) 50%, rgb(var(--color-surface-muted)) 100%);
+    background-size: 200% 100%;
+  }
+}
+
+/* ── Écrans d'authentification (login, inscription, configuration) ───────── */
 .bg-hotel {
-  background-color: #F3EEE3;
+  background:
+    radial-gradient(48rem 32rem at 8% -8%, rgb(var(--color-primary-light) / 0.14), transparent 60%),
+    radial-gradient(40rem 28rem at 105% 108%, rgb(var(--color-primary) / 0.12), transparent 60%),
+    rgb(var(--color-canvas));
 }
 
 .bg-overlay {
-  background: #F3EEE3;
+  background: transparent;
 }
 
-
+/* ── Animations historiques (utilisées par App, Scan, Confirm) ──────────── */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
 @keyframes pulse-border {
-  0% { box-shadow: 0 0 0 0 rgba(217,84,30,0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(217,84,30,0); }
-  100% { box-shadow: 0 0 0 0 rgba(217,84,30,0); }
+  0% { box-shadow: 0 0 0 0 rgb(var(--color-primary) / 0.4); }
+  70% { box-shadow: 0 0 0 10px rgb(var(--color-primary) / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--color-primary) / 0); }
 }
 
 @keyframes scan-line {
@@ -55,32 +103,47 @@
   100% { top: 100%; }
 }
 
-.page-transition {
-  animation: fadeIn 0.3s ease-in-out;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fadeIn {
-  from { 
-    opacity: 0; 
-    transform: translateY(8px); 
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+.page-transition {
+  animation: fadeIn var(--duration-slow) var(--ease-smooth);
 }
 
 .btn-primary {
-  transition: all 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-smooth), box-shadow var(--duration-base) var(--ease-smooth);
   transform: translateY(0);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px 
-    rgba(217,84,30,0.35) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-primary) !important;
 }
 
 .btn-primary:active {
   transform: translateY(0);
+}
+
+/* ── Accessibilité : mouvement réduit ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Les animations décoratives s'arrêtent ; les spinners restent actifs. */
+  .animate-float,
+  .animate-bounce,
+  .animate-pulse,
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-scale-in,
+  .animate-shimmer,
+  .page-transition {
+    animation: none !important;
+  }
 }

@@ -38,7 +38,7 @@ function useOnline() {
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-burnt text-sm font-black text-white">C</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-black text-white">C</span>
       <span className="text-base font-bold tracking-tight text-white">Check-in Express</span>
     </div>
   )
@@ -65,7 +65,7 @@ function SidebarContent({ onNavigate, onLogout }: { onNavigate: () => void; onLo
               aria-current={active ? 'page' : undefined}
               className={`flex w-full items-center gap-3 rounded-r-xl border-l-[3px] px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                 active
-                  ? 'border-burnt bg-white/5 text-white'
+                  ? 'border-primary bg-white/5 text-white'
                   : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -78,8 +78,8 @@ function SidebarContent({ onNavigate, onLogout }: { onNavigate: () => void; onLo
 
       <div className="space-y-3 border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-burnt/20">
-            <Building2 size={18} className="text-burnt" aria-hidden />
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary/20">
+            <Building2 size={18} className="text-primary" aria-hidden />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{hotelName || 'Mon établissement'}</p>
@@ -115,7 +115,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const askLogout = () => { setDrawerOpen(false); setShowLogout(true) }
 
   return (
-    <div className="min-h-screen w-full bg-cream text-ink">
+    <div className="min-h-screen w-full bg-canvas text-ink">
       {showLogout && <LogoutConfirmModal onConfirm={() => void signOut()} onCancel={() => setShowLogout(false)} />}
 
       {/* ── Desktop : barre latérale fixe 240px ─────────────────────────── */}

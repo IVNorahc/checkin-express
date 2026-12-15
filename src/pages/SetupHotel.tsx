@@ -117,8 +117,8 @@ export default function SetupHotel() {
           width: "100%",
           margin: "16px",
           maxWidth: "480px",
-          boxShadow: "0 10px 30px rgba(17,17,17,0.08)",
-          border: "1px solid #E5DFD5"
+          boxShadow: "0 10px 30px rgb(var(--color-ink) / 0.08)",
+          border: "1px solid rgb(var(--color-line))"
         }} className="sm:p-8 sm:mx-auto sm:max-w-md">
           <BackButton />
 
@@ -132,13 +132,13 @@ export default function SetupHotel() {
           </div>
 
           <div style={{textAlign:"center", marginBottom:"32px"}}>
-            <h1 style={{color:"#111111", fontSize:"26px", fontWeight:"800", margin:"0 0 4px"}}>
+            <h1 style={{color:"rgb(var(--color-ink))", fontSize:"26px", fontWeight:"800", margin:"0 0 4px"}}>
               Configurez votre hôtel
             </h1>
-            <p style={{color:"#D9541E", fontSize:"16px", margin:0, fontWeight:"500"}}>
+            <p style={{color:"rgb(var(--color-primary))", fontSize:"16px", margin:0, fontWeight:"500"}}>
               Complétez vos informations pour commencer
             </p>
-            <p style={{color:"#6B6560", fontSize:"13px", margin:"8px 0 0"}}>
+            <p style={{color:"rgb(var(--color-muted))", fontSize:"13px", margin:"8px 0 0"}}>
               Essai gratuit 7 jours · 50 scans · Sans carte bancaire
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function SetupHotel() {
             <div style={{marginBottom:"20px"}}>
               <label style={{
                 display: "block",
-                color: "#111111",
+                color: "rgb(var(--color-ink))",
                 fontSize: "14px",
                 fontWeight: "600",
                 marginBottom: "8px"
@@ -162,20 +162,20 @@ export default function SetupHotel() {
                 required
                 style={{
                   background: "#FFFFFF",
-                  border: "1.5px solid #E5DFD5",
+                  border: "1.5px solid rgb(var(--color-line))",
                   borderRadius: "12px",
                   padding: "12px 16px",
                   fontSize: "15px",
-                  color: "#111111",
+                  color: "rgb(var(--color-ink))",
                   width: "100%",
                   boxSizing: "border-box",
                   outline: "none"
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#D9541E"
+                  e.target.style.borderColor = "rgb(var(--color-primary))"
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#E5DFD5"
+                  e.target.style.borderColor = "rgb(var(--color-line))"
                 }}
               />
             </div>
@@ -183,7 +183,7 @@ export default function SetupHotel() {
             <div style={{marginBottom:"20px"}}>
               <label style={{
                 display: "block",
-                color: "#111111",
+                color: "rgb(var(--color-ink))",
                 fontSize: "14px",
                 fontWeight: "600",
                 marginBottom: "8px"
@@ -198,20 +198,20 @@ export default function SetupHotel() {
                 required
                 style={{
                   background: "#FFFFFF",
-                  border: "1.5px solid #E5DFD5",
+                  border: "1.5px solid rgb(var(--color-line))",
                   borderRadius: "12px",
                   padding: "12px 16px",
                   fontSize: "15px",
-                  color: "#111111",
+                  color: "rgb(var(--color-ink))",
                   width: "100%",
                   boxSizing: "border-box",
                   outline: "none"
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#D9541E"
+                  e.target.style.borderColor = "rgb(var(--color-primary))"
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#E5DFD5"
+                  e.target.style.borderColor = "rgb(var(--color-line))"
                 }}
               />
             </div>
@@ -219,7 +219,7 @@ export default function SetupHotel() {
             <div style={{marginBottom:"20px"}}>
               <label style={{
                 display: "block",
-                color: "#111111",
+                color: "rgb(var(--color-ink))",
                 fontSize: "14px",
                 fontWeight: "600",
                 marginBottom: "8px"
@@ -233,20 +233,20 @@ export default function SetupHotel() {
                 onChange={(e) => setAddress(e.target.value)}
                 style={{
                   background: "#FFFFFF",
-                  border: "1.5px solid #E5DFD5",
+                  border: "1.5px solid rgb(var(--color-line))",
                   borderRadius: "12px",
                   padding: "12px 16px",
                   fontSize: "15px",
-                  color: "#111111",
+                  color: "rgb(var(--color-ink))",
                   width: "100%",
                   boxSizing: "border-box",
                   outline: "none"
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#D9541E"
+                  e.target.style.borderColor = "rgb(var(--color-primary))"
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#E5DFD5"
+                  e.target.style.borderColor = "rgb(var(--color-line))"
                 }}
               />
             </div>
@@ -254,7 +254,7 @@ export default function SetupHotel() {
             <div style={{marginBottom:"20px"}}>
               <label style={{
                 display: "block",
-                color: "#111111",
+                color: "rgb(var(--color-ink))",
                 fontSize: "14px",
                 fontWeight: "600",
                 marginBottom: "8px"
@@ -268,20 +268,20 @@ export default function SetupHotel() {
                 onChange={(e) => setCity(e.target.value)}
                 style={{
                   background: "#FFFFFF",
-                  border: "1.5px solid #E5DFD5",
+                  border: "1.5px solid rgb(var(--color-line))",
                   borderRadius: "12px",
                   padding: "12px 16px",
                   fontSize: "15px",
-                  color: "#111111",
+                  color: "rgb(var(--color-ink))",
                   width: "100%",
                   boxSizing: "border-box",
                   outline: "none"
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#D9541E"
+                  e.target.style.borderColor = "rgb(var(--color-primary))"
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#E5DFD5"
+                  e.target.style.borderColor = "rgb(var(--color-line))"
                 }}
               />
             </div>
@@ -289,7 +289,7 @@ export default function SetupHotel() {
             <div style={{marginBottom:"24px"}}>
               <label style={{
                 display: "block",
-                color: "#111111",
+                color: "rgb(var(--color-ink))",
                 fontSize: "14px",
                 fontWeight: "600",
                 marginBottom: "8px"
@@ -301,20 +301,20 @@ export default function SetupHotel() {
                 onChange={(e) => setCountry(e.target.value)}
                 style={{
                   background: "#FFFFFF",
-                  border: "1.5px solid #E5DFD5",
+                  border: "1.5px solid rgb(var(--color-line))",
                   borderRadius: "12px",
                   padding: "12px 16px",
                   fontSize: "15px",
-                  color: "#111111",
+                  color: "rgb(var(--color-ink))",
                   width: "100%",
                   boxSizing: "border-box",
                   outline: "none"
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "#D9541E"
+                  e.target.style.borderColor = "rgb(var(--color-primary))"
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = "#E5DFD5"
+                  e.target.style.borderColor = "rgb(var(--color-line))"
                 }}
               >
                 <option value="Sénégal">Sénégal</option>
@@ -333,12 +333,12 @@ export default function SetupHotel() {
               type="submit"
               disabled={isLoading}
               style={{
-                background: "#D9541E",
+                background: "rgb(var(--color-primary))",
                 color: "white",
                 borderRadius: "12px",
                 padding: "14px",
                 fontWeight: "700",
-                boxShadow: "0 4px 14px rgba(217,84,30,0.25)",
+                boxShadow: "0 4px 14px rgb(var(--color-primary) / 0.25)",
                 width: "100%",
                 border: "none",
                 fontSize: "15px",
@@ -371,7 +371,7 @@ export default function SetupHotel() {
                 marginTop: "20px",
                 fontSize: "14px",
                 textAlign: "center",
-                color: feedback.type === 'success' ? '#2D6A4F' : '#C1121F',
+                color: feedback.type === 'success' ? 'rgb(var(--color-success))' : 'rgb(var(--color-danger))',
                 whiteSpace: "pre-line"
               }}
             >
@@ -380,15 +380,15 @@ export default function SetupHotel() {
           )}
 
           <div style={{
-            background: "rgba(45,106,79,0.08)",
-            border: "1px solid rgba(45,106,79,0.2)",
+            background: "rgb(var(--color-success) / 0.08)",
+            border: "1px solid rgb(var(--color-success) / 0.2)",
             borderRadius: "12px",
             padding: "12px 16px",
             marginTop: "24px",
             textAlign: "center"
           }}>
             <p style={{
-              color: "#2D6A4F",
+              color: "rgb(var(--color-success))",
               fontSize: "13px",
               margin: 0
             }}>

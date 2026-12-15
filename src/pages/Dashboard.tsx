@@ -229,7 +229,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             Contactez-nous pour réactiver votre accès.
           </p>
           <a href="mailto:perceptasn@gmail.com?subject=R%C3%A9activation%20de%20mon%20acc%C3%A8s%20Check-in%20Express"
-            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-burnt px-6 py-3 font-semibold text-white transition-colors hover:bg-burnt-dark">
+            className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark">
             <Mail size={16} /> perceptasn@gmail.com
           </a>
           <Button variant="secondary" fullWidth icon={LogOut} onClick={() => setShowLogout(true)}>
@@ -271,17 +271,17 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             <div className="mb-4">
               <label className="block text-sm font-medium text-ink mb-2">Nom de l'hôtel *</label>
               <input type="text" name="hotelName" required
-                className="w-full px-3 py-2 border border-cream-dark rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-burnt/20"
+                className="w-full px-3 py-2 border border-line rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary/20"
                 placeholder="Ex: Hôtel de la Plage" />
             </div>
             <div className="mb-6">
               <label className="block text-sm font-medium text-ink mb-2">Téléphone *</label>
               <input type="tel" name="phone" required
-                className="w-full px-3 py-2 border border-cream-dark rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-burnt/20"
+                className="w-full px-3 py-2 border border-line rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary/20"
                 placeholder="Ex: +221 33 123 45 67" />
             </div>
             <button type="submit"
-              className="w-full bg-burnt text-white py-3 px-6 rounded-xl font-semibold hover:bg-burnt-dark transition-colors">
+              className="w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-primary-dark transition-colors">
               Commencer avec Check-in Express
             </button>
           </form>
@@ -299,7 +299,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           {hotelInfo?.logo_url ? (
             <img src={hotelInfo.logo_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-xl object-cover ring-2 ring-white/10" />
           ) : (
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-burnt text-xl font-bold text-white">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-xl font-bold text-white">
               {hotelName.charAt(0).toUpperCase()}
             </div>
           )}
@@ -313,7 +313,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-white/15 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:border-burnt disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border-2 border-white/15 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:border-primary disabled:opacity-50"
           >
             <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
             Actualiser
@@ -326,17 +326,17 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
 
       {/* ── Bandeau essai gratuit / essai terminé ── */}
       {isTrial && (
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-burnt/30 bg-burnt-light px-4 py-3 sm:flex-row sm:items-center">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary-soft px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-burnt-light">
-              <Sparkles size={18} className="text-burnt" />
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-soft">
+              <Sparkles size={18} className="text-primary" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-burnt">
+              <p className="text-sm font-semibold text-primary">
                 Essai gratuit : {trialDaysLeft} jour{trialDaysLeft > 1 ? 's' : ''} restant{trialDaysLeft > 1 ? 's' : ''}
               </p>
               {scansLeft !== null && (
-                <p className="text-xs text-burnt">{scansLeft} scan{scansLeft > 1 ? 's' : ''} restant{scansLeft > 1 ? 's' : ''} sur {hotelInfo?.ocr_scans_limit}</p>
+                <p className="text-xs text-primary">{scansLeft} scan{scansLeft > 1 ? 's' : ''} restant{scansLeft > 1 ? 's' : ''} sur {hotelInfo?.ocr_scans_limit}</p>
               )}
             </div>
           </div>
@@ -375,7 +375,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           label={scansLeft !== null ? 'Scans restants' : 'Scans'}
           value={scansLeft !== null ? scansLeft : 'Illimités'}
           icon={Gauge}
-          tone={scansLeft !== null && scansLeft <= 10 ? 'danger' : 'burnt'}
+          tone={scansLeft !== null && scansLeft <= 10 ? 'danger' : 'primary'}
           loading={!hotelInfo}
         />
       </div>
@@ -387,7 +387,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           title="Bienvenue sur Check-in Express !"
           action={
             <button onClick={dismissWelcome}
-              className="rounded-xl p-1.5 text-muted transition-colors hover:bg-cream hover:text-muted"
+              className="rounded-xl p-1.5 text-muted transition-colors hover:bg-canvas hover:text-muted"
               aria-label="Fermer">
               <X size={16} />
             </button>
@@ -400,13 +400,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               { step: '2', Icon: Pencil, title: 'Vérifiez les données', desc: "L'OCR remplit automatiquement — corrigez si besoin" },
               { step: '3', Icon: FileText, title: 'Signez & générez', desc: 'Signature sur écran, fiche PDF créée instantanément' },
             ].map(({ step, Icon, title, desc }) => (
-              <div key={step} className="flex gap-3 rounded-xl bg-cream p-4">
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-burnt text-sm font-bold text-white">
+              <div key={step} className="flex gap-3 rounded-xl bg-canvas p-4">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
                   {step}
                 </span>
                 <div className="min-w-0">
                   <div className="mb-1 flex items-center gap-1.5">
-                    <Icon size={14} className="flex-shrink-0 text-burnt" />
+                    <Icon size={14} className="flex-shrink-0 text-primary" />
                     <p className="text-sm font-semibold text-ink">{title}</p>
                   </div>
                   <p className="text-sm leading-snug text-muted">{desc}</p>
@@ -430,7 +430,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
           action={
             lastClients.length > 0 && (
               <button onClick={() => navigate('/historique')}
-                className="flex items-center gap-0.5 text-sm font-semibold text-burnt hover:underline">
+                className="flex items-center gap-0.5 text-sm font-semibold text-primary hover:underline">
                 Voir tout <ChevronRight size={14} />
               </button>
             )
@@ -441,10 +441,10 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
               {[0, 1, 2, 3].map(i => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-3/4 animate-pulse rounded-xl bg-cream-dark" />
-                    <div className="h-3 w-1/2 animate-pulse rounded-xl bg-cream-dark" />
+                    <div className="h-4 w-3/4 animate-pulse rounded-xl bg-line" />
+                    <div className="h-3 w-1/2 animate-pulse rounded-xl bg-line" />
                   </div>
-                  <div className="h-6 w-16 flex-shrink-0 animate-pulse rounded-full bg-cream-dark" />
+                  <div className="h-6 w-16 flex-shrink-0 animate-pulse rounded-full bg-line" />
                 </div>
               ))}
             </div>
@@ -458,7 +458,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
             />
           ) : (
             <table className="w-full text-sm">
-              <thead className="hidden bg-cream text-left text-xs font-semibold uppercase tracking-wide text-muted sm:table-header-group">
+              <thead className="hidden bg-canvas text-left text-xs font-semibold uppercase tracking-wide text-muted sm:table-header-group">
                 <tr>
                   <th className="px-5 py-2.5">Client</th>
                   <th className="px-5 py-2.5">Chambre</th>
@@ -467,13 +467,13 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
                   <th className="px-5 py-2.5 text-right">Statut</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-cream-dark">
+              <tbody className="divide-y divide-line">
                 {lastClients.map((c) => {
                   const d = new Date(c.date)
                   const dateStr = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
                   const timeStr = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
                   return (
-                    <tr key={c.id} className="transition-colors hover:bg-cream">
+                    <tr key={c.id} className="transition-colors hover:bg-canvas">
                       <td className="px-5 py-3">
                         <p className="truncate font-semibold text-ink">{c.name}</p>
                         <p className="text-xs text-muted sm:hidden">{dateStr} {timeStr} · Chambre {c.room || '—'}</p>
@@ -531,7 +531,7 @@ export default function Dashboard({ onRequireLogin }: DashboardProps) {
       </div>
 
       {/* ── Liens légaux ── */}
-      <footer className="mt-8 border-t border-cream-dark pt-4 text-center text-xs text-muted">
+      <footer className="mt-8 border-t border-line pt-4 text-center text-xs text-muted">
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
           {[
             { label: 'CGU', path: '/cgu' },

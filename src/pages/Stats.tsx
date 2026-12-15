@@ -115,7 +115,7 @@ export default function Stats() {
             {loading ? (
               <div className="space-y-4 p-5">
                 {[0, 1, 2].map(i => (
-                  <div key={i} className="h-10 animate-pulse rounded-xl bg-cream" />
+                  <div key={i} className="h-10 animate-pulse rounded-xl bg-canvas" />
                 ))}
               </div>
             ) : lastClients.length === 0 ? (
@@ -128,16 +128,16 @@ export default function Stats() {
               />
             ) : (
               <table className="w-full text-sm">
-                <thead className="bg-cream text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                <thead className="bg-canvas text-left text-xs font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-5 py-2.5">Client</th>
                     <th className="px-5 py-2.5">Chambre</th>
                     <th className="hidden px-5 py-2.5 sm:table-cell">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-cream-dark">
+                <tbody className="divide-y divide-line">
                   {lastClients.map((c, i) => (
-                    <tr key={i} className="hover:bg-cream">
+                    <tr key={i} className="hover:bg-canvas">
                       <td className="px-5 py-3">
                         <p className="font-medium text-ink">{c.nom ?? '—'} {c.prenoms ?? ''}</p>
                         <p className="text-xs text-muted sm:hidden">{formatDate(c.created_at)}</p>

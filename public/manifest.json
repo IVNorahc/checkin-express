@@ -4,8 +4,8 @@
   "description": "Solution de check-in hôtelier intelligente",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F3EEE3",
-  "theme_color": "#111111",
+  "background_color": "#F7F8FC",
+  "theme_color": "#172033",
   "orientation": "portrait",
   "icons": [
     {

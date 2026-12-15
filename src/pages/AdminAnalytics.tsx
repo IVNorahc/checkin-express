@@ -5,6 +5,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
+import { palette } from '../design/tokens'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 
 async function callAdminApi(action: string, params?: Record<string, unknown>) {
@@ -102,13 +103,13 @@ const AdminAnalytics: React.FC = () => {
   useEffect(() => { void fetchAll() }, [hotelFilter])
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       {showLogout && (
         <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-burnt">
+      <header className="flex items-center justify-between px-4 py-3 bg-primary">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
             <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
@@ -124,7 +125,7 @@ const AdminAnalytics: React.FC = () => {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-cream-dark px-4">
+      <nav className="bg-white border-b border-line px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
             { label: 'Tableau de bord', path: '/admin' },
@@ -137,7 +138,7 @@ const AdminAnalytics: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 item.active
-                  ? 'border-burnt text-burnt'
+                  ? 'border-primary text-primary'
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
@@ -160,12 +161,12 @@ const AdminAnalytics: React.FC = () => {
             <select
               value={hotelFilter}
               onChange={e => setHotelFilter(e.target.value)}
-              className="border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+              className="border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
             >
               <option value="all">Tous les hôtels</option>
               {hotels.map(h => <option key={h.id} value={h.id}>{h.hotel_name}</option>)}
             </select>
-            <button onClick={fetchAll} className="px-4 py-2 bg-burnt text-white text-sm rounded-lg hover:bg-burnt-dark">
+            <button onClick={fetchAll} className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dark">
               ↻ Actualiser
             </button>
           </div>
@@ -178,13 +179,13 @@ const AdminAnalytics: React.FC = () => {
         {/* Résumé */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           {[
-            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-burnt' },
+            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-primary' },
             { label: 'Scans ce mois',         value: totals.scansMonth,   color: 'text-purple-600' },
-            { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-burnt' },
+            { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-primary' },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-cream-dark p-5 text-center">
+            <div key={s.label} className="bg-white rounded-xl border border-line p-5 text-center">
               {loading
-                ? <div className="h-8 bg-cream-dark rounded w-16 mx-auto animate-pulse" />
+                ? <div className="h-8 bg-line rounded w-16 mx-auto animate-pulse" />
                 : <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
               }
               <p className="text-xs text-muted mt-1">{s.label}</p>
@@ -194,27 +195,27 @@ const AdminAnalytics: React.FC = () => {
 
         {loading ? (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-burnt" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             <p className="text-sm text-muted mt-3">Chargement des données…</p>
           </div>
         ) : (
           <div className="space-y-6">
 
             {/* Inscriptions par semaine */}
-            <div className="bg-white rounded-xl border border-cream-dark p-5">
+            <div className="bg-white rounded-xl border border-line p-5">
               <h3 className="font-semibold text-ink mb-1">Inscriptions par semaine</h3>
               <p className="text-xs text-muted mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
               {weeklyData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
                     <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip
                       formatter={(v) => [v, 'Inscriptions']}
                       contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
                     />
-                    <Bar dataKey="inscriptions" fill="#D9541E" radius={[4, 4, 0, 0]} name="Inscriptions" />
+                    <Bar dataKey="inscriptions" fill={palette.primary} radius={[4, 4, 0, 0]} name="Inscriptions" />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
@@ -225,14 +226,14 @@ const AdminAnalytics: React.FC = () => {
             </div>
 
             {/* Évolution des scans */}
-            <div className="bg-white rounded-xl border border-cream-dark p-5">
+            <div className="bg-white rounded-xl border border-line p-5">
               <h3 className="font-semibold text-ink mb-1">Évolution des scans (30 derniers jours)</h3>
               <p className="text-xs text-muted mb-4">
                 {hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)}
               </p>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={dailyScans} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={palette.line} />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip

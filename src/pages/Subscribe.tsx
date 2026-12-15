@@ -65,7 +65,7 @@ export default function Subscribe() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       <div
         className="min-h-screen w-full overflow-x-hidden p-4 md:p-8 pb-12"
         style={{
@@ -95,15 +95,15 @@ export default function Subscribe() {
           {/* Message de paiement */}
           {showRefresh && (
             <div
-              className="mx-auto mb-4 max-w-2xl rounded-2xl border border-burnt/30 bg-burnt-light p-4 text-center md:mb-6 md:p-8"
+              className="mx-auto mb-4 max-w-2xl rounded-2xl border border-primary/30 bg-primary-soft p-4 text-center md:mb-6 md:p-8"
             >
-              <p className="mb-4 font-semibold text-burnt">
+              <p className="mb-4 font-semibold text-primary">
                 Une fois votre paiement effectué, cliquez ci-dessous.
               </p>
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="cursor-pointer rounded-xl bg-burnt px-6 py-3 text-sm font-semibold text-white"
+                className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white"
               >
                 Actualiser mon accès
               </button>
@@ -140,7 +140,7 @@ export default function Subscribe() {
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="flex w-full flex-col rounded-2xl border border-cream-dark bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:p-8"
+              className="flex w-full flex-col rounded-2xl border border-line bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:p-8"
             >
               <div className="flex flex-1 flex-col text-center">
                 <h3 className="mb-2 text-xl font-bold text-ink md:text-2xl">Starter</h3>
@@ -161,7 +161,7 @@ export default function Subscribe() {
                   ].map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-center border-b border-cream-dark/30 py-1.5 text-sm text-ink md:text-[15px]"
+                      className="flex items-center border-b border-line/30 py-1.5 text-sm text-ink md:text-[15px]"
                     >
                       <svg
                         className="h-5 w-5 flex-shrink-0 text-success"
@@ -181,7 +181,7 @@ export default function Subscribe() {
                   onClick={() => handlePlan('starter')}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-burnt py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
+                  className="w-full cursor-pointer rounded-xl bg-primary py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
                 >
                   {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Starter'}
                 </motion.button>
@@ -194,10 +194,10 @@ export default function Subscribe() {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-              className="relative flex w-full flex-col rounded-2xl border-2 border-burnt bg-white p-4 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl md:p-8"
+              className="relative flex w-full flex-col rounded-2xl border-2 border-primary bg-white p-4 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl md:p-8"
             >
               <div className="absolute left-1/2 -top-5 z-10 flex -translate-x-1/2 justify-center">
-                <span className="flex items-center gap-1 rounded-full bg-burnt px-5 py-2 text-sm font-bold text-white shadow-lg">
+                <span className="flex items-center gap-1 rounded-full bg-primary px-5 py-2 text-sm font-bold text-white shadow-lg">
                   Plus populaire
                 </span>
               </div>
@@ -222,10 +222,10 @@ export default function Subscribe() {
                   ].map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-center border-b border-cream-dark py-1 text-sm text-ink md:text-[15px]"
+                      className="flex items-center border-b border-line py-1 text-sm text-ink md:text-[15px]"
                     >
                       <svg
-                        className="h-5 w-5 flex-shrink-0 text-burnt"
+                        className="h-5 w-5 flex-shrink-0 text-primary"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -242,7 +242,7 @@ export default function Subscribe() {
                   onClick={() => handlePlan('business')}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-burnt py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-burnt-dark hover:shadow-md"
+                  className="w-full cursor-pointer rounded-xl bg-primary py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
                 >
                   {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Business'}
                 </motion.button>
@@ -257,14 +257,14 @@ export default function Subscribe() {
             <p>Annulation à tout moment - Sans engagement</p>
             <p>
               Des questions ?{" "}
-            <a href="mailto:perceptasn@gmail.com" className="text-burnt no-underline hover:underline">
+            <a href="mailto:perceptasn@gmail.com" className="text-primary no-underline hover:underline">
                 perceptasn@gmail.com
               </a>
             </p>
             <button
               type="button"
               onClick={() => navigate(isLoggedIn ? '/dashboard' : '/')}
-              className="mt-2 border-none bg-transparent text-sm font-semibold text-burnt underline hover:text-burnt-dark"
+              className="mt-2 border-none bg-transparent text-sm font-semibold text-primary underline hover:text-primary-dark"
             >
               {isLoggedIn ? '← Retour au tableau de bord' : '← Retour à l\'accueil'}
             </button>

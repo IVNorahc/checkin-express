@@ -196,24 +196,24 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
-          <div className="w-16 h-16 rounded-full bg-burnt-light flex items-center justify-center mx-auto mb-4">
-            <Lock size={28} className="text-burnt" />
+          <div className="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center mx-auto mb-4">
+            <Lock size={28} className="text-primary" />
           </div>
           <h1 className="mb-3 text-2xl font-bold text-ink">{msg.title}</h1>
           <p className="text-muted mb-6 leading-relaxed text-sm">{msg.text}</p>
           {canSubscribe ? (
             <button onClick={() => navigate('/subscribe')}
-              className="w-full bg-burnt text-white py-3 px-6 rounded-xl font-semibold hover:bg-burnt-dark transition-colors mb-3">
+              className="w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-primary-dark transition-colors mb-3">
               Passer à l'abonnement
             </button>
           ) : (
             <a href="mailto:perceptasn@gmail.com"
-              className="block w-full bg-burnt text-white py-3 px-6 rounded-xl font-semibold hover:bg-burnt-dark transition-colors mb-3">
+              className="block w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-primary-dark transition-colors mb-3">
               Contacter le support
             </a>
           )}
           <button onClick={onBack}
-            className="w-full border border-cream-dark text-muted py-3 px-6 rounded-xl font-medium hover:bg-cream transition-colors text-sm">
+            className="w-full border border-line text-muted py-3 px-6 rounded-xl font-medium hover:bg-canvas transition-colors text-sm">
             Retour au tableau de bord
           </button>
         </div>
@@ -238,7 +238,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="flex flex-col items-center gap-3 rounded-2xl border border-cream-dark bg-white p-4 shadow-sm sm:p-6 md:gap-6 lg:col-span-2"
+        className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-6 md:gap-6 lg:col-span-2"
       >
 
         {/* ── Verso prompt ──────────────────────────────────────────────── */}
@@ -261,7 +261,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                 onClick={handleStartVerso}
                 whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
                 whileTap={{ scale: 0.97 }}
-                className="w-full md:w-auto px-8 h-14 rounded-xl bg-burnt text-white hover:bg-burnt-dark transition-colors font-medium text-lg flex items-center justify-center gap-2"
+                className="w-full md:w-auto px-8 h-14 rounded-xl bg-primary text-white hover:bg-primary-dark transition-colors font-medium text-lg flex items-center justify-center gap-2"
               >
                 Scanner le verso
               </motion.button>
@@ -270,7 +270,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                 onClick={handleSkipVerso}
                 whileHover={{ scale: 1.02, transition: { duration: 0.12 } }}
                 whileTap={{ scale: 0.97 }}
-                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-cream-dark text-ink hover:bg-cream transition-colors font-medium"
+                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors font-medium"
               >
                 Passer le verso
               </motion.button>
@@ -283,13 +283,13 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
             <img
               src={capturedImage}
               alt="Capture du document"
-              className="w-full rounded-xl border border-cream-dark"
+              className="w-full rounded-xl border border-line"
             />
 
             <div className="mt-6 flex items-center justify-center gap-3 text-ink">
               {isAnalyzing ? (
                 <>
-                  <span className="inline-block h-5 w-5 rounded-full border-2 border-burnt border-t-transparent animate-spin" />
+                  <span className="inline-block h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                   <p className="text-lg font-medium">Analyse en cours...</p>
                 </>
               ) : (
@@ -305,7 +305,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                 <button
                   type="button"
                   onClick={handleManualInput}
-                  className="w-full h-12 rounded-xl bg-burnt text-white font-bold hover:bg-burnt-dark transition-colors inline-flex items-center justify-center gap-2"
+                  className="w-full h-12 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark transition-colors inline-flex items-center justify-center gap-2"
                 >
                   <Pencil size={16} /> Saisie manuelle
                 </button>
@@ -321,7 +321,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                       type="button"
                       onClick={handleRetryAnalysis}
                       disabled={isAnalyzing}
-                      className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-cream-dark text-ink hover:bg-cream transition-colors"
+                      className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors"
                     >
                       Réessayer l'analyse
                     </button>
@@ -335,7 +335,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
                 type="button"
                 onClick={handleRetry}
                 disabled={isAnalyzing}
-                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-cream-dark text-ink hover:bg-cream transition-colors"
+                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors"
               >
                 Reprendre
               </button>
@@ -363,8 +363,8 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
               { Icon: ShieldCheck, title: 'Vérification', desc: "Vous relisez et corrigez les données avant l'enregistrement." },
             ].map(({ Icon, title, desc }) => (
               <li key={title} className="flex gap-3">
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-burnt-light">
-                  <Icon size={16} className="text-burnt" />
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-soft">
+                  <Icon size={16} className="text-primary" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-ink">{title}</p>
@@ -379,7 +379,7 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
           <button
             type="button"
             onClick={handleManualInput}
-            className="w-full rounded-xl border border-burnt/25 bg-white px-4 py-2.5 text-sm font-semibold text-burnt transition-colors hover:bg-burnt-light"
+            className="w-full rounded-xl border border-primary/25 bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
           >
             Saisie manuelle
           </button>

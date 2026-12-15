@@ -10,11 +10,11 @@ export default function CGU() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
-      <header className="bg-white border-b border-cream-dark px-4 py-4">
+      <header className="bg-white border-b border-line px-4 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-burnt font-medium text-sm">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-primary font-medium text-sm">
             ← Retour
           </button>
           <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
@@ -22,7 +22,7 @@ export default function CGU() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-cream-dark p-6 sm:p-10">
+        <div className="bg-white rounded-2xl shadow-sm border border-line p-6 sm:p-10">
 
           <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
             Conditions Générales d'Utilisation
@@ -141,7 +141,7 @@ export default function CGU() {
 
           <Section title="7. Résiliation">
             <p>
-              L'utilisateur peut résilier son abonnement à tout moment en envoyant un email à <a href={`mailto:${EMAIL}`} className="text-burnt hover:underline">{EMAIL}</a>.
+              L'utilisateur peut résilier son abonnement à tout moment en envoyant un email à <a href={`mailto:${EMAIL}`} className="text-primary hover:underline">{EMAIL}</a>.
               La résiliation prend effet à la fin de la période mensuelle en cours.
             </p>
             <p>
@@ -170,7 +170,7 @@ export default function CGU() {
             </p>
             <p>
               Pour toute question, contactez-nous à :{' '}
-              <a href={`mailto:${EMAIL}`} className="text-burnt hover:underline">{EMAIL}</a>
+              <a href={`mailto:${EMAIL}`} className="text-primary hover:underline">{EMAIL}</a>
               {' '}— {WEBSITE}
             </p>
           </Section>
@@ -186,7 +186,7 @@ export default function CGU() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-cream-dark">{title}</h2>
+      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-line">{title}</h2>
       <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
     </section>
   )

@@ -162,11 +162,11 @@ const AdminUsers: React.FC = () => {
     const map: Record<string, string> = {
       trial:    'bg-yellow-100 text-yellow-800',
       starter:  'bg-success/10 text-success',
-      business: 'bg-burnt-light text-ink',
+      business: 'bg-primary-soft text-ink',
     }
     const labels: Record<string, string> = { trial: 'Trial', starter: 'Starter', business: 'Business' }
     return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[hotel.subscription_status] ?? 'bg-cream text-ink'}`}>
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[hotel.subscription_status] ?? 'bg-canvas text-ink'}`}>
         {labels[hotel.subscription_status] ?? hotel.subscription_status}
         {hotel.subscription_status === 'trial' && hotel.trial_end && (
           <span className="ml-1 opacity-70">
@@ -185,7 +185,7 @@ const AdminUsers: React.FC = () => {
     }
     const labels: Record<string, string> = { active: 'Actif', suspended: 'Suspendu', disabled: 'Désactivé' }
     return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-cream text-ink'}`}>
+      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-canvas text-ink'}`}>
         {labels[status] ?? status}
       </span>
     )
@@ -214,13 +214,13 @@ const AdminUsers: React.FC = () => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-canvas">
       {showLogout && (
         <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
       )}
 
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-burnt">
+      <header className="flex items-center justify-between px-4 py-3 bg-primary">
         <div className="flex items-center gap-3">
           <div className="bg-white/90 rounded-xl p-1.5">
             <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
@@ -236,7 +236,7 @@ const AdminUsers: React.FC = () => {
       </header>
 
       {/* Sub-nav */}
-      <nav className="bg-white border-b border-cream-dark px-4">
+      <nav className="bg-white border-b border-line px-4">
         <div className="flex gap-1 max-w-7xl mx-auto">
           {[
             { label: 'Tableau de bord', path: '/admin' },
@@ -249,7 +249,7 @@ const AdminUsers: React.FC = () => {
               onClick={() => navigate(item.path)}
               className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
                 item.active
-                  ? 'border-burnt text-burnt'
+                  ? 'border-primary text-primary'
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
@@ -268,7 +268,7 @@ const AdminUsers: React.FC = () => {
             placeholder="Rechercher hôtel ou email…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="flex-1 border border-cream-dark rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-burnt/20 focus:border-transparent outline-none"
+            className="flex-1 border border-line rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
           />
           <div className="flex gap-1 flex-wrap">
             {(['all', 'trial', 'expired', 'starter', 'business'] as const).map(f => (
@@ -277,8 +277,8 @@ const AdminUsers: React.FC = () => {
                 onClick={() => setFilter(f)}
                 className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                   filter === f
-                    ? 'bg-burnt text-white'
-                    : 'bg-white border border-cream-dark text-muted hover:bg-cream'
+                    ? 'bg-primary text-white'
+                    : 'bg-white border border-line text-muted hover:bg-canvas'
                 }`}
               >
                 {f === 'all' ? 'Tous' : f === 'expired' ? 'Expirés' : f.charAt(0).toUpperCase() + f.slice(1)}
@@ -286,7 +286,7 @@ const AdminUsers: React.FC = () => {
               </button>
             ))}
           </div>
-          <button onClick={fetchHotels} className="px-4 py-2 bg-burnt text-white text-sm rounded-lg hover:bg-burnt-dark shrink-0">
+          <button onClick={fetchHotels} className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dark shrink-0">
             ↻ Actualiser
           </button>
           <button
@@ -303,29 +303,29 @@ const AdminUsers: React.FC = () => {
 
         {loading ? (
           <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-burnt" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden lg:block bg-white rounded-xl border border-cream-dark overflow-hidden">
-              <div className="px-5 py-3 border-b border-cream-dark text-sm text-muted">
+            <div className="hidden lg:block bg-white rounded-xl border border-line overflow-hidden">
+              <div className="px-5 py-3 border-b border-line text-sm text-muted">
                 {filtered.length} hôtel{filtered.length > 1 ? 's' : ''} affiché{filtered.length > 1 ? 's' : ''}
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-cream-dark">
-                  <thead className="bg-cream">
+                <table className="min-w-full divide-y divide-line">
+                  <thead className="bg-canvas">
                     <tr>
                       {['Hôtel', 'Email', 'Plan', 'Statut', 'Créé le', 'Fin essai', 'Dernière connexion', 'Scans', 'Actions'].map(h => (
                         <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-cream-dark">
+                  <tbody className="divide-y divide-line">
                     {filtered.map(hotel => {
                       const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
                       return (
-                        <tr key={hotel.id} className="hover:bg-cream">
+                        <tr key={hotel.id} className="hover:bg-canvas">
                           <td className="px-4 py-3 text-sm font-medium text-ink max-w-[140px] truncate">{hotel.hotel_name || '—'}</td>
                           <td className="px-4 py-3 text-sm text-muted max-w-[180px] truncate">{hotel.email}</td>
                           <td className="px-4 py-3">{subBadge(hotel)}</td>
@@ -348,13 +348,13 @@ const AdminUsers: React.FC = () => {
                                 <button onClick={() => handleSuspend(hotel)}    className="px-2 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">Suspendre</button>
                               )}
                               {hotel.status === 'active' && !isExpiredTrial && (
-                                <button onClick={() => handleDeactivate(hotel)} className="px-2 py-1 bg-burnt text-white text-xs rounded hover:bg-burnt">Désactiver</button>
+                                <button onClick={() => handleDeactivate(hotel)} className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary">Désactiver</button>
                               )}
                               {(hotel.status === 'suspended' || hotel.status === 'disabled' || isExpiredTrial) && (
                                 <button onClick={() => handleReactivate(hotel)} className="px-2 py-1 bg-success text-white text-xs rounded hover:bg-success">Réactiver</button>
                               )}
-                              <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-2 py-1 bg-burnt text-white text-xs rounded hover:bg-burnt-dark">+7j</button>
-                              <button onClick={() => handleExtendTrial(hotel, 30)} className="px-2 py-1 bg-burnt text-white text-xs rounded hover:bg-burnt-dark">+30j</button>
+                              <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+7j</button>
+                              <button onClick={() => handleExtendTrial(hotel, 30)} className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+30j</button>
                               <button onClick={() => handleDelete(hotel)}          className="px-2 py-1 bg-danger text-white text-xs rounded hover:bg-danger">Suppr.</button>
                             </div>
                           </td>
@@ -372,7 +372,7 @@ const AdminUsers: React.FC = () => {
               {filtered.map(hotel => {
                 const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
                 return (
-                  <div key={hotel.id} className="bg-white rounded-xl border border-cream-dark p-4">
+                  <div key={hotel.id} className="bg-white rounded-xl border border-line p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <p className="font-semibold text-ink">{hotel.hotel_name || '—'}</p>
@@ -395,8 +395,8 @@ const AdminUsers: React.FC = () => {
                       {(hotel.status === 'suspended' || hotel.status === 'disabled' || isExpiredTrial) && (
                         <button onClick={() => handleReactivate(hotel)} className="px-3 py-1.5 bg-success text-white text-xs rounded">Réactiver</button>
                       )}
-                      <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-3 py-1.5 bg-burnt text-white text-xs rounded">+7j trial</button>
-                      <button onClick={() => handleExtendTrial(hotel, 30)} className="px-3 py-1.5 bg-burnt text-white text-xs rounded">+30j trial</button>
+                      <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-3 py-1.5 bg-primary text-white text-xs rounded">+7j trial</button>
+                      <button onClick={() => handleExtendTrial(hotel, 30)} className="px-3 py-1.5 bg-primary text-white text-xs rounded">+30j trial</button>
                       <button onClick={() => handleDelete(hotel)}          className="px-3 py-1.5 bg-danger text-white text-xs rounded">Supprimer</button>
                     </div>
                   </div>
@@ -412,7 +412,7 @@ const AdminUsers: React.FC = () => {
       {showCreate && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg my-4">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-cream-dark">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <h2 className="text-lg font-bold text-ink">Créer un compte hôtel</h2>
               <button onClick={() => setShowCreate(false)} className="text-muted hover:text-muted text-2xl leading-none">✕</button>
             </div>
@@ -428,7 +428,7 @@ const AdminUsers: React.FC = () => {
                     placeholder="hotel@exemple.com"
                     value={createForm.email}
                     onChange={e => setCreateForm(f => ({ ...f, email: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
                 <div>
@@ -439,7 +439,7 @@ const AdminUsers: React.FC = () => {
                     placeholder="MotDePasse123!"
                     value={createForm.password}
                     onChange={e => setCreateForm(f => ({ ...f, password: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
               </div>
@@ -453,7 +453,7 @@ const AdminUsers: React.FC = () => {
                     placeholder="Hôtel Terrou-Bi"
                     value={createForm.hotel_name}
                     onChange={e => setCreateForm(f => ({ ...f, hotel_name: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
                 <div>
@@ -464,7 +464,7 @@ const AdminUsers: React.FC = () => {
                     placeholder="+221 33 123 45 67"
                     value={createForm.phone}
                     onChange={e => setCreateForm(f => ({ ...f, phone: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
               </div>
@@ -477,7 +477,7 @@ const AdminUsers: React.FC = () => {
                     placeholder="Dakar"
                     value={createForm.city}
                     onChange={e => setCreateForm(f => ({ ...f, city: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
                 <div>
@@ -485,7 +485,7 @@ const AdminUsers: React.FC = () => {
                   <select
                     value={createForm.country}
                     onChange={e => setCreateForm(f => ({ ...f, country: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   >
                     {["Sénégal","France","Belgique","Suisse","Maroc","Tunisie","Côte d'Ivoire","Mali","Autre"].map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -501,7 +501,7 @@ const AdminUsers: React.FC = () => {
                   placeholder="123 Rue de la République"
                   value={createForm.address}
                   onChange={e => setCreateForm(f => ({ ...f, address: e.target.value }))}
-                  className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                  className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                 />
               </div>
 
@@ -511,7 +511,7 @@ const AdminUsers: React.FC = () => {
                   <select
                     value={createForm.subscription_status}
                     onChange={e => setCreateForm(f => ({ ...f, subscription_status: e.target.value }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   >
                     <option value="trial">Trial</option>
                     <option value="starter">Starter</option>
@@ -527,7 +527,7 @@ const AdminUsers: React.FC = () => {
                     max={365}
                     value={createForm.trial_days}
                     onChange={e => setCreateForm(f => ({ ...f, trial_days: Number(e.target.value) }))}
-                    className="w-full border border-cream-dark rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-burnt/20 outline-none"
+                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                 </div>
               </div>
@@ -543,14 +543,14 @@ const AdminUsers: React.FC = () => {
                 <button
                   type="submit"
                   disabled={createLoading}
-                  className="flex-1 bg-burnt text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-burnt-dark disabled:opacity-50"
+                  className="flex-1 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-dark disabled:opacity-50"
                 >
                   {createLoading ? 'Création...' : 'Créer le compte'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="flex-1 bg-cream text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-cream-dark"
+                  className="flex-1 bg-canvas text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-line"
                 >
                   Annuler
                 </button>

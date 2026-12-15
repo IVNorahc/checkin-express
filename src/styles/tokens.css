@@ -1,0 +1,71 @@
+/*
+ * Check-in Express — Design tokens
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Source unique de vérité pour le CSS. Tailwind lit ces variables
+ * (tailwind.config.js) : changer une valeur ici met à jour toute l'application.
+ *
+ * Les couleurs sont stockées en canaux RGB ("24 83 181") pour que Tailwind
+ * puisse appliquer l'opacité : bg-primary/10, ring-primary/40…
+ * Dans un style inline : color: 'rgb(var(--color-primary))'
+ *                       background: 'rgb(var(--color-primary) / 0.1)'
+ *
+ * Miroir JS (canvas, graphiques, SVG) : src/design/tokens.ts — garder synchronisé.
+ */
+
+:root {
+  /* ── Marque ─────────────────────────────────────────────────────────────── */
+  --color-primary:        24 83 181;   /* #1853B5 */
+  --color-primary-dark:   16 65 143;   /* #10418F — survol, pressé */
+  --color-primary-light:  54 121 213;  /* #3679D5 — dégradés, accents */
+  --color-primary-soft:   234 241 251; /* #EAF1FB — fonds teintés */
+  --color-on-primary:     255 255 255; /* texte sur fond primaire */
+
+  /* ── Surfaces ───────────────────────────────────────────────────────────── */
+  --color-canvas:         247 248 252; /* #F7F8FC — fond de page */
+  --color-surface:        255 255 255; /* #FFFFFF — cartes, modales */
+  --color-surface-muted:  241 244 249; /* #F1F4F9 — survol de ligne, zones secondaires */
+
+  /* ── Bordures ───────────────────────────────────────────────────────────── */
+  --color-line:           232 237 245; /* #E8EDF5 — séparateurs, cartes */
+  --color-line-strong:    213 221 234; /* #D5DDEA — champs de saisie */
+
+  /* ── Texte ──────────────────────────────────────────────────────────────── */
+  --color-ink:            23 32 51;    /* #172033 — texte principal, barre latérale */
+  --color-muted:          91 102 128;  /* #5B6680 — texte secondaire (AA sur blanc) */
+  --color-subtle:         138 148 168; /* #8A94A8 — placeholders, métadonnées */
+
+  /* ── États ──────────────────────────────────────────────────────────────── */
+  --color-success:        21 128 61;   /* #15803D */
+  --color-success-soft:   232 245 236; /* #E8F5EC */
+  --color-warning:        180 83 9;    /* #B45309 */
+  --color-warning-soft:   254 244 230; /* #FEF4E6 */
+  --color-danger:         198 40 40;   /* #C62828 */
+  --color-danger-soft:    253 236 236; /* #FDECEC */
+  --color-info:           14 116 144;  /* #0E7490 */
+  --color-info-soft:      230 244 248; /* #E6F4F8 */
+  --color-disabled:       238 241 246; /* #EEF1F6 — fond désactivé */
+  --color-disabled-fg:    160 170 187; /* #A0AABB — texte désactivé */
+
+  /* ── Rayons ─────────────────────────────────────────────────────────────── */
+  --radius-control: 0.75rem;  /* 12px — boutons, champs, menus */
+  --radius-card:    1rem;     /* 16px — cartes, tableaux */
+  --radius-modal:   1.25rem;  /* 20px — modales, panneaux */
+
+  /* ── Ombres (teintées encre, jamais noir pur) ──────────────────────────── */
+  --shadow-xs: 0 1px 2px rgb(23 32 51 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(23 32 51 / 0.06), 0 1px 2px rgb(23 32 51 / 0.04);
+  --shadow-md: 0 8px 20px -6px rgb(23 32 51 / 0.10), 0 2px 6px -2px rgb(23 32 51 / 0.05);
+  --shadow-lg: 0 18px 40px -12px rgb(23 32 51 / 0.16), 0 4px 10px -4px rgb(23 32 51 / 0.06);
+  --shadow-xl: 0 28px 64px -16px rgb(23 32 51 / 0.22);
+  --shadow-primary: 0 10px 24px -8px rgb(24 83 181 / 0.55);
+
+  /* ── Mouvement ──────────────────────────────────────────────────────────── */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* ── Typographie ────────────────────────────────────────────────────────── */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
