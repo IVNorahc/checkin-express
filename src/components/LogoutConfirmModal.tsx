@@ -1,41 +1,30 @@
+import { LogOut } from 'lucide-react'
+import { Button, Modal } from './ui'
+
 interface Props {
   onConfirm: () => void
   onCancel: () => void
 }
 
+/** Confirmation de déconnexion — même API qu'avant, rendu via la Modal du design system. */
 export default function LogoutConfirmModal({ onConfirm, onCancel }: Props) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
-      onClick={onCancel}
-    >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6"
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-danger/10 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
-            🚪
-          </div>
-          <h2 className="text-lg font-bold text-ink mb-2">Déconnexion</h2>
-          <p className="text-sm text-muted">Voulez-vous vraiment vous déconnecter ?</p>
+    <Modal open onClose={onCancel} size="sm" dismissible>
+      <div className="pb-2 text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-soft text-danger">
+          <LogOut size={24} aria-hidden />
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-4 py-2.5 border border-line rounded-xl text-sm font-semibold text-ink hover:bg-canvas transition-colors"
-          >
+        <h2 className="text-h3 text-ink">Déconnexion</h2>
+        <p className="mt-1 text-body-sm text-muted">Voulez-vous vraiment vous déconnecter ?</p>
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row">
+          <Button variant="secondary" fullWidth onClick={onCancel}>
             Annuler
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-dark transition-colors"
-          >
+          </Button>
+          <Button variant="danger" fullWidth icon={LogOut} onClick={onConfirm} data-autofocus>
             Se déconnecter
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

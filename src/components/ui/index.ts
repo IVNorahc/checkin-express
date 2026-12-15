@@ -28,6 +28,7 @@ export { Sphere, Blob } from './Decor'
 export { default as PageHeader, PageContainer } from './PageHeader'
 
 // Retours utilisateur
+export { default as Alert } from './Alert'
 export { default as Modal } from './Modal'
 export { ToastProvider } from './Toast'
 export { useToast, type ToastInput } from './toast-context'

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Pencil, Lock, ScanLine, Sun, Maximize, RotateCcw, ShieldCheck, Lightbulb } from 'lucide-react'
+import { Pencil, Lock, ScanLine, Sun, Maximize, RotateCcw, ShieldCheck, Lightbulb, CheckCircle2, FlipHorizontal2, SkipForward, Check, ArrowLeft, Mail, Sparkles } from 'lucide-react'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import Card from '../components/ui/Card'
+import { Alert, Button, Card, Spinner } from '../components/ui'
+import { buttonClasses } from '../components/ui/styles'
+import { motionTokens } from '../design/tokens'
 import { supabase } from '../lib/supabase'
 import type { OCRData } from '../types/ocr'
 import AutoScanCamera from '../components/AutoScanCamera'
@@ -195,31 +197,34 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
     const canSubscribe = blockedReason === 'expired' || blockedReason === 'quota'
     return (
       <div className="flex min-h-[70vh] items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-lg p-8 max-w-md w-full text-center">
-          <div className="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center mx-auto mb-4">
-            <Lock size={28} className="text-primary" />
+        <Card className="w-full max-w-md text-center" variant="elevated">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft">
+            <Lock size={28} className="text-primary" aria-hidden />
           </div>
-          <h1 className="mb-3 text-2xl font-bold text-ink">{msg.title}</h1>
-          <p className="text-muted mb-6 leading-relaxed text-sm">{msg.text}</p>
-          {canSubscribe ? (
-            <button onClick={() => navigate('/subscribe')}
-              className="w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-primary-dark transition-colors mb-3">
-              Passer à l'abonnement
-            </button>
-          ) : (
-            <a href="mailto:perceptasn@gmail.com"
-              className="block w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-primary-dark transition-colors mb-3">
-              Contacter le support
-            </a>
-          )}
-          <button onClick={onBack}
-            className="w-full border border-line text-muted py-3 px-6 rounded-xl font-medium hover:bg-canvas transition-colors text-sm">
-            Retour au tableau de bord
-          </button>
-        </div>
+          <h1 className="mb-2 text-h2 text-ink">{msg.title}</h1>
+          <p className="mb-6 text-body-sm leading-relaxed text-muted">{msg.text}</p>
+          <div className="space-y-2.5">
+            {canSubscribe ? (
+              <Button fullWidth size="lg" icon={Sparkles} onClick={() => navigate('/subscribe')}>
+                Passer à l'abonnement
+              </Button>
+            ) : (
+              <a href="mailto:perceptasn@gmail.com" className={buttonClasses({ size: 'lg', fullWidth: true })}>
+                <Mail size={18} aria-hidden /> Contacter le support
+              </a>
+            )}
+            <Button variant="secondary" fullWidth icon={ArrowLeft} onClick={onBack}>
+              Retour au tableau de bord
+            </Button>
+          </div>
+        </Card>
       </div>
     )
   }
+
+  // Étapes affichées, dérivées de l'état réel du scan
+  const currentStep = showVersoPrompt || isVersoMode ? 1 : capturedImage && !analysisError && !isAnalyzing ? 2 : 0
+  const steps = ['Recto', 'Verso (CNI)', 'Vérification']
 
   return (
     <PageContainer>
@@ -233,112 +238,112 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
             : 'Posez la pièce devant la caméra — capture automatique'}
       />
 
+      {/* ── Indicateur d'étapes ── */}
+      <ol className="mb-5 flex items-center gap-2 text-caption font-semibold" aria-label="Étapes du scan">
+        {steps.map((label, i) => {
+          const done = i < currentStep
+          const active = i === currentStep
+          return (
+            <li key={label} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={active ? 'step' : undefined}>
+              <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors duration-base ${
+                done ? 'bg-success text-white' : active ? 'bg-brand-gradient text-white shadow-primary' : 'bg-surface-muted text-subtle ring-1 ring-line'
+              }`}>
+                {done ? <Check size={14} aria-hidden /> : i + 1}
+              </span>
+              <span className={`whitespace-nowrap ${active ? 'text-ink' : 'text-muted'} ${active ? '' : 'hidden sm:inline'}`}>{label}</span>
+              {i < steps.length - 1 && <span aria-hidden className={`h-px flex-1 ${done ? 'bg-success' : 'bg-line'}`} />}
+            </li>
+          )
+        })}
+      </ol>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-6 md:gap-6 lg:col-span-2"
+        transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+        className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-sm sm:p-6 md:gap-6 lg:col-span-2"
       >
 
         {/* ── Verso prompt ──────────────────────────────────────────────── */}
         {showVersoPrompt ? (
-          <div className="w-full max-w-xl flex flex-col items-center justify-center min-h-[60vh]">
-            <div className="w-20 h-20 rounded-full bg-success/20 flex items-center justify-center mb-8">
-              <svg className="w-10 h-10 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: motionTokens.slow, ease: motionTokens.ease }}
+            className="flex min-h-[50vh] w-full max-w-md flex-col items-center justify-center text-center"
+          >
+            <div className="relative mb-6">
+              <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-success/20 motion-reduce:animate-none" />
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-success-soft">
+                <CheckCircle2 size={40} className="text-success" aria-hidden />
+              </div>
             </div>
-            <h2 className="mb-4 text-center text-lg font-semibold text-ink">
-              CNI détectée
-            </h2>
-            <p className="text-lg text-ink mb-8 text-center">
-              Retournez la carte pour scanner le verso
-            </p>
-            <div className="w-full space-y-4">
-              <motion.button
-                type="button"
-                onClick={handleStartVerso}
-                whileHover={{ scale: 1.03, transition: { duration: 0.12 } }}
-                whileTap={{ scale: 0.97 }}
-                className="w-full md:w-auto px-8 h-14 rounded-xl bg-primary text-white hover:bg-primary-dark transition-colors font-medium text-lg flex items-center justify-center gap-2"
-              >
+            <h2 className="mb-2 text-h2 text-ink">Recto lu avec succès</h2>
+            <p className="mb-8 text-body text-muted">Retournez la carte pour scanner le verso et compléter le numéro (NIN).</p>
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+              <Button size="lg" icon={FlipHorizontal2} onClick={handleStartVerso}>
                 Scanner le verso
-              </motion.button>
-              <motion.button
-                type="button"
-                onClick={handleSkipVerso}
-                whileHover={{ scale: 1.02, transition: { duration: 0.12 } }}
-                whileTap={{ scale: 0.97 }}
-                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors font-medium"
-              >
+              </Button>
+              <Button size="lg" variant="secondary" icon={SkipForward} onClick={handleSkipVerso}>
                 Passer le verso
-              </motion.button>
+              </Button>
             </div>
-          </div>
+          </motion.div>
 
         /* ── Captured image + analysis ───────────────────────────────────── */
         ) : capturedImage ? (
           <div className="w-full max-w-xl">
-            <img
-              src={capturedImage}
-              alt="Capture du document"
-              className="w-full rounded-xl border border-line"
-            />
-
-            <div className="mt-6 flex items-center justify-center gap-3 text-ink">
-              {isAnalyzing ? (
+            <div className="relative overflow-hidden rounded-control border border-line">
+              <img
+                src={capturedImage}
+                alt="Capture du document"
+                className={`w-full transition duration-slow ${isAnalyzing ? 'scale-[1.01] opacity-80' : ''}`}
+              />
+              {isAnalyzing && (
                 <>
-                  <span className="inline-block h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                  <p className="text-lg font-medium">Analyse en cours...</p>
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-1/3 animate-scanline bg-gradient-to-b from-transparent via-primary/25 to-transparent motion-reduce:hidden" />
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-ink/70 py-2.5 text-body-sm font-medium text-white backdrop-blur-sm">
+                    <Spinner size={16} className="text-white" /> Analyse en cours…
+                  </div>
                 </>
-              ) : (
-                <p className="text-lg font-medium">
-                  {analysisError ? 'Analyse terminée' : 'Prêt pour confirmation'}
-                </p>
               )}
             </div>
 
+            {!isAnalyzing && (
+              <p className="mt-4 text-center text-body font-medium text-ink" role="status">
+                {analysisError ? 'Analyse terminée' : 'Prêt pour confirmation'}
+              </p>
+            )}
+
             {isServiceError ? (
-              <div className="mt-4 rounded-xl bg-danger/10 border border-danger/30 p-4 text-center">
-                <p className="text-danger font-medium mb-4">{analysisError}</p>
-                <button
-                  type="button"
-                  onClick={handleManualInput}
-                  className="w-full h-12 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark transition-colors inline-flex items-center justify-center gap-2"
-                >
-                  <Pencil size={16} /> Saisie manuelle
-                </button>
-              </div>
+              <Alert
+                tone="danger"
+                className="mt-4"
+                title="Analyse impossible"
+                action={<Button size="sm" icon={Pencil} onClick={handleManualInput}>Saisie manuelle</Button>}
+              >
+                {analysisError}
+              </Alert>
             ) : (
               <>
                 {analysisError && (
-                  <p className="mt-3 text-sm text-danger text-center">{analysisError}</p>
+                  <Alert tone="warning" className="mt-4">{analysisError}</Alert>
                 )}
                 {canRetry && (
                   <div className="mt-4 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={handleRetryAnalysis}
-                      disabled={isAnalyzing}
-                      className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors"
-                    >
+                    <Button variant="soft" icon={RotateCcw} onClick={handleRetryAnalysis} disabled={isAnalyzing}>
                       Réessayer l'analyse
-                    </button>
+                    </Button>
                   </div>
                 )}
               </>
             )}
 
             <div className="mt-6 flex justify-center">
-              <button
-                type="button"
-                onClick={handleRetry}
-                disabled={isAnalyzing}
-                className="w-full md:w-auto px-8 h-12 rounded-2xl bg-white border border-line text-ink hover:bg-canvas transition-colors"
-              >
-                Reprendre
-              </button>
+              <Button variant="secondary" icon={ScanLine} onClick={handleRetry} disabled={isAnalyzing}>
+                Reprendre une photo
+              </Button>
             </div>
           </div>
 
@@ -363,26 +368,22 @@ export default function Scan({ onBack, onCapture }: ScanProps) {
               { Icon: ShieldCheck, title: 'Vérification', desc: "Vous relisez et corrigez les données avant l'enregistrement." },
             ].map(({ Icon, title, desc }) => (
               <li key={title} className="flex gap-3">
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary-soft">
-                  <Icon size={16} className="text-primary" />
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control bg-primary-soft">
+                  <Icon size={16} className="text-primary" aria-hidden />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-ink">{title}</p>
-                  <p className="text-sm text-muted">{desc}</p>
+                  <p className="text-body-sm font-semibold text-ink">{title}</p>
+                  <p className="text-body-sm text-muted">{desc}</p>
                 </div>
               </li>
             ))}
           </ul>
         </Card>
-        <Card title="Pas de caméra ?" icon={Pencil}>
-          <p className="mb-4 text-sm text-muted">Saisissez les informations du client à la main.</p>
-          <button
-            type="button"
-            onClick={handleManualInput}
-            className="w-full rounded-xl border border-primary/25 bg-white px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
-          >
+        <Card title="Pas de caméra ?" icon={Pencil} variant="muted">
+          <p className="mb-4 text-body-sm text-muted">Saisissez les informations du client à la main.</p>
+          <Button variant="secondary" fullWidth icon={Pencil} onClick={handleManualInput}>
             Saisie manuelle
-          </button>
+          </Button>
         </Card>
       </aside>
       </div>

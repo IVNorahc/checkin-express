@@ -89,6 +89,7 @@ export default {
         "scale-in": { from: { opacity: "0", transform: "scale(0.96)" }, to: { opacity: "1", transform: "scale(1)" } },
         shimmer: { from: { backgroundPosition: "-200% 0" }, to: { backgroundPosition: "200% 0" } },
         float: { "0%, 100%": { transform: "translate3d(0, 0, 0)" }, "50%": { transform: "translate3d(0, -14px, 0)" } },
+        scanline: { "0%": { transform: "translateY(-100%)" }, "100%": { transform: "translateY(300%)" } },
       },
       animation: {
         "fade-in": "fade-in var(--duration-base) var(--ease-smooth) both",
@@ -96,6 +97,7 @@ export default {
         "scale-in": "scale-in var(--duration-base) var(--ease-smooth) both",
         shimmer: "shimmer 1.6s linear infinite",
         float: "float 8s ease-in-out infinite",
+        scanline: "scanline 1.6s ease-in-out infinite",
       },
     },
   },

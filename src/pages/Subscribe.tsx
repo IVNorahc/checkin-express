@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, Check, Lock, Mail, RefreshCw, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { Alert, Badge, Button } from '../components/ui'
+import { Backdrop } from '../components/ui/Decor'
+import { motionTokens } from '../design/tokens'
 
 // Checkout Lemon Squeezy : le plan et l'identifiant du compte sont transmis en
 // custom data, lus par l'edge function lemonsqueezy-webhook.
@@ -23,6 +27,8 @@ export default function Subscribe() {
   const [showRefresh, setShowRefresh] = useState(false)
   const [user, setUser] = useState<{ id: string; email: string | null } | null>(null)
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+  const [notDetected, setNotDetected] = useState(false)
 
   // Pré-charger la session au montage (cache local, pas de réseau) pour que
   // handlePlan reste synchrone et ne soit pas bloqué par le bloqueur de popups.
@@ -47,229 +53,161 @@ export default function Subscribe() {
   }
 
   const handleRefresh = async () => {
-    const { data } = await supabase.auth.getSession()
-    if (!data.session) {
-      navigate('/login')
-      return
-    }
-    const { data: hotel } = await supabase
-      .from('hotels')
-      .select('subscription_status')
-      .eq('user_id', data.session.user.id)
-      .maybeSingle()
-    if (['starter', 'business', 'active'].includes(hotel?.subscription_status ?? '')) {
-      navigate('/dashboard')
-    } else {
-      alert('Paiement non détecté. Réessayez dans quelques secondes.')
+    setRefreshing(true)
+    setNotDetected(false)
+    try {
+      const { data } = await supabase.auth.getSession()
+      if (!data.session) {
+        navigate('/login')
+        return
+      }
+      const { data: hotel } = await supabase
+        .from('hotels')
+        .select('subscription_status')
+        .eq('user_id', data.session.user.id)
+        .maybeSingle()
+      if (['starter', 'business', 'active'].includes(hotel?.subscription_status ?? '')) {
+        navigate('/dashboard')
+      } else {
+        setNotDetected(true)
+      }
+    } finally {
+      setRefreshing(false)
     }
   }
 
+  const PLANS: { id: Plan; name: string; tagline: string; price: string; features: string[]; featured?: boolean }[] = [
+    {
+      id: 'starter', name: 'Starter', tagline: 'Idéal pour les petits hôtels', price: '49,99€',
+      features: ['500 scans inclus/mois', 'Fiches de police PDF', 'Signature électronique', 'Historique clients', 'Support email'],
+    },
+    {
+      id: 'business', name: 'Business', tagline: 'Pour les hôtels actifs', price: '89,99€', featured: true,
+      features: ['Scans illimités', 'Fiches de police PDF', 'Signature électronique', 'Historique clients', 'Support prioritaire', 'Dashboard statistiques'],
+    },
+  ]
+
   return (
-    <div className="min-h-screen bg-canvas">
-      <div
-        className="min-h-screen w-full overflow-x-hidden p-4 md:p-8 pb-12"
-        style={{
-          minHeight: '100vh',
-        }}
-      >
-        <div className="mx-auto max-w-6xl">
+    <div className="relative isolate min-h-screen overflow-x-hidden bg-canvas">
+      <Backdrop intensity="visible" />
+      <div className="mx-auto max-w-5xl px-4 pb-12 pt-8 md:px-8 md:pt-12">
+        {/* ── En-tête ── */}
+        <header className="mb-8 text-center md:mb-10">
+          <img src="/percepta-logo.png" alt="Percepta" className="mx-auto mb-6 h-12 w-auto object-contain" />
+          <p className="mb-2 text-overline uppercase text-primary">Tarifs</p>
+          <h1 className="mb-3 text-h1 text-ink md:text-display">
+            Choisissez votre <span className="text-brand-gradient">formule</span>
+          </h1>
+          <p className="text-body-lg text-muted">Sans engagement · Annulation à tout moment</p>
+        </header>
 
-
-          {/* En-tête */}
-          <div className="mb-6 text-center md:mb-8">
-            <div className="mb-4 flex justify-center">
-              <img
-                src="/percepta-logo.png"
-                alt="Percepta"
-                className="grayscale h-12 w-auto object-contain"
-              />
-            </div>
-            <h1 className="mb-4 text-2xl font-extrabold text-ink md:text-4xl">
-              Choisissez votre formule
-            </h1>
-            <p className="text-base text-muted md:text-lg">
-              Sans engagement - Annulation à tout moment
-            </p>
-          </div>
-
-          {/* Message de paiement */}
+        {/* ── Après paiement ── */}
+        <AnimatePresence>
           {showRefresh && (
-            <div
-              className="mx-auto mb-4 max-w-2xl rounded-2xl border border-primary/30 bg-primary-soft p-4 text-center md:mb-6 md:p-8"
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+              className="mx-auto mb-8 max-w-2xl"
             >
-              <p className="mb-4 font-semibold text-primary">
-                Une fois votre paiement effectué, cliquez ci-dessous.
-              </p>
-              <button
-                type="button"
-                onClick={handleRefresh}
-                className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white"
+              <Alert
+                tone={notDetected ? 'warning' : 'primary'}
+                title={notDetected ? 'Paiement non détecté' : 'Paiement en cours ?'}
+                action={<Button size="sm" icon={RefreshCw} loading={refreshing} onClick={handleRefresh}>Actualiser mon accès</Button>}
               >
-                Actualiser mon accès
-              </button>
-            </div>
+                {notDetected
+                  ? 'Réessayez dans quelques secondes : la confirmation peut prendre un instant.'
+                  : 'Une fois votre paiement effectué, cliquez sur « Actualiser mon accès ».'}
+              </Alert>
+            </motion.div>
           )}
+        </AnimatePresence>
 
-          {/* Social Proof */}
-          <motion.div
-            className="mx-auto mb-8 grid max-w-4xl grid-cols-2 gap-4 text-center md:grid-cols-4 md:gap-6"
-            variants={{ show: { transition: { staggerChildren: 0.1 } } }}
-            initial="hidden"
-            animate="show"
-          >
-            {[
-              { value: '30s',  label: 'Temps de check-in' },
-              { value: '100%', label: 'Conforme RGPD' },
-              { value: '7j',   label: 'Essai gratuit' },
-              { value: '0€',   label: 'Sans engagement' },
-            ].map(({ value, label }) => (
-              <motion.div
-                key={label}
-                variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } } }}
+        {/* ── Repères ── */}
+        <motion.ul
+          className="mx-auto mb-10 grid max-w-3xl grid-cols-2 overflow-hidden rounded-card border border-line bg-surface/80 text-center shadow-xs backdrop-blur md:grid-cols-4"
+          variants={{ show: { transition: { staggerChildren: 0.08 } } }}
+          initial="hidden"
+          animate="show"
+        >
+          {[
+            { value: '30s',  label: 'Temps de check-in' },
+            { value: '100%', label: 'Conforme RGPD' },
+            { value: '7j',   label: 'Essai gratuit' },
+            { value: '0€',   label: 'Sans engagement' },
+          ].map(({ value, label }, i) => (
+            <motion.li
+              key={label}
+              className={`px-3 py-4 ${i % 2 === 1 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}
+              variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: motionTokens.slow, ease: motionTokens.ease } } }}
+            >
+              <p className="font-display text-h2 text-ink">{value}</p>
+              <p className="text-caption text-muted">{label}</p>
+            </motion.li>
+          ))}
+        </motion.ul>
+
+        {/* ── Formules ── */}
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2 md:items-stretch">
+          {PLANS.map((plan, i) => (
+            <motion.article
+              key={plan.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: motionTokens.slow, ease: motionTokens.ease, delay: 0.1 + i * 0.08 }}
+              className={`relative flex flex-col rounded-modal bg-surface p-6 transition duration-base ease-smooth hover:-translate-y-0.5 md:p-8 ${
+                plan.featured ? 'border-2 border-primary shadow-xl ring-4 ring-primary/10' : 'border border-line shadow-sm hover:shadow-md'
+              }`}
+            >
+              {plan.featured && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                  <Badge tone="primary" variant="solid" icon={Sparkles}>Plus populaire</Badge>
+                </div>
+              )}
+              <h2 className="text-h3 text-ink">{plan.name}</h2>
+              <p className="mb-5 text-body-sm text-muted">{plan.tagline}</p>
+              <p className="mb-6 flex items-baseline gap-1">
+                <span className="font-display text-[2.75rem] font-bold leading-none tracking-tight text-ink">{plan.price}</span>
+                <span className="text-body-sm text-muted">/mois</span>
+              </p>
+              <ul className="mb-8 flex flex-1 flex-col gap-3">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2.5 text-body-sm text-ink">
+                    <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${plan.featured ? 'bg-primary text-white' : 'bg-success-soft text-success'}`}>
+                      <Check size={12} strokeWidth={3} aria-hidden />
+                    </span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                size="lg"
+                fullWidth
+                variant={plan.featured ? 'primary' : 'secondary'}
+                icon={plan.featured ? Zap : undefined}
+                onClick={() => handlePlan(plan.id)}
               >
-                <p className="mb-1 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">{value}</p>
-                <p className="text-xs text-muted md:text-sm">{label}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Cartes de tarification */}
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 px-4 md:grid-cols-2">
-            {/* STARTER */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="flex w-full flex-col rounded-2xl border border-line bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md md:p-8"
-            >
-              <div className="flex flex-1 flex-col text-center">
-                <h3 className="mb-2 text-xl font-bold text-ink md:text-2xl">Starter</h3>
-                <p className="mb-4 text-muted">Idéal pour les petits hôtels</p>
-
-                <div className="mb-4 text-3xl font-bold tracking-tight text-ink md:text-5xl">
-                  49,99€
-                  <span className="text-sm font-normal md:text-base">/mois</span>
-                </div>
-
-                <ul className="mb-4 flex flex-1 list-none flex-col gap-0 p-0 text-left">
-                  {[
-                    '500 scans inclus/mois',
-                    'Fiches de police PDF',
-                    'Signature électronique',
-                    'Historique clients',
-                    'Support email',
-                  ].map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-center border-b border-line/30 py-1.5 text-sm text-ink md:text-[15px]"
-                    >
-                      <svg
-                        className="h-5 w-5 flex-shrink-0 text-success"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className="ml-2">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <motion.button
-                  type="button"
-                  onClick={() => handlePlan('starter')}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-primary py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
-                >
-                  {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Starter'}
-                </motion.button>
-
-              </div>
-            </motion.div>
-
-            {/* BUSINESS */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-              className="relative flex w-full flex-col rounded-2xl border-2 border-primary bg-white p-4 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl md:p-8"
-            >
-              <div className="absolute left-1/2 -top-5 z-10 flex -translate-x-1/2 justify-center">
-                <span className="flex items-center gap-1 rounded-full bg-primary px-5 py-2 text-sm font-bold text-white shadow-lg">
-                  Plus populaire
-                </span>
-              </div>
-
-              <div className="mt-6 flex flex-1 flex-col text-center md:mt-8">
-                <h3 className="mb-2 text-xl font-bold text-ink md:text-2xl">Business</h3>
-                <p className="mb-4 text-muted">Pour les hôtels actifs</p>
-
-                <div className="mb-4 text-3xl font-bold tracking-tight text-ink md:text-5xl">
-                  89,99€
-                  <span className="text-sm font-normal text-muted md:text-base">/mois</span>
-                </div>
-
-                <ul className="mb-4 flex list-none flex-col gap-2 p-0 text-left">
-                  {[
-                    'Scans illimités',
-                    'Fiches de police PDF',
-                    'Signature électronique',
-                    'Historique clients',
-                    'Support prioritaire',
-                    'Dashboard statistiques',
-                  ].map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-center border-b border-line py-1 text-sm text-ink md:text-[15px]"
-                    >
-                      <svg
-                        className="h-5 w-5 flex-shrink-0 text-primary"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className="ml-2">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <motion.button
-                  type="button"
-                  onClick={() => handlePlan('business')}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full cursor-pointer rounded-xl bg-primary py-4 text-base font-bold text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
-                >
-                  {isLoggedIn === false ? "Commencer l'essai gratuit" : 'Choisir Business'}
-                </motion.button>
-
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Footer */}
-          <div className="mt-6 space-y-2 pb-8 text-center text-sm leading-relaxed text-muted md:text-base">
-            <p>Paiement sécurisé via Lemon Squeezy</p>
-            <p>Annulation à tout moment - Sans engagement</p>
-            <p>
-              Des questions ?{" "}
-            <a href="mailto:perceptasn@gmail.com" className="text-primary no-underline hover:underline">
-                perceptasn@gmail.com
-              </a>
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate(isLoggedIn ? '/dashboard' : '/')}
-              className="mt-2 border-none bg-transparent text-sm font-semibold text-primary underline hover:text-primary-dark"
-            >
-              {isLoggedIn ? '← Retour au tableau de bord' : '← Retour à l\'accueil'}
-            </button>
-          </div>
+                {isLoggedIn === false ? "Commencer l'essai gratuit" : `Choisir ${plan.name}`}
+              </Button>
+            </motion.article>
+          ))}
         </div>
+
+        {/* ── Réassurance ── */}
+        <footer className="mt-10 space-y-4 text-center">
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-caption font-medium text-muted">
+            <li className="flex items-center gap-1.5"><Lock size={14} className="text-primary" aria-hidden /> Paiement sécurisé via Lemon Squeezy</li>
+            <li className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" aria-hidden /> Annulation à tout moment</li>
+            <li className="flex items-center gap-1.5">
+              <Mail size={14} className="text-primary" aria-hidden /> Des questions ?{' '}
+              <a href="mailto:perceptasn@gmail.com" className="text-primary hover:underline">perceptasn@gmail.com</a>
+            </li>
+          </ul>
+          <Button variant="ghost" icon={ArrowLeft} onClick={() => navigate(isLoggedIn ? '/dashboard' : '/')}>
+            {isLoggedIn ? 'Retour au tableau de bord' : "Retour à l'accueil"}
+          </Button>
+        </footer>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Home, Camera, Clock, ClipboardList, BarChart3 } from 'lucide-react'
 
 const mobileItems = [
@@ -18,56 +19,58 @@ export default function Navigation() {
     pathname === path || (path === '/scan' && pathname === '/confirm')
 
   return (
-    <>
-      {/* ── Mobile fixed bottom tab bar ───────────────────────────────── */}
-      <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxShadow: '0 -4px 16px rgb(var(--color-ink) / 0.08)' }}
-      >
-        <div className="flex items-end justify-around px-1 h-16">
-          {mobileItems.map((item) => {
-            const active = isActive(item.path)
-            const isCenter = 'center' in item && item.center
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-line bg-surface/90 shadow-[0_-8px_24px_-12px_rgb(var(--color-ink)/0.18)] backdrop-blur-md lg:hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      aria-label="Navigation rapide"
+    >
+      <div className="flex h-16 items-end justify-around px-1">
+        {mobileItems.map((item) => {
+          const active = isActive(item.path)
+          const isCenter = 'center' in item && item.center
 
-            if (isCenter) {
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  className="flex flex-col items-center pb-1"
-                  style={{ marginTop: '-20px' }}
-                  aria-label={item.label}
-                >
-                  <div
-                    className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg bg-primary"
-                  >
-                    <item.Icon size={26} className="text-white" strokeWidth={2.5} />
-                  </div>
-                  <span className="text-[10px] font-bold text-primary mt-1">{item.label}</span>
-                </button>
-              )
-            }
-
+          if (isCenter) {
             return (
               <button
                 key={item.path}
+                type="button"
                 onClick={() => navigate(item.path)}
-                className={`flex flex-col items-center justify-center py-2 px-2 min-w-[48px] transition-colors ${
-                  active ? 'text-primary' : 'text-muted hover:text-ink'
-                }`}
+                className="-mt-5 flex flex-col items-center pb-1.5 focus-visible:outline-none"
+                aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
               >
-                <item.Icon size={21} strokeWidth={active ? 2.5 : 1.8} />
-                <span className={`text-[10px] mt-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
-                  {item.label}
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient shadow-primary ring-4 ring-surface transition-transform duration-base ease-smooth active:scale-95">
+                  <item.Icon size={24} className="text-white" strokeWidth={2.4} aria-hidden />
                 </span>
-                {/* Point indicateur sous l'onglet actif */}
-                <span className={`mt-0.5 h-1 w-1 rounded-full ${active ? 'bg-primary' : 'bg-transparent'}`} aria-hidden />
+                <span className="mt-1 text-[10px] font-bold text-primary">{item.label}</span>
               </button>
             )
-          })}
-        </div>
-      </nav>
-    </>
+          }
+
+          return (
+            <button
+              key={item.path}
+              type="button"
+              onClick={() => navigate(item.path)}
+              className={`relative flex min-w-[56px] flex-col items-center justify-center px-2 py-2 transition-colors duration-fast ${
+                active ? 'text-primary' : 'text-muted hover:text-ink'
+              }`}
+              aria-current={active ? 'page' : undefined}
+            >
+              {active && (
+                <motion.span
+                  layoutId="tab-active"
+                  className="absolute inset-x-2 top-1 bottom-1 rounded-control bg-primary-soft"
+                  transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                  aria-hidden
+                />
+              )}
+              <item.Icon size={20} strokeWidth={active ? 2.4 : 1.8} className="relative" aria-hidden />
+              <span className={`relative mt-0.5 text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    </nav>
   )
 }

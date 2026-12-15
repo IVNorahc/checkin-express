@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   BarChart, Bar, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
 import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
-import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import AdminHeader from '../components/AdminHeader'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Button, Card, EmptyState, Select, Skeleton, StatCard } from '../components/ui'
+import { Activity, BarChart3, CalendarDays, RefreshCw, ScanLine, UserPlus } from 'lucide-react'
 
 async function callAdminApi(action: string, params?: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke('admin-api', {
@@ -36,10 +38,6 @@ interface WeeklyPoint { week: string; inscriptions: number }
 interface DailyPoint  { date: string; scans: number }
 
 const AdminAnalytics: React.FC = () => {
-  const navigate = useNavigate()
-  const [showLogout, setShowLogout] = useState(false)
-  const doSignOut = async () => { await supabase.auth.signOut(); window.location.replace('/login') }
-
   const [weeklyData, setWeeklyData]  = useState<WeeklyPoint[]>([])
   const [dailyScans, setDailyScans]  = useState<DailyPoint[]>([])
   const [loading, setLoading] = useState(true)
@@ -102,142 +100,75 @@ const AdminAnalytics: React.FC = () => {
 
   useEffect(() => { void fetchAll() }, [hotelFilter])
 
+  const filterLabel = hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)
+
   return (
     <div className="min-h-screen bg-canvas">
-      {showLogout && (
-        <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
-      )}
+      <AdminHeader />
 
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-primary">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/90 rounded-xl p-1.5">
-            <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
-          </div>
-          <h1 className="text-white font-bold text-lg">Analytics</h1>
-        </div>
-        <button
-          onClick={() => setShowLogout(true)}
-          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-4 py-2 rounded-lg text-sm"
-        >
-          Déconnexion
-        </button>
-      </header>
-
-      {/* Sub-nav */}
-      <nav className="bg-white border-b border-line px-4">
-        <div className="flex gap-1 max-w-7xl mx-auto">
-          {[
-            { label: 'Tableau de bord', path: '/admin' },
-            { label: 'Utilisateurs',    path: '/admin/users' },
-            { label: 'Analytics',       path: '/admin/analytics', active: true },
-            { label: 'Paramètres',      path: '/admin/parametres' },
-          ].map(item => (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                item.active
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted hover:text-ink'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
-
-
-        {/* Toolbar */}
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-ink">Analyses de la plateforme</h2>
-            <p className="text-sm text-muted mt-0.5">Données des 3 derniers mois</p>
-          </div>
-          <div className="flex gap-2">
-            <select
-              value={hotelFilter}
-              onChange={e => setHotelFilter(e.target.value)}
-              className="border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-            >
-              <option value="all">Tous les hôtels</option>
-              {hotels.map(h => <option key={h.id} value={h.id}>{h.hotel_name}</option>)}
-            </select>
-            <button onClick={fetchAll} className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dark">
-              ↻ Actualiser
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mb-5 bg-danger/10 border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm">{error}</div>
-        )}
-
-        {/* Résumé */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          {[
-            { label: 'Inscriptions (3 mois)', value: totals.inscriptions, color: 'text-primary' },
-            { label: 'Scans ce mois',         value: totals.scansMonth,   color: 'text-purple-600' },
-            { label: 'Scans aujourd\'hui',    value: totals.scansToday,   color: 'text-primary' },
-          ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-line p-5 text-center">
-              {loading
-                ? <div className="h-8 bg-line rounded w-16 mx-auto animate-pulse" />
-                : <p className={`text-3xl font-bold ${s.color}`}>{s.value}</p>
-              }
-              <p className="text-xs text-muted mt-1">{s.label}</p>
+      <PageContainer>
+        <PageHeader
+          icon={BarChart3}
+          eyebrow="Administration"
+          title="Analyses de la plateforme"
+          subtitle="Données des 3 derniers mois"
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <Select
+                aria-label="Filtrer par hôtel"
+                value={hotelFilter}
+                onChange={e => setHotelFilter(e.target.value)}
+                options={[{ value: 'all', label: 'Tous les hôtels' }, ...hotels.map(h => ({ value: h.id, label: h.hotel_name }))]}
+                containerClassName="min-w-[12rem]"
+              />
+              <Button variant="secondary" icon={RefreshCw} onClick={fetchAll} loading={loading}>Actualiser</Button>
             </div>
-          ))}
+          }
+        />
+
+        {error && <Alert tone="danger" className="mb-5" title="Chargement impossible">{error}</Alert>}
+
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatCard label="Inscriptions (3 mois)" value={totals.inscriptions} icon={UserPlus} loading={loading} />
+          <StatCard label="Scans ce mois" value={totals.scansMonth} icon={CalendarDays} tone="info" loading={loading} />
+          <StatCard label="Scans aujourd'hui" value={totals.scansToday} icon={ScanLine} tone="success" loading={loading} />
         </div>
 
-        {loading ? (
-          <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-            <p className="text-sm text-muted mt-3">Chargement des données…</p>
-          </div>
-        ) : (
-          <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <Card title="Inscriptions par semaine" description="Nouveaux hôtels inscrits sur les 3 derniers mois" icon={UserPlus}>
+            {loading ? (
+              <Skeleton className="h-[280px] w-full" rounded="rounded-control" />
+            ) : weeklyData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+                  {chartDefs()}
+                  <CartesianGrid {...chartTheme.grid} />
+                  <XAxis dataKey="week" {...chartTheme.axis} />
+                  <YAxis allowDecimals={false} {...chartTheme.axis} />
+                  <Tooltip
+                    formatter={(v) => [v, 'Inscriptions']}
+                    {...chartTheme.tooltip}
+                    cursor={chartTheme.cursorBar}
+                  />
+                  <Bar dataKey="inscriptions" fill={chartFill.bar} {...chartTheme.bar} name="Inscriptions" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <EmptyState compact illustration="chart" title="Aucune inscription" description="Aucun hôtel inscrit dans les 3 derniers mois." />
+            )}
+          </Card>
 
-            {/* Inscriptions par semaine */}
-            <div className="bg-white rounded-xl border border-line p-5">
-              <h3 className="font-semibold text-ink mb-1">Inscriptions par semaine</h3>
-              <p className="text-xs text-muted mb-4">Nouveaux hôtels inscrits sur les 3 derniers mois</p>
-              {weeklyData.length > 0 ? (
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={weeklyData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                    {chartDefs()}
-                    <CartesianGrid {...chartTheme.grid} />
-                    <XAxis dataKey="week" {...chartTheme.axis} />
-                    <YAxis allowDecimals={false} {...chartTheme.axis} />
-                    <Tooltip
-                      formatter={(v) => [v, 'Inscriptions']}
-                      {...chartTheme.tooltip}
-                      cursor={chartTheme.cursorBar}
-                    />
-                    <Bar dataKey="inscriptions" fill={chartFill.bar} {...chartTheme.bar} name="Inscriptions" />
-                  </BarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex items-center justify-center h-40 text-muted text-sm">
-                  Aucune inscription dans les 3 derniers mois
-                </div>
-              )}
-            </div>
-
-            {/* Évolution des scans */}
-            <div className="bg-white rounded-xl border border-line p-5">
-              <h3 className="font-semibold text-ink mb-1">Évolution des scans (30 derniers jours)</h3>
-              <p className="text-xs text-muted mb-4">
-                {hotelFilter === 'all' ? 'Tous les hôtels' : (hotels.find(h => h.id === hotelFilter)?.hotel_name ?? hotelFilter)}
-              </p>
+          <Card title="Évolution des scans (30 derniers jours)" description={filterLabel} icon={Activity}>
+            {loading ? (
+              <Skeleton className="h-[280px] w-full" rounded="rounded-control" />
+            ) : dailyScans.every(d => d.scans === 0) ? (
+              <EmptyState compact illustration="chart" title="Aucun scan" description="Aucun scan enregistré sur cette période." />
+            ) : (
               <ResponsiveContainer width="100%" height={280}>
                 <AreaChart data={dailyScans} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
                   {chartDefs()}
                   <CartesianGrid {...chartTheme.grid} />
-                  <XAxis dataKey="date" interval="preserveStartEnd" {...chartTheme.axis} />
+                  <XAxis dataKey="date" interval="preserveStartEnd" minTickGap={24} {...chartTheme.axis} />
                   <YAxis allowDecimals={false} {...chartTheme.axis} />
                   <Tooltip
                     formatter={(v) => [v, 'Scans']}
@@ -247,14 +178,10 @@ const AdminAnalytics: React.FC = () => {
                   <Area dataKey="scans" fill={chartFill.area} {...chartTheme.area} name="Scans" />
                 </AreaChart>
               </ResponsiveContainer>
-              {dailyScans.every(d => d.scans === 0) && (
-                <p className="text-center text-muted text-sm -mt-10 mb-4">Aucun scan enregistré sur cette période</p>
-              )}
-            </div>
-
-          </div>
-        )}
-      </div>
+            )}
+          </Card>
+        </div>
+      </PageContainer>
     </div>
   )
 }

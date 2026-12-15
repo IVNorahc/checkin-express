@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import LegalShell, { LegalSection as Section } from '../components/LegalShell'
 
 const LAST_UPDATE = '20 mai 2026'
 const COMPANY = 'Percepta SUARL'
@@ -6,31 +6,8 @@ const APP = 'Check-in Express'
 const DPO_EMAIL = 'perceptasn@gmail.com'
 
 export default function Confidentialite() {
-  const navigate = useNavigate()
-
   return (
-    <div className="min-h-screen bg-canvas">
-      {/* Header */}
-      <header className="bg-white border-b border-line px-4 py-4">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-primary font-medium text-sm">
-            ← Retour
-          </button>
-          <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
-        </div>
-      </header>
-
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-line p-6 sm:p-10">
-
-          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
-            Politique de Confidentialité
-          </h1>
-          <p className="text-sm text-muted mb-2">Dernière mise à jour : {LAST_UPDATE}</p>
-          <p className="text-xs text-primary bg-primary-soft border border-primary/30 rounded-lg px-3 py-2 mb-8">
-            ⚠️ Cette politique concerne le traitement de données à caractère personnel, y compris des
-            données biométriques (pièces d'identité officielles). Veuillez la lire attentivement.
-          </p>
+    <LegalShell title="Politique de Confidentialité" lastUpdate={LAST_UPDATE} notice="Cette politique concerne le traitement de données à caractère personnel, y compris des données biométriques (pièces d'identité officielles). Veuillez la lire attentivement.">
 
           <Section title="1. Responsable du traitement">
             <p>
@@ -266,21 +243,6 @@ export default function Confidentialite() {
             </address>
           </Section>
 
-        </div>
-      </main>
-
-      <footer className="text-center py-6 text-xs text-muted">
-        © {new Date().getFullYear()} {COMPANY} · {APP}
-      </footer>
-    </div>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-8">
-      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-line">{title}</h2>
-      <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
-    </section>
+    </LegalShell>
   )
 }

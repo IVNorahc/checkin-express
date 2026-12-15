@@ -8,6 +8,8 @@ import {
   PhoneSuccessIllustration,
 } from '../components/landing/Illustrations'
 import { Backdrop, BrandPanel, Ring, Sphere } from '../components/ui/Decor'
+import { Alert, Badge, Button, Input, Modal, Select, Textarea } from '../components/ui'
+import { ArrowRight, Check, CheckCircle2, MessageCircle, Send, Sparkles, X } from 'lucide-react'
 import { buttonClasses } from '../components/ui/styles'
 
 export default function LandingPage() {
@@ -52,25 +54,24 @@ function Nav() {
   }, [])
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'bg-white shadow-sm' : 'bg-transparent'}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-base ${scrolled ? 'border-b border-line bg-surface/90 shadow-sm backdrop-blur-md' : 'bg-transparent'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-black text-white" aria-hidden>C</span>
-          <span className="font-bold tracking-tight text-base sm:text-lg hidden sm:block text-ink">
-            Check-in Express
-          </span>
+        <a href="/" className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-control bg-brand-gradient font-display text-sm font-extrabold text-white shadow-primary" aria-hidden>C</span>
+          <span className="hidden font-display text-base font-bold text-ink sm:block sm:text-lg">Check-in Express</span>
+        </a>
+        <div className="hidden items-center gap-1 md:flex">
+          {[{ href: '#fonctionnalites', label: 'Fonctionnalités' }, { href: '#tarifs', label: 'Tarifs' }].map((l) => (
+            <a key={l.href} href={l.href} className="rounded-control px-3 py-2 text-body-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-ink">
+              {l.label}
+            </a>
+          ))}
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
-          <a
-            href="/login"
-            className="text-sm font-semibold px-3 py-2 rounded-xl text-ink transition-colors hover:text-primary"
-          >
+          <a href="/login" className={buttonClasses({ variant: 'ghost', size: 'sm' }) + ' text-ink'}>
             Se connecter
           </a>
-          <a
-            href="/register"
-            className="text-sm font-bold px-3 py-2 rounded-xl bg-primary text-white shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
-          >
+          <a href="/register" className={buttonClasses({ size: 'sm' })}>
             Essai gratuit
           </a>
         </div>
@@ -97,45 +98,40 @@ function Hero() {
         </div>
 
         <div className="text-center lg:text-left">
-        <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-primary text-sm font-semibold mb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface/80 px-4 py-1.5 text-sm font-semibold text-primary shadow-xs backdrop-blur-sm mb-6">
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           Essai gratuit 7 jours — sans carte bancaire
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink leading-tight mb-5">
-          L'enregistrement hôtelier intelligent
+        <h1 className="text-display text-ink mb-5">
+          L’enregistrement hôtelier <span className="text-brand-gradient">intelligent</span>
         </h1>
 
-        <p className="text-base sm:text-xl text-muted mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+        <p className="text-body-lg sm:text-xl text-muted mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
           Scannez les pièces d'identité, générez les fiches de police et gérez vos check-ins en quelques secondes.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-          <a
-            href="/register"
-            className="px-8 py-4 rounded-xl bg-primary text-white font-bold text-base sm:text-lg shadow-lg transition-all duration-200 hover:bg-primary-dark hover:shadow-xl"
-          >
-            Commencer l'essai gratuit
+          <a href="/register" className={buttonClasses({ size: 'lg' }) + ' h-14 px-8 shadow-primary'}>
+            Commencer l’essai gratuit
+            <ArrowRight size={18} aria-hidden />
           </a>
-          <a
-            href="/login"
-            className="px-8 py-4 rounded-xl bg-transparent border-2 border-ink text-ink font-semibold text-base sm:text-lg transition-all duration-200 hover:border-primary hover:text-primary"
-          >
+          <a href="/login" className={buttonClasses({ variant: 'secondary', size: 'lg' }) + ' h-14 px-8'}>
             Se connecter
           </a>
         </div>
 
 
-        <div className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center lg:text-left">
+        <div className="mt-12 grid grid-cols-2 divide-line rounded-card border border-line bg-surface/80 shadow-sm backdrop-blur-sm sm:grid-cols-4 sm:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-line sm:[&>*:nth-child(-n+2)]:border-b-0">
           {[
             { value: '30s', label: 'Check-in complet' },
             { value: '100%', label: 'Conforme RGPD' },
             { value: '7j', label: 'Essai gratuit' },
             { value: '0€', label: 'Sans engagement' },
           ].map(({ value, label }) => (
-            <div key={label}>
-              <p className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">{value}</p>
-              <p className="text-xs sm:text-sm text-muted mt-1">{label}</p>
+            <div key={label} className="px-4 py-4 text-center">
+              <p className="font-display text-2xl font-extrabold tracking-tight text-primary sm:text-[1.75rem]">{value}</p>
+              <p className="mt-0.5 text-caption text-muted">{label}</p>
             </div>
           ))}
         </div>
@@ -159,7 +155,8 @@ function ProblemSolution() {
       <Backdrop intensity="subtle" flip />
       <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
+          <p className="mb-3 text-overline uppercase text-primary">Pourquoi Check-in Express</p>
+          <h2 className="text-h1 sm:text-[2.25rem] sm:leading-[2.75rem] text-ink mb-3">
             Fini la paperasse manuelle
           </h2>
           <p className="text-muted max-w-xl mx-auto">
@@ -169,9 +166,13 @@ function ProblemSolution() {
 
         <div className="grid sm:grid-cols-2 gap-6">
           {/* Avant */}
-          <div className="bg-white rounded-2xl border-2 border-danger/30 p-6 sm:p-8">
+          <div className="relative overflow-hidden rounded-card border border-line bg-surface p-6 shadow-sm sm:p-8">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-danger/70" />
             <PaperStackIllustration className="mx-auto mb-6 h-36 w-auto max-w-full" />
-            <h3 className="mb-6 font-bold text-lg text-danger">Avant</h3>
+            <div className="mb-5 flex items-center gap-2">
+              <Badge tone="danger">Avant</Badge>
+              <h3 className="text-h4 text-ink">La fiche papier</h3>
+            </div>
             <ul className="space-y-4">
               {[
                 'Saisie manuelle des informations client',
@@ -180,10 +181,10 @@ function ProblemSolution() {
                 'Transmission gendarmerie longue et complexe',
                 'Aucune traçabilité des check-ins',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-ink">
-                  <svg className="w-5 h-5 text-danger shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                <li key={item} className="flex items-start gap-3 text-body-sm text-muted">
+                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
+                    <X size={12} strokeWidth={3} aria-hidden />
+                  </span>
                   {item}
                 </li>
               ))}
@@ -191,9 +192,13 @@ function ProblemSolution() {
           </div>
 
           {/* Après */}
-          <div className="bg-white rounded-2xl border-2 border-success/30 p-6 sm:p-8">
+          <div className="relative overflow-hidden rounded-card border border-primary/20 bg-surface p-6 shadow-md sm:p-8">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
             <PhoneSuccessIllustration className="mx-auto mb-6 h-36 w-auto max-w-full" />
-            <h3 className="mb-6 font-bold text-lg text-success">Après Check-in Express</h3>
+            <div className="mb-5 flex items-center gap-2">
+              <Badge tone="success">Après</Badge>
+              <h3 className="text-h4 text-ink">Avec Check-in Express</h3>
+            </div>
             <ul className="space-y-4">
               {[
                 'Scan automatique de la pièce d\'identité',
@@ -202,10 +207,10 @@ function ProblemSolution() {
                 'Export SYNEXIE vers la gendarmerie instantané',
                 'Historique complet et consultable',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-ink">
-                  <svg className="w-5 h-5 text-success shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+                <li key={item} className="flex items-start gap-3 text-body-sm text-ink">
+                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                    <Check size={12} strokeWidth={3} aria-hidden />
+                  </span>
                   {item}
                 </li>
               ))}
@@ -245,11 +250,12 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
   ]
 
   return (
-    <section className="relative isolate overflow-hidden py-20 px-4 bg-white">
+    <section id="fonctionnalites" className="relative isolate overflow-hidden py-20 px-4 bg-white scroll-mt-16">
       <Backdrop intensity="subtle" />
       <div className="relative max-w-5xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
+          <p className="mb-3 text-overline uppercase text-primary">Fonctionnalités</p>
+          <h2 className="text-h1 sm:text-[2.25rem] sm:leading-[2.75rem] text-ink mb-3">
             Tout ce dont votre hôtel a besoin
           </h2>
           <p className="text-muted max-w-xl mx-auto">
@@ -261,20 +267,18 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
           {features.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-line bg-white p-6 sm:p-8 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+              className="group flex flex-col rounded-card border border-line bg-surface p-6 shadow-sm transition duration-base ease-smooth hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-8"
             >
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-control bg-primary-soft ring-1 ring-inset ring-primary/10 transition-colors group-hover:bg-primary/15">
                 <FeatureIcon kind={f.icon} />
               </div>
-              <h3 className="font-extrabold text-ink text-lg mb-1">{f.title}</h3>
-              <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-3">{f.subtitle}</p>
-              <p className="text-sm text-muted mb-5 leading-relaxed">{f.description}</p>
-              <ul className="space-y-2 mt-auto">
+              <h3 className="text-h3 text-ink mb-1">{f.title}</h3>
+              <p className="text-overline uppercase text-primary mb-3">{f.subtitle}</p>
+              <p className="text-body-sm text-muted mb-5">{f.description}</p>
+              <ul className="mt-auto space-y-2 border-t border-line pt-5">
                 {f.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-sm text-ink">
-                    <svg className="w-4 h-4 text-primary shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
+                  <li key={b} className="flex items-start gap-2 text-body-sm text-ink">
+                    <Check size={16} className="mt-0.5 flex-shrink-0 text-primary" aria-hidden />
                     {b}
                   </li>
                 ))}
@@ -307,10 +311,12 @@ function Features({ onDemoClick }: { onDemoClick: () => void }) {
 
 function Pricing() {
   return (
-    <section id="tarifs" className="py-20 px-4 bg-canvas scroll-mt-16">
+    <section id="tarifs" className="relative isolate overflow-hidden py-20 px-4 bg-canvas scroll-mt-16">
+      <Backdrop intensity="subtle" flip />
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mb-3">
+          <p className="mb-3 text-overline uppercase text-primary">Tarifs</p>
+          <h2 className="text-h1 sm:text-[2.25rem] sm:leading-[2.75rem] text-ink mb-3">
             Tarifs simples et transparents
           </h2>
           <p className="text-muted">
@@ -320,11 +326,11 @@ function Pricing() {
 
         <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {/* Starter */}
-          <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 flex flex-col shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-            <h3 className="font-extrabold text-ink text-xl mb-1">Starter</h3>
+          <div className="flex flex-col rounded-card border border-line bg-surface p-6 shadow-sm transition duration-base ease-smooth hover:-translate-y-1 hover:shadow-lg sm:p-8">
+            <h3 className="text-h3 text-ink mb-1">Starter</h3>
             <p className="text-muted text-sm mb-5">Idéal pour les petits établissements</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold tracking-tight text-ink">49,99€</span>
+              <span className="font-display text-4xl font-extrabold tracking-tight text-ink">49,99€</span>
               <span className="text-muted text-sm">/mois</span>
             </div>
             <ul className="space-y-3 mb-8 flex-1">
@@ -336,33 +342,28 @@ function Pricing() {
                 'Historique clients',
                 'Support email',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-line pb-3 last:border-0 last:pb-0">
-                  <svg className="w-4 h-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+                <li key={item} className="flex items-center gap-2.5 border-b border-line pb-3 text-body-sm text-ink last:border-0 last:pb-0">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <Check size={12} strokeWidth={3} aria-hidden />
+                  </span>
                   {item}
                 </li>
               ))}
             </ul>
-            <a
-              href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
-            >
-              Démarrer l'essai gratuit
+            <a href="/register" className={buttonClasses({ variant: 'secondary', size: 'lg', fullWidth: true })}>
+              Démarrer l’essai gratuit
             </a>
           </div>
 
           {/* Business */}
-          <div className="relative bg-white rounded-2xl border-2 border-primary p-6 sm:p-8 flex flex-col shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="bg-primary text-white text-xs font-bold px-4 py-1.5 rounded-full shadow">
-                Plus populaire
-              </span>
+          <div className="relative flex flex-col rounded-card border-2 border-primary bg-surface p-6 shadow-lg ring-4 ring-primary/10 transition duration-base ease-smooth hover:-translate-y-1 hover:shadow-xl sm:p-8">
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+              <Badge tone="primary" variant="solid" icon={Sparkles} className="shadow-primary">Plus populaire</Badge>
             </div>
-            <h3 className="font-extrabold text-ink text-xl mb-1 mt-3">Business</h3>
+            <h3 className="text-h3 text-ink mb-1 mt-2">Business</h3>
             <p className="text-muted text-sm mb-5">Pour les hôtels à fort volume</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold tracking-tight text-ink">89,99€</span>
+              <span className="font-display text-4xl font-extrabold tracking-tight text-primary">89,99€</span>
               <span className="text-muted text-sm">/mois</span>
             </div>
             <ul className="space-y-3 mb-8 flex-1">
@@ -375,19 +376,16 @@ function Pricing() {
                 'Support prioritaire',
                 'Dashboard statistiques',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-ink border-b border-line pb-3 last:border-0 last:pb-0">
-                  <svg className="w-4 h-4 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+                <li key={item} className="flex items-center gap-2.5 border-b border-line pb-3 text-body-sm text-ink last:border-0 last:pb-0">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                    <Check size={12} strokeWidth={3} aria-hidden />
+                  </span>
                   {item}
                 </li>
               ))}
             </ul>
-            <a
-              href="/register"
-              className="block w-full text-center py-3.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm transition-all duration-200 hover:bg-primary-dark hover:shadow-md"
-            >
-              Démarrer l'essai gratuit
+            <a href="/register" className={buttonClasses({ size: 'lg', fullWidth: true })}>
+              Démarrer l’essai gratuit
             </a>
           </div>
         </div>
@@ -531,221 +529,64 @@ function DemoModal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const inputClass = `
-    w-full px-4 py-3 rounded-xl border border-line bg-[#FFFFFF]
-    text-ink text-sm focus:outline-none focus:border-primary
-    placeholder:text-muted transition-colors
-  `
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgb(var(--color-ink) / 0.50)', backdropFilter: 'blur(4px)' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={success ? undefined : 'Demander une démo'}
+      description={success ? undefined : 'Nous vous recontactons sous 24 h pour une démonstration adaptée à votre établissement.'}
     >
-      <div
-        className="relative w-full bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-        style={{ maxWidth: '540px', maxHeight: '92vh' }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-line" style={{ background: 'rgb(var(--color-primary))' }}>
-          <div>
-            <h2 className="text-xl font-extrabold text-white">Demander une démo</h2>
-            <p className="text-white/70 text-sm mt-0.5">Nous vous recontactons sous 24h</p>
+      {success ? (
+        <div className="py-6 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-success-soft text-success">
+            <CheckCircle2 size={30} aria-hidden />
           </div>
-          <button
-            onClick={onClose}
-            className="text-white/70 hover:text-white text-2xl leading-none bg-transparent border-none cursor-pointer p-1"
-            aria-label="Fermer"
-          >
-            ×
-          </button>
+          <h3 className="text-h3 text-ink">Demande bien enregistrée !</h3>
+          <p className="mx-auto mt-2 max-w-sm text-body-sm text-muted">
+            Merci, votre demande est bien enregistrée. Nous vous recontactons sous 24 heures.
+          </p>
+          <Alert tone="primary" icon={MessageCircle} className="mx-auto mt-6 max-w-sm text-left">
+            Pour aller plus vite :{' '}
+            <a href="https://wa.me/221711279503" className="font-semibold underline" target="_blank" rel="noopener noreferrer">
+              WhatsApp +221 71 127 95 03
+            </a>
+          </Alert>
+          <Button className="mt-6" onClick={onClose}>Fermer</Button>
         </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4 pb-2">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input containerClassName="sm:col-span-2" label="Nom de l’établissement" placeholder="Hôtel Les Acacias" value={form.nom_etablissement} onChange={set('nom_etablissement')} required />
+            <Input label="Nom et prénom" placeholder="Fatou Diallo" autoComplete="name" value={form.nom_contact} onChange={set('nom_contact')} required />
+            <Input label="Fonction" placeholder="Directeur, Réceptionniste…" value={form.fonction} onChange={set('fonction')} />
+            <Input label="Email" type="email" autoComplete="email" placeholder="contact@hotel.com" value={form.email} onChange={set('email')} required />
+            <Input label="Téléphone / WhatsApp" type="tel" autoComplete="tel" placeholder="+221 77 000 00 00" value={form.telephone} onChange={set('telephone')} required />
+            <Input label="Ville" placeholder="Dakar, Saint-Louis…" value={form.ville} onChange={set('ville')} required />
+            <Select
+              label="Nombre de chambres"
+              value={form.nombre_chambres}
+              onChange={set('nombre_chambres')}
+              required
+              placeholder="Sélectionner…"
+              options={[
+                { value: 'moins de 10', label: 'Moins de 10' },
+                { value: '10-30', label: '10 – 30' },
+                { value: '30-60', label: '30 – 60' },
+                { value: 'plus de 60', label: 'Plus de 60' },
+              ]}
+            />
+            <Textarea containerClassName="sm:col-span-2" label="Message (optionnel)" placeholder="Décrivez vos besoins, vos horaires disponibles…" rows={3} value={form.message} onChange={set('message')} />
+          </div>
 
-        {/* Body */}
-        <div className="overflow-y-auto flex-1 px-6 py-6">
-          {success ? (
-            <div className="text-center py-8">
-              <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: 'rgb(var(--color-success) / 0.1)' }}>
-                <svg className="w-10 h-10 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-extrabold text-ink mb-3">Demande bien enregistrée !</h3>
-              <p className="text-muted leading-relaxed mb-6">
-                Merci, votre demande est bien enregistrée.<br />
-                Nous vous recontactons sous 24 heures.
-              </p>
-              <div className="rounded-xl p-4 text-left mb-6" style={{ background: 'rgb(var(--color-primary) / 0.07)', border: '1px solid rgb(var(--color-primary) / 0.18)' }}>
-                <p className="text-sm text-ink">
-                  💬 Pour aller plus vite :{' '}
-                  <a href="https://wa.me/221711279503" className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                    WhatsApp +221 71 127 95 03
-                  </a>
-                </p>
-              </div>
-              <button
-                onClick={onClose}
-                className="px-8 py-3 rounded-xl font-bold text-white text-sm"
-                style={{ background: 'rgb(var(--color-primary))' }}
-              >
-                Fermer
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Nom de l'établissement <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Hôtel Les Acacias"
-                    value={form.nom_etablissement}
-                    onChange={set('nom_etablissement')}
-                    required
-                    className={inputClass}
-                  />
-                </div>
+          {error && <Alert tone="danger">{error}</Alert>}
 
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Nom et prénom <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Fatou Diallo"
-                    value={form.nom_contact}
-                    onChange={set('nom_contact')}
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Fonction
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Directeur, Réceptionniste…"
-                    value={form.fonction}
-                    onChange={set('fonction')}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Email <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="contact@hotel.com"
-                    value={form.email}
-                    onChange={set('email')}
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Téléphone / WhatsApp <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="+221 77 000 00 00"
-                    value={form.telephone}
-                    onChange={set('telephone')}
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Ville <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Dakar, Saint-Louis…"
-                    value={form.ville}
-                    onChange={set('ville')}
-                    required
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Nombre de chambres <span className="text-danger">*</span>
-                  </label>
-                  <select
-                    value={form.nombre_chambres}
-                    onChange={set('nombre_chambres')}
-                    required
-                    className={inputClass}
-                    style={{ appearance: 'auto' }}
-                  >
-                    <option value="">Sélectionner…</option>
-                    <option value="moins de 10">Moins de 10</option>
-                    <option value="10-30">10 – 30</option>
-                    <option value="30-60">30 – 60</option>
-                    <option value="plus de 60">Plus de 60</option>
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-primary mb-1.5 uppercase tracking-wide">
-                    Message (optionnel)
-                  </label>
-                  <textarea
-                    placeholder="Décrivez vos besoins, vos horaires disponibles…"
-                    value={form.message}
-                    onChange={set('message')}
-                    rows={3}
-                    className={inputClass}
-                    style={{ resize: 'vertical' }}
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <p className="text-sm text-danger text-center bg-danger/10 rounded-xl px-4 py-3 border border-danger/30">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-4 rounded-xl font-bold text-white text-base transition-opacity"
-                style={{
-                  background: 'rgb(var(--color-primary))',
-                  boxShadow: '0 4px 16px rgb(var(--color-ink) / 0.30)',
-                  opacity: isLoading ? 0.7 : 1,
-                  cursor: isLoading ? 'not-allowed' : 'pointer',
-                }}
-              >
-                {isLoading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Envoi en cours…
-                  </span>
-                ) : (
-                  'Envoyer la demande'
-                )}
-              </button>
-
-              <p className="text-xs text-center text-muted">
-                Démonstration personnalisée · Sans engagement · Réponse sous 24h
-              </p>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+          <Button type="submit" size="lg" fullWidth loading={isLoading} icon={Send}>
+            {isLoading ? 'Envoi en cours…' : 'Envoyer la demande'}
+          </Button>
+          <p className="text-center text-caption text-muted">Démonstration personnalisée · Sans engagement · Réponse sous 24 h</p>
+        </form>
+      )}
+    </Modal>
   )
 }

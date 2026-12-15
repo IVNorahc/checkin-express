@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useMemo,
   useRef,
@@ -14,9 +14,10 @@ import { supabase } from '../lib/supabase'
 import { getDB, initDB } from '../lib/db'
 import type { OCRData } from '../types/ocr'
 import { useHotel } from '../contexts/HotelContext'
-import { ClipboardCheck, UserRound, PenLine } from 'lucide-react'
+import { ClipboardCheck, UserRound, PenLine, IdCard, Route, Check, RotateCcw, Eraser, BedDouble, Gauge } from 'lucide-react'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import Card from '../components/ui/Card'
+import { Alert, Badge, Button, Card, Input, Select, useToast } from '../components/ui'
+import { motionTokens } from '../design/tokens'
 
 // Formulaire vierge : utilisé quand aucune donnée OCR n'est disponible (saisie manuelle).
 const initialData = {
@@ -98,6 +99,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
   const [successMessage, setSuccessMessage] = useState('')
   const [signatureEmpty, setSignatureEmpty] = useState(true)
   const [syncError, setSyncError] = useState<string | null>(null)
+  const toast = useToast()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const isDrawingRef = useRef(false)
 
@@ -259,7 +261,7 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
     }
 
     if (!navigator.onLine) {
-      alert('Connexion requise pour enregistrer le check-in.')
+      toast.error('Connexion requise', 'Le check-in ne peut pas être enregistré hors ligne.')
       setIsGenerating(false)
       return
     }
@@ -642,218 +644,176 @@ export default function Confirm({ data, onRestart, onConfirm }: ConfirmProps) {
     setTimeout(() => onConfirm(), 600)
   }
 
+  const FIELD_GROUPS: { title: string; Icon: typeof IdCard; keys: EditableKey[] }[] = [
+    { title: 'Document', Icon: IdCard, keys: ['documentType', 'documentNumber', 'issuingCountry', 'dateDelivrance', 'expiryDate'] },
+    { title: 'Identité', Icon: UserRound, keys: ['surname', 'givenNames', 'sex', 'dateOfBirth', 'lieuNaissance', 'nationality', 'profession', 'address'] },
+    { title: 'Trajet', Icon: Route, keys: ['venantDe', 'allantA'] },
+  ]
+  const emptyCount = (Object.keys(fieldLabels) as EditableKey[]).filter((k) => !formData[k]?.trim()).length
+  const SEX_OPTIONS = [
+    { value: 'M', label: 'M — Masculin' },
+    { value: 'F', label: 'F — Féminin' },
+  ]
+  const OBJET_OPTIONS = ['Tourisme', 'Affaires', 'Transit', 'Famille', 'Autre'].map((v) => ({ value: v, label: v }))
+
   return (
     <PageContainer>
       <PageHeader
         icon={ClipboardCheck}
         title="Confirmation des données"
         subtitle="Vérifiez les informations extraites, puis faites signer le client."
-        actions={confidencePercent !== null && (
-          <span className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-sm font-semibold ${
-            confidencePercent >= 80
-              ? 'bg-success/10 text-success'
-              : 'bg-primary-soft text-primary-dark'
-          }`}>
-            Confiance : {confidencePercent}%
-          </span>
-        )}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {confidencePercent !== null && confidencePercent > 0 && (
+              <Badge tone={confidencePercent >= 80 ? 'success' : 'warning'} icon={Gauge}>
+                Confiance OCR : {confidencePercent}%
+              </Badge>
+            )}
+            <Badge tone={emptyCount === 0 ? 'success' : 'neutral'} dot>
+              {emptyCount === 0 ? 'Tous les champs remplis' : `${emptyCount} champ${emptyCount > 1 ? 's' : ''} vide${emptyCount > 1 ? 's' : ''}`}
+            </Badge>
+          </div>
+        }
       />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
+        transition={{ duration: motionTokens.slow, ease: motionTokens.ease }}
       >
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           {/* ── Colonne gauche : données d'identité ── */}
-          <Card className="lg:col-span-3" title="Identité du client" icon={UserRound}>
-          {/* Mobile: Cards view - Desktop: Table view */}
-          <motion.div
-            className="sm:hidden space-y-3"
-            variants={{ show: { transition: { staggerChildren: 0.05 } } }}
-            initial="hidden"
-            animate="show"
-          >
-            {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
-              <motion.div
-                key={key}
-                className="bg-canvas rounded-xl p-3"
-                variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } } }}
-              >
-                <label className="block text-xs font-semibold text-muted mb-1">
-                  {fieldLabels[key]}
-                </label>
-                {key === 'sex' ? (
-                  <select
-                    value={formData[key]}
-                    onChange={handleFieldChange(key)}
-                    className="w-full border border-line rounded-xl px-3 py-2 text-base bg-white focus:border-primary min-h-[48px] text-ink focus:ring-2 focus:ring-primary/20"
-                  >
-                    <option value="">— Sélectionner —</option>
-                    <option value="M">M — Masculin</option>
-                    <option value="F">F — Féminin</option>
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={formData[key]}
-                    onChange={handleFieldChange(key)}
-                    className="w-full border border-line rounded-xl px-3 py-2 text-base bg-white focus:border-primary min-h-[48px] text-ink focus:ring-2 focus:ring-primary/20"
-                  />
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* Desktop Table View */}
-          <div className="hidden sm:block overflow-x-auto rounded-xl border border-line">
-            <table className="w-full text-sm">
-              <motion.tbody
-                variants={{ show: { transition: { staggerChildren: 0.05 } } }}
-                initial="hidden"
-                animate="show"
-              >
-                {(Object.keys(fieldLabels) as EditableKey[]).map((key) => (
-                  <motion.tr
-                    key={key}
-                    className="border-b border-line last:border-b-0"
-                    variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }}
-                  >
-                    <th className="w-1/3 text-left font-semibold text-muted bg-canvas px-4 py-3">
-                      {fieldLabels[key]}
-                    </th>
-                    <td className="px-4 py-3">
-                      {key === 'sex' ? (
-                        <select
+          <Card className="lg:col-span-3" title="Données du client" description="Champs pré-remplis par l'OCR — corrigez si besoin." icon={UserRound}>
+            <div className="space-y-6">
+              {FIELD_GROUPS.map(({ title, Icon, keys }, gi) => (
+                <motion.fieldset
+                  key={title}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: motionTokens.slow, ease: motionTokens.ease, delay: gi * 0.06 }}
+                >
+                  <legend className="mb-3 flex items-center gap-2 text-overline uppercase text-subtle">
+                    <Icon size={14} className="text-primary" aria-hidden /> {title}
+                  </legend>
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                    {keys.map((key) => {
+                      const empty = !formData[key]?.trim()
+                      const wide = key === 'address'
+                      return key === 'sex' ? (
+                        <Select
+                          key={key}
+                          label={fieldLabels[key]}
                           value={formData[key]}
                           onChange={handleFieldChange(key)}
-                          className="w-full border border-line rounded-xl px-3 py-2 bg-white focus:border-primary text-ink focus:ring-2 focus:ring-primary/20"
-                        >
-                          <option value="">— Sélectionner —</option>
-                          <option value="M">M — Masculin</option>
-                          <option value="F">F — Féminin</option>
-                        </select>
-                      ) : (
-                        <input
-                          type="text"
-                          value={formData[key]}
-                          onChange={handleFieldChange(key)}
-                          className="w-full border border-line rounded-xl px-3 py-2 bg-white focus:border-primary text-ink focus:ring-2 focus:ring-primary/20"
+                          placeholder="— Sélectionner —"
+                          options={SEX_OPTIONS}
                         />
-                      )}
-                    </td>
-                  </motion.tr>
-                ))}
-              </motion.tbody>
-            </table>
-          </div>
-
+                      ) : (
+                        <Input
+                          key={key}
+                          label={fieldLabels[key]}
+                          value={formData[key]}
+                          onChange={handleFieldChange(key)}
+                          containerClassName={wide ? 'sm:col-span-2' : undefined}
+                          className={empty ? 'border-dashed bg-surface-muted/60' : undefined}
+                          placeholder={empty ? 'Non détecté — à compléter' : undefined}
+                        />
+                      )
+                    })}
+                  </div>
+                </motion.fieldset>
+              ))}
+            </div>
           </Card>
 
           {/* ── Colonne droite : séjour, signature, validation ── */}
-          <Card className="lg:col-span-2 lg:self-start" title="Séjour et signature" icon={PenLine}>
-          <div className="space-y-5">
-          <div>
-            <label htmlFor="objetVoyage" className="block text-sm font-semibold text-ink mb-2">
-              Objet du voyage
-            </label>
-            <select
-              id="objetVoyage"
-              value={objetVoyage}
-              onChange={(e) => { setObjetVoyage(e.target.value); setObjetVoyageAutre('') }}
-              className="w-full border border-line rounded-2xl px-4 py-3 text-base bg-white focus:border-primary min-h-[48px] text-ink focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">— Sélectionner —</option>
-              <option value="Tourisme">Tourisme</option>
-              <option value="Affaires">Affaires</option>
-              <option value="Transit">Transit</option>
-              <option value="Famille">Famille</option>
-              <option value="Autre">Autre</option>
-            </select>
-            {objetVoyage === 'Autre' && (
-              <input
-                type="text"
-                value={objetVoyageAutre}
-                onChange={(e) => setObjetVoyageAutre(e.target.value)}
-                placeholder="Précisez l'objet du voyage…"
-                className="mt-2 w-full border border-line rounded-2xl px-4 py-3 text-base bg-white focus:border-primary min-h-[48px] text-ink focus:ring-2 focus:ring-primary/20"
-              />
-            )}
-          </div>
+          <div className="space-y-6 lg:col-span-2 lg:self-start lg:sticky lg:top-6">
+            <Card title="Séjour" icon={BedDouble}>
+              <div className="space-y-4">
+                <Input
+                  id="roomNumber"
+                  label="Numéro de chambre"
+                  required
+                  size="lg"
+                  value={roomNumber}
+                  onChange={(e) => setRoomNumber(e.target.value)}
+                  placeholder="Ex : 204"
+                  leftIcon={BedDouble}
+                  error={submitted && !roomNumber.trim() ? 'Le numéro de chambre est obligatoire.' : undefined}
+                />
+                <Select
+                  id="objetVoyage"
+                  label="Objet du voyage"
+                  value={objetVoyage}
+                  onChange={(e) => { setObjetVoyage(e.target.value); setObjetVoyageAutre('') }}
+                  placeholder="— Sélectionner —"
+                  options={OBJET_OPTIONS}
+                />
+                {objetVoyage === 'Autre' && (
+                  <Input
+                    aria-label="Précisez l'objet du voyage"
+                    value={objetVoyageAutre}
+                    onChange={(e) => setObjetVoyageAutre(e.target.value)}
+                    placeholder="Précisez l'objet du voyage…"
+                  />
+                )}
+              </div>
+            </Card>
 
-          <div>
-            <label htmlFor="roomNumber" className="block text-sm font-semibold text-ink mb-2">
-              Numéro de chambre <span className="text-danger">*</span>
-            </label>
-            <input
-              id="roomNumber"
-              type="text"
-              required
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-              className="w-full border border-line rounded-2xl px-4 py-3 text-base bg-white focus:border-primary min-h-[48px] text-ink focus:ring-2 focus:ring-primary/20"
-              placeholder="Ex: 204"
-            />
-            {submitted && !roomNumber.trim() && (
-              <p className="mt-2 text-sm text-danger">Le numéro de chambre est obligatoire.</p>
-            )}
-            {submitted && signatureEmpty && (
-              <p className="mt-2 text-sm text-danger">La signature du client est obligatoire.</p>
-            )}
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-muted mb-2">Signature du client</p>
-            <canvas
-              ref={canvasRef}
-              width={800}
-              height={300}
-              className="w-full h-[120px] sm:h-[150px] bg-white border-2 border-line rounded-xl touch-none"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={stopDrawing}
-              onMouseLeave={stopDrawing}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={stopDrawing}
-            />
-            <button
-              type="button"
-              onClick={handleClearSignature}
-              className="mt-2 text-xs text-muted hover:underline"
+            <Card
+              title="Signature du client"
+              icon={PenLine}
+              action={
+                <Button type="button" variant="ghost" size="sm" icon={Eraser} onClick={handleClearSignature}>
+                  Effacer
+                </Button>
+              }
             >
-              Effacer la signature
-            </button>
-          </div>
+              <div className={`relative rounded-control border-2 border-dashed transition-colors duration-base ${
+                submitted && signatureEmpty ? 'border-danger/60' : signatureEmpty ? 'border-line-strong' : 'border-primary/40'
+              }`}>
+                <canvas
+                  ref={canvasRef}
+                  width={800}
+                  height={300}
+                  aria-label="Zone de signature du client"
+                  className="block h-[120px] w-full touch-none rounded-control bg-surface sm:h-[150px]"
+                  onMouseDown={handleMouseDown}
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={stopDrawing}
+                  onMouseLeave={stopDrawing}
+                  onTouchStart={handleTouchStart}
+                  onTouchMove={handleTouchMove}
+                  onTouchEnd={stopDrawing}
+                />
+                {signatureEmpty && (
+                  <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-6 flex items-end gap-2 border-b border-line-strong pb-1 text-caption text-subtle">
+                    ✕ Signez ici
+                  </span>
+                )}
+              </div>
+              {submitted && signatureEmpty && (
+                <p className="mt-2 text-caption font-medium text-danger" role="alert">La signature du client est obligatoire.</p>
+              )}
 
-          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3">
-            <button
-              type="submit"
-              disabled={isGenerating}
-              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-primary text-white font-bold hover:bg-primary-dark transition-colors text-base sm:text-sm"
-            >
-              {isGenerating ? 'Génération…' : '✓ Confirmer'}
-            </button>
-            <button
-              type="button"
-              disabled={isGenerating}
-              onClick={handleReset}
-              className="h-12 w-full sm:w-auto lg:w-full xl:w-auto px-6 rounded-xl bg-canvas text-muted border border-line font-semibold transition-colors text-base sm:text-sm"
-            >
-              ↻ Recommencer
-            </button>
-          </div>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                <Button type="submit" size="lg" icon={Check} loading={isGenerating} disabled={isGenerating} className="flex-1">
+                  {isGenerating ? 'Génération…' : 'Confirmer le check-in'}
+                </Button>
+                <Button type="button" size="lg" variant="secondary" icon={RotateCcw} disabled={isGenerating} onClick={handleReset}>
+                  Recommencer
+                </Button>
+              </div>
 
-          {successMessage && <p className="text-sm text-success font-medium">{successMessage}</p>}
-          {syncError && (
-            <p className="text-sm text-primary font-medium bg-primary-soft border border-primary/30 rounded-xl px-3 py-2">
-              ⚠️ {syncError}
-            </p>
-          )}
+              {successMessage && (
+                <Alert tone="success" className="mt-4">{successMessage.replace(/^✅\s*/, '')}</Alert>
+              )}
+              {syncError && (
+                <Alert tone="warning" className="mt-4">{syncError}</Alert>
+              )}
+            </Card>
           </div>
-          </Card>
         </form>
       </motion.div>
     </PageContainer>
   )
 }
-

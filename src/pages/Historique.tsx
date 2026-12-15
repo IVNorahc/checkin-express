@@ -1,11 +1,13 @@
-﻿import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Pencil, DoorOpen, X, Clock, Camera } from 'lucide-react'
+import { Search, Pencil, DoorOpen, X, Clock, Camera, Download, Eye, Save, Hash } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import { getDB } from '../lib/db'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import EmptyState from '../components/ui/EmptyState'
+import { Alert, Badge, Button, Card, EmptyState, Input, LoadingState, Modal, Pagination, Select, Table, TBody, TD, TH, THead, TR, Tooltip } from '../components/ui'
+
+const PAGE_SIZE = 20
 
 interface Client {
   id: string
@@ -141,85 +143,36 @@ function EditModal({
   ]
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.55)' }}
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      dismissible={!saving}
+      title={<span className="flex items-center gap-2"><Pencil size={16} className="text-primary" aria-hidden /> Modifier la fiche</span>}
+      description={`${client.nom ?? ''} ${client.prenoms ?? ''}`}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>Annuler</Button>
+          <Button icon={Save} onClick={handleSave} loading={saving} disabled={saving || success}>
+            {saving ? 'Enregistrement…' : success ? 'Enregistré' : 'Enregistrer'}
+          </Button>
+        </>
+      }
     >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-line sticky top-0 bg-white z-10">
-          <div>
-            <h2 className="text-lg font-semibold text-ink flex items-center gap-1.5"><Pencil size={14} /> Modifier la fiche</h2>
-            <p className="text-xs text-muted mt-0.5">{client.nom} {client.prenoms}</p>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-canvas disabled:opacity-40"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Bandeau succès */}
-        {success && (
-          <div className="mx-5 mt-4 bg-success/10 border border-success/30 rounded-xl px-4 py-3 flex items-center gap-2">
-            <span className="text-success text-base">✓</span>
-            <p className="text-sm text-success font-medium">Fiche mise à jour avec succès !</p>
-          </div>
-        )}
-
-        {/* Bandeau erreur */}
-        {saveError && (
-          <div className="mx-5 mt-4 bg-danger/10 border border-danger/30 rounded-xl px-4 py-3">
-            <p className="text-sm text-danger">{saveError}</p>
-          </div>
-        )}
-
-        {/* Formulaire */}
-        <div className="px-5 py-4 space-y-4">
-          {FIELDS.map(({ label, field, type }) => (
-            <div key={field}>
-              <label className="block text-xs font-medium text-muted mb-1">{label}</label>
-              <input
-                type={type}
-                value={form[field]}
-                onChange={setField(field)}
-                disabled={saving || success}
-                className="w-full border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors disabled:bg-canvas disabled:text-muted focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Boutons */}
-        <div className="px-5 pb-5 flex gap-3">
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="flex-1 border border-line text-muted py-2.5 rounded-xl font-semibold text-sm hover:bg-canvas transition-colors disabled:opacity-50"
-          >
-            Annuler
-          </button>
-          <button
-            onClick={handleSave}
+      {success && <Alert tone="success" className="mb-4">Fiche mise à jour avec succès !</Alert>}
+      {saveError && <Alert tone="danger" className="mb-4">{saveError}</Alert>}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        {FIELDS.map(({ label, field, type }) => (
+          <Input
+            key={field}
+            label={label}
+            type={type}
+            value={form[field]}
+            onChange={setField(field)}
             disabled={saving || success}
-            className="flex-1 bg-primary text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-primary-dark transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
-          >
-            {saving ? (
-              <>
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Enregistrement…
-              </>
-            ) : success ? '✓ Enregistré' : 'Enregistrer'}
-          </button>
-        </div>
+          />
+        ))}
       </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -250,54 +203,29 @@ function ClientModal({ client, onClose }: { client: Client; onClose: () => void 
     { label: "Date d'arrivée", value: fmtDate(client.created_at) },
   ]
 
+  const present = (client.checkout_status ?? 'present') === 'present'
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.55)' }}
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      title={`${client.nom ?? ''} ${client.prenoms ?? ''}`}
+      description={
+        <span className="flex flex-wrap items-center gap-2">
+          {client.numero_registre && <Badge tone="primary" size="sm" icon={Hash}>{client.numero_registre}</Badge>}
+          <Badge tone={present ? 'success' : 'neutral'} size="sm" dot>{present ? 'Présent' : 'Parti'}</Badge>
+        </span>
+      }
+      footer={<Button onClick={onClose}>Fermer</Button>}
     >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header modale */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">
-              {client.nom} {client.prenoms}
-            </h2>
-            {client.numero_registre && (
-              <p className="text-xs font-mono text-primary mt-0.5">N° {client.numero_registre}</p>
-            )}
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        {fields.map(({ label, value }) => (
+          <div key={label} className="min-w-0 rounded-control bg-surface-muted/60 px-3 py-2">
+            <dt className="text-overline uppercase text-subtle">{label}</dt>
+            <dd className="mt-0.5 break-words text-body-sm font-medium text-ink">{value}</dd>
           </div>
-          <button
-            onClick={onClose}
-            className="text-muted hover:text-ink text-xl leading-none w-8 h-8 flex items-center justify-center rounded-xl hover:bg-canvas"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Champs */}
-        <div className="px-5 py-4 space-y-3">
-          {fields.map(({ label, value }) => (
-            <div key={label} className="flex justify-between items-start gap-3">
-              <span className="text-xs text-muted flex-shrink-0 pt-0.5">{label}</span>
-              <span className="text-sm text-ink font-medium text-right">{value}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="px-5 pb-5">
-          <button
-            onClick={onClose}
-            className="w-full bg-primary text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-primary-dark"
-          >
-            Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+        ))}
+      </dl>
+    </Modal>
   )
 }
 
@@ -314,6 +242,7 @@ export default function Historique() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
   const [checkingOut, setCheckingOut] = useState<Set<string>>(new Set())
+  const [page, setPage] = useState(1)
 
   const handleClientSaved = (updated: Client) => {
     setClients(prev => prev.map(c => c.id === updated.id ? updated : c))
@@ -400,7 +329,7 @@ export default function Historique() {
     () => clients.filter(c => (c.checkout_status ?? 'present') === 'present').length,
     [clients],
   )
-  const resetFilters = () => { setSearch(''); setDateFilter('all'); setNationaliteFilter(''); setChambreFilter('') }
+  const resetFilters = () => { setSearch(''); setDateFilter('all'); setNationaliteFilter(''); setChambreFilter(''); setPage(1) }
   const hasActiveFilters = search !== '' || dateFilter !== 'all' || nationaliteFilter !== '' || chambreFilter !== ''
 
   const filteredClients = useMemo(() => {
@@ -472,35 +401,37 @@ export default function Historique() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted">Chargement de l'historique...</p>
-        </div>
-      </div>
-    )
+    return <LoadingState label="Chargement de l'historique…" className="min-h-[60vh]" />
   }
 
   if (error) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <div className="text-danger text-xl mb-4">Erreur</div>
-          <p className="text-muted">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 bg-primary text-white px-4 py-2 rounded-xl hover:bg-primary-dark"
-          >
-            Réessayer
-          </button>
-        </div>
-      </div>
+      <PageContainer>
+        <Alert
+          tone="danger"
+          title="Impossible de charger l'historique"
+          action={<Button size="sm" variant="secondary" onClick={() => window.location.reload()}>Réessayer</Button>}
+        >
+          {error}
+        </Alert>
+      </PageContainer>
     )
   }
 
+  const pageCount = Math.max(1, Math.ceil(filteredClients.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const pageClients = filteredClients.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const isPresent = (c: Client) => (c.checkout_status ?? 'present') === 'present'
+
+  const DATE_FILTERS: { v: typeof dateFilter; label: string }[] = [
+    { v: 'all', label: 'Toutes' },
+    { v: 'today', label: "Aujourd'hui" },
+    { v: 'week', label: '7 jours' },
+    { v: 'month', label: 'Ce mois' },
+  ]
+
   const emptyState = (
-    <div className="rounded-2xl border border-line bg-white">
+    <Card padding="none">
       {hasActiveFilters ? (
         <EmptyState
           illustration="list"
@@ -516,7 +447,7 @@ export default function Historique() {
           action={{ label: 'Scanner un document', icon: Camera, onClick: () => navigate('/scan') }}
         />
       )}
-    </div>
+    </Card>
   )
 
   return (
@@ -532,287 +463,210 @@ export default function Historique() {
         />
       )}
 
-
       <PageContainer>
         <PageHeader
           icon={Clock}
           title="Historique des clients"
           subtitle={`${clients.length} check-in${clients.length > 1 ? 's' : ''} · ${presentCount} client${presentCount > 1 ? 's' : ''} présent${presentCount > 1 ? 's' : ''}`}
+          actions={
+            <Button variant="secondary" icon={Download} onClick={handleExportCSV} disabled={filteredClients.length === 0}>
+              Exporter CSV
+            </Button>
+          }
         />
 
-        {/* Barre de recherche + filtres */}
-        <div className="bg-white rounded-2xl border border-line shadow-sm p-4 mb-5 space-y-3">
-          {/* Recherche texte */}
-          <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Nom, prénom, chambre, n° document…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full border border-line rounded-xl pl-9 pr-4 py-2.5 text-sm text-ink bg-white placeholder-muted focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
-            />
-            {search && (
-              <button
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-muted"
-              >
-                <X size={14} />
-              </button>
-            )}
+        {/* ── Recherche + filtres ── */}
+        <Card className="mb-5" padding="sm">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="lg:flex-1">
+              <Input
+                aria-label="Rechercher un client"
+                placeholder="Nom, prénom, chambre, n° document…"
+                leftIcon={Search}
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+                rightSlot={search ? (
+                  <button type="button" onClick={() => { setSearch(''); setPage(1) }} aria-label="Effacer la recherche" className="rounded p-1 text-muted hover:text-ink">
+                    <X size={14} />
+                  </button>
+                ) : undefined}
+              />
+            </div>
+            <div role="tablist" aria-label="Période" className="inline-flex flex-shrink-0 self-start rounded-control border border-line bg-surface-muted p-1 text-body-sm font-semibold">
+              {DATE_FILTERS.map(({ v, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={dateFilter === v}
+                  onClick={() => { setDateFilter(v); setPage(1) }}
+                  className={`rounded-[9px] px-3 py-1.5 transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    dateFilter === v ? 'bg-surface text-primary shadow-xs' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2 lg:w-[22rem]">
+              <Select
+                aria-label="Filtrer par nationalité"
+                value={nationaliteFilter}
+                onChange={(e) => { setNationaliteFilter(e.target.value); setPage(1) }}
+                options={[{ value: '', label: 'Toutes nationalités' }, ...nationalites.map(n => ({ value: n, label: n }))]}
+              />
+              <Select
+                aria-label="Filtrer par chambre"
+                value={chambreFilter}
+                onChange={(e) => { setChambreFilter(e.target.value); setPage(1) }}
+                options={[{ value: '', label: 'Toutes chambres' }, ...chambres.map(c => ({ value: c, label: `Chambre ${c}` }))]}
+              />
+            </div>
           </div>
 
-          {/* Ligne de filtres */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value as typeof dateFilter)}
-              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="all">Toutes les dates</option>
-              <option value="today">Aujourd'hui</option>
-              <option value="week">Cette semaine</option>
-              <option value="month">Ce mois</option>
-            </select>
-
-            <select
-              value={nationaliteFilter}
-              onChange={(e) => setNationaliteFilter(e.target.value)}
-              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">Toutes nationalités</option>
-              {nationalites.map(n => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
-
-            <select
-              value={chambreFilter}
-              onChange={(e) => setChambreFilter(e.target.value)}
-              className="border border-line rounded-xl px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
-            >
-              <option value="">Toutes chambres</option>
-              {chambres.map(c => (
-                <option key={c} value={c}>Chambre {c}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Barre de résultats */}
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-xs text-muted">
+          <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+            <span className="text-caption text-muted" role="status">
               {filteredClients.length === clients.length
                 ? `${clients.length} client${clients.length !== 1 ? 's' : ''} au total`
                 : `${filteredClients.length} résultat${filteredClients.length !== 1 ? 's' : ''} sur ${clients.length}`}
             </span>
-            <div className="flex items-center gap-2">
-              {hasActiveFilters && (
-                <button
-                  onClick={resetFilters}
-                  className="text-xs text-primary hover:underline font-medium"
-                >
-                  Réinitialiser les filtres
-                </button>
-              )}
-              <button
-                onClick={handleExportCSV}
-                className="text-xs font-semibold bg-primary text-white px-3 py-1.5 rounded-xl hover:bg-primary-dark transition-colors"
-              >
-                ↓ CSV
-              </button>
-            </div>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" icon={X} onClick={resetFilters}>
+                Réinitialiser
+              </Button>
+            )}
           </div>
-        </div>
+        </Card>
 
-        {/* Version Desktop - Tableau */}
-        <div className="hidden md:block">
-          {filteredClients.length > 0 ? (
-            <table className="w-full bg-white rounded-xl shadow-sm">
-              <thead className="bg-canvas">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    N° Registre
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Nom complet
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Type pièce
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    N° document
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Chambre
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Date check-in
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Nationalité
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Statut
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-muted uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredClients.map(client => (
-                  <tr key={client.id} className="hover:bg-canvas">
-                    <td className="px-6 py-4 whitespace-nowrap font-mono text-sm text-ink">
-                      {client.numero_registre || '—'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-ink">
-                      {client.nom} {client.prenoms}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {client.document_type}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {client.numero_document}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {client.chambre || 'Non spécifiée'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {new Date(client.created_at).toLocaleDateString('fr-FR')}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {client.nationalite}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {(client.checkout_status ?? 'present') === 'present' ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2.5 py-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-success flex-shrink-0" /> Présent
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted bg-canvas border border-line rounded-full px-2.5 py-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-muted flex-shrink-0" /> Parti
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => setSelectedClient(client)}
-                          className="text-primary hover:text-primary-dark font-medium text-sm"
-                        >
-                          Voir fiche
-                        </button>
-                        <button
-                          onClick={() => setEditingClient(client)}
-                          className="text-muted hover:text-primary font-medium text-sm inline-flex items-center gap-1"
-                        >
-                          <Pencil size={13} /> Modifier
-                        </button>
-                        {(client.checkout_status ?? 'present') === 'present' && (
-                          <button
-                            onClick={() => handleCheckout(client.id)}
-                            disabled={checkingOut.has(client.id)}
-                            className="text-primary hover:text-primary-dark font-medium text-sm disabled:opacity-50 inline-flex items-center gap-1"
-                          >
-                            {checkingOut.has(client.id) ? '…' : <><DoorOpen size={13} /> Départ</>}
-                          </button>
-                        )}
-                      </div>
-                    </td>
+        {filteredClients.length === 0 ? emptyState : (
+          <>
+            {/* ── Desktop : tableau ── */}
+            <div className="hidden md:block">
+              <Table caption="Historique des clients">
+                <THead>
+                  <tr>
+                    <TH>N° Registre</TH>
+                    <TH>Client</TH>
+                    <TH>Pièce</TH>
+                    <TH>Chambre</TH>
+                    <TH>Check-in</TH>
+                    <TH className="hidden lg:table-cell">Nationalité</TH>
+                    <TH>Statut</TH>
+                    <TH align="right">Actions</TH>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : emptyState}
-        </div>
+                </THead>
+                <TBody>
+                  {pageClients.map(client => (
+                    <TR key={client.id}>
+                      <TD className="whitespace-nowrap font-mono text-caption text-muted">{client.numero_registre || '—'}</TD>
+                      <TD className="max-w-[14rem]">
+                        <button type="button" onClick={() => setSelectedClient(client)} className="block max-w-full truncate rounded text-left font-semibold text-ink hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                          {client.nom} {client.prenoms}
+                        </button>
+                      </TD>
+                      <TD className="whitespace-nowrap">
+                        <span className="block text-ink">{client.document_type || '—'}</span>
+                        <span className="block text-caption text-muted">{client.numero_document}</span>
+                      </TD>
+                      <TD className="whitespace-nowrap text-muted">{client.chambre || 'Non spécifiée'}</TD>
+                      <TD className="whitespace-nowrap text-muted">{new Date(client.created_at).toLocaleDateString('fr-FR')}</TD>
+                      <TD className="hidden whitespace-nowrap text-muted lg:table-cell">{client.nationalite}</TD>
+                      <TD>
+                        <Badge tone={isPresent(client) ? 'success' : 'neutral'} dot>{isPresent(client) ? 'Présent' : 'Parti'}</Badge>
+                      </TD>
+                      <TD align="right" className="whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <Tooltip content="Voir la fiche">
+                            <Button variant="ghost" size="sm" className="!px-2" aria-label="Voir la fiche" onClick={() => setSelectedClient(client)}>
+                              <Eye size={16} />
+                            </Button>
+                          </Tooltip>
+                          <Tooltip content="Modifier">
+                            <Button variant="ghost" size="sm" className="!px-2" aria-label="Modifier" onClick={() => setEditingClient(client)}>
+                              <Pencil size={15} />
+                            </Button>
+                          </Tooltip>
+                          {isPresent(client) && (
+                            <Button
+                              variant="soft"
+                              size="sm"
+                              icon={DoorOpen}
+                              loading={checkingOut.has(client.id)}
+                              disabled={checkingOut.has(client.id)}
+                              onClick={() => handleCheckout(client.id)}
+                            >
+                              Départ
+                            </Button>
+                          )}
+                        </div>
+                      </TD>
+                    </TR>
+                  ))}
+                </TBody>
+              </Table>
+            </div>
 
-        {/* Version Mobile - Cartes */}
-        <div className="block md:hidden">
-          {filteredClients.length > 0 ? (
-            <div className="space-y-4">
-              {filteredClients.map(client => (
-                <div key={client.id} className="bg-white rounded-2xl p-4 shadow-sm border border-transparent">
-                  <div className="flex items-start justify-between mb-1 gap-2">
-                    <h3 className="font-semibold text-ink">
-                      {client.nom} {client.prenoms}
-                    </h3>
-                    {(client.checkout_status ?? 'present') === 'present' ? (
-                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-success bg-success/10 border border-success/30 rounded-full px-2 py-0.5">
-                        🟢 Présent
-                      </span>
-                    ) : (
-                      <span className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-muted bg-canvas border border-line rounded-full px-2 py-0.5">
-                        ⚫ Parti
-                      </span>
-                    )}
+            {/* ── Mobile : cartes ── */}
+            <ul className="space-y-3 md:hidden">
+              {pageClients.map(client => (
+                <li key={client.id} className="rounded-card border border-line bg-surface p-4 shadow-xs">
+                  <div className="mb-1 flex items-start justify-between gap-2">
+                    <h3 className="text-body font-semibold text-ink">{client.nom} {client.prenoms}</h3>
+                    <Badge tone={isPresent(client) ? 'success' : 'neutral'} dot size="sm" className="flex-shrink-0">
+                      {isPresent(client) ? 'Présent' : 'Parti'}
+                    </Badge>
                   </div>
                   {client.numero_registre && (
-                    <p className="text-xs font-mono text-primary font-medium mb-3">N° {client.numero_registre}</p>
+                    <p className="mb-3 font-mono text-caption font-medium text-primary">N° {client.numero_registre}</p>
                   )}
-
-                  <div className="space-y-2 mb-4">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted">Type pièce:</span>
-                      <span className="text-sm text-ink">{client.document_type}</span>
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted">N° document:</span>
-                      <span className="text-sm text-ink">{client.numero_document}</span>
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted">Chambre:</span>
-                      <span className="text-sm text-ink">{client.chambre || 'Non spécifiée'}</span>
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted">Date check-in:</span>
-                      <span className="text-sm text-ink">
-                        {new Date(client.created_at).toLocaleDateString('fr-FR')}
-                      </span>
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-muted">Nationalité:</span>
-                      <span className="text-sm text-ink">{client.nationalite}</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-line space-y-2">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setSelectedClient(client)}
-                        className="flex-1 bg-primary text-white px-4 py-2 rounded-xl hover:bg-primary-dark text-sm font-medium"
-                      >
-                        Voir fiche
-                      </button>
-                      <button
-                        onClick={() => setEditingClient(client)}
-                        className="flex-1 border border-line text-ink px-4 py-2 rounded-xl hover:bg-canvas text-sm font-medium inline-flex items-center justify-center gap-1"
-                      >
-                        <Pencil size={13} /> Modifier
-                      </button>
-                    </div>
-                    {(client.checkout_status ?? 'present') === 'present' && (
-                      <button
-                        onClick={() => handleCheckout(client.id)}
+                  <dl className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-body-sm">
+                    {[
+                      ['Pièce', client.document_type],
+                      ['N° document', client.numero_document],
+                      ['Chambre', client.chambre || 'Non spécifiée'],
+                      ['Check-in', new Date(client.created_at).toLocaleDateString('fr-FR')],
+                      ['Nationalité', client.nationalite],
+                    ].map(([label, value]) => (
+                      <div key={label} className="min-w-0">
+                        <dt className="text-caption text-muted">{label}</dt>
+                        <dd className="truncate text-ink">{value || '—'}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <div className="grid grid-cols-2 gap-2 border-t border-line pt-3">
+                    <Button size="sm" icon={Eye} onClick={() => setSelectedClient(client)}>Voir fiche</Button>
+                    <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditingClient(client)}>Modifier</Button>
+                    {isPresent(client) && (
+                      <Button
+                        size="sm"
+                        variant="soft"
+                        icon={DoorOpen}
+                        className="col-span-2"
+                        loading={checkingOut.has(client.id)}
                         disabled={checkingOut.has(client.id)}
-                        className="w-full bg-primary-soft border border-primary/30 text-primary px-4 py-2 rounded-xl hover:bg-primary-soft text-sm font-medium disabled:opacity-50 transition-colors"
+                        onClick={() => handleCheckout(client.id)}
                       >
-                        {checkingOut.has(client.id)
-                        ? 'Enregistrement…'
-                        : <><DoorOpen size={13} className="inline" /> Enregistrer le départ</>}
-                      </button>
+                        {checkingOut.has(client.id) ? 'Enregistrement…' : 'Enregistrer le départ'}
+                      </Button>
                     )}
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
-          ) : emptyState}
-        </div>
+            </ul>
+
+            {pageCount > 1 && (
+              <Pagination
+                className="mt-5"
+                page={currentPage}
+                pageCount={pageCount}
+                onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                pageSize={PAGE_SIZE}
+                total={filteredClients.length}
+              />
+            )}
+          </>
+        )}
       </PageContainer>
     </div>
   )
 }
-

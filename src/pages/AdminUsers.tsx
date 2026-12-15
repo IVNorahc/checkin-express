@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import { CalendarPlus, MoreHorizontal, Pause, Play, Plus, Power, RefreshCw, Search, Trash2, UserPlus, Users } from 'lucide-react'
+import AdminHeader from '../components/AdminHeader'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Badge, Button, Card, Dropdown, EmptyState, Input, Modal, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type DropdownItem } from '../components/ui'
+import { buttonClasses } from '../components/ui/styles'
 async function callAdminApi(action: string, params?: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke('admin-api', {
     body: { action, ...params },
@@ -48,10 +51,6 @@ const EMPTY_FORM: CreateForm = {
 }
 
 const AdminUsers: React.FC = () => {
-  const navigate = useNavigate()
-  const [showLogout, setShowLogout] = useState(false)
-  const doSignOut = async () => { await supabase.auth.signOut(); window.location.replace('/login') }
-
   const [hotels, setHotels] = useState<Hotel[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -156,39 +155,41 @@ const AdminUsers: React.FC = () => {
 
   const subBadge = (hotel: Hotel) => {
     const isExpired = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
-    if (isExpired) {
-      return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-danger/10 text-danger">Expiré</span>
-    }
-    const map: Record<string, string> = {
-      trial:    'bg-yellow-100 text-yellow-800',
-      starter:  'bg-success/10 text-success',
-      business: 'bg-primary-soft text-ink',
-    }
+    if (isExpired) return <Badge tone="danger" size="sm">Expiré</Badge>
+    const tones: Record<string, 'warning' | 'success' | 'primary'> = { trial: 'warning', starter: 'success', business: 'primary' }
     const labels: Record<string, string> = { trial: 'Trial', starter: 'Starter', business: 'Business' }
     return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[hotel.subscription_status] ?? 'bg-canvas text-ink'}`}>
+      <Badge tone={tones[hotel.subscription_status] ?? 'neutral'} size="sm">
         {labels[hotel.subscription_status] ?? hotel.subscription_status}
         {hotel.subscription_status === 'trial' && hotel.trial_end && (
           <span className="ml-1 opacity-70">
             ({Math.max(0, Math.ceil((new Date(hotel.trial_end).getTime() - Date.now()) / 86_400_000))}j)
           </span>
         )}
-      </span>
+      </Badge>
     )
   }
 
   const statusBadge = (status: string) => {
-    const map: Record<string, string> = {
-      active:    'bg-success/10 text-success',
-      suspended: 'bg-yellow-100 text-yellow-800',
-      disabled:  'bg-danger/10 text-danger',
-    }
+    const tones: Record<string, 'success' | 'warning' | 'danger'> = { active: 'success', suspended: 'warning', disabled: 'danger' }
     const labels: Record<string, string> = { active: 'Actif', suspended: 'Suspendu', disabled: 'Désactivé' }
-    return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-canvas text-ink'}`}>
-        {labels[status] ?? status}
-      </span>
-    )
+    return <Badge tone={tones[status] ?? 'neutral'} size="sm" dot>{labels[status] ?? status}</Badge>
+  }
+
+  const rowActions = (hotel: Hotel, isExpiredTrial: boolean): DropdownItem[] => {
+    const items: DropdownItem[] = []
+    if (hotel.status === 'active' && !isExpiredTrial) {
+      items.push({ label: 'Suspendre', icon: Pause, onSelect: () => handleSuspend(hotel) })
+      items.push({ label: 'Désactiver', icon: Power, onSelect: () => handleDeactivate(hotel) })
+    }
+    if (hotel.status === 'suspended' || hotel.status === 'disabled' || isExpiredTrial) {
+      items.push({ label: 'Réactiver', icon: Play, onSelect: () => handleReactivate(hotel) })
+    }
+    items.push({ label: 'Prolonger le trial de 7 jours', icon: CalendarPlus, onSelect: () => handleExtendTrial(hotel, 7) })
+    items.push({ label: 'Prolonger le trial de 30 jours', icon: CalendarPlus, onSelect: () => handleExtendTrial(hotel, 30) })
+    items.push({ type: 'separator' })
+    items.push({ label: 'Supprimer le compte', icon: Trash2, danger: true, onSelect: () => handleDelete(hotel) })
+    return items
   }
 
   // ── Filtres ───────────────────────────────────────────────────────────────
@@ -213,352 +214,208 @@ const AdminUsers: React.FC = () => {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  const FILTERS = [
+    { key: 'all', label: 'Tous' },
+    { key: 'trial', label: 'Trial' },
+    { key: 'expired', label: 'Expirés' },
+    { key: 'starter', label: 'Starter' },
+    { key: 'business', label: 'Business' },
+  ] as const
+  const setCF = <K extends keyof CreateForm>(k: K, v: CreateForm[K]) => setCreateForm(f => ({ ...f, [k]: v }))
+
   return (
     <div className="min-h-screen bg-canvas">
-      {showLogout && (
-        <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
-      )}
+      <AdminHeader />
 
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-primary">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/90 rounded-xl p-1.5">
-            <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
+      <PageContainer>
+        <PageHeader
+          icon={Users}
+          eyebrow="Administration"
+          title="Gestion des utilisateurs"
+          subtitle={`${hotels.length} établissement${hotels.length > 1 ? 's' : ''} inscrit${hotels.length > 1 ? 's' : ''}`}
+          actions={
+            <>
+              <Button variant="secondary" icon={RefreshCw} onClick={fetchHotels} loading={loading}>Actualiser</Button>
+              <Button icon={Plus} onClick={() => { setShowCreate(true); setCreateError(null); setCreateSuccess(null) }}>
+                Créer un compte
+              </Button>
+            </>
+          }
+        />
+
+        {/* ── Recherche + filtres ── */}
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="lg:max-w-sm lg:flex-1">
+            <Input aria-label="Rechercher" placeholder="Rechercher hôtel ou email…" leftIcon={Search} value={search} onChange={e => setSearch(e.target.value)} />
           </div>
-          <h1 className="text-white font-bold text-lg">Gestion des utilisateurs</h1>
-        </div>
-        <button
-          onClick={() => setShowLogout(true)}
-          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-4 py-2 rounded-lg text-sm"
-        >
-          Déconnexion
-        </button>
-      </header>
-
-      {/* Sub-nav */}
-      <nav className="bg-white border-b border-line px-4">
-        <div className="flex gap-1 max-w-7xl mx-auto">
-          {[
-            { label: 'Tableau de bord', path: '/admin' },
-            { label: 'Utilisateurs',    path: '/admin/users',      active: true },
-            { label: 'Analytics',       path: '/admin/analytics' },
-            { label: 'Paramètres',      path: '/admin/parametres' },
-          ].map(item => (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                item.active
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted hover:text-ink'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
-
-        {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-5">
-          <input
-            type="text"
-            placeholder="Rechercher hôtel ou email…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="flex-1 border border-line rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
-          />
-          <div className="flex gap-1 flex-wrap">
-            {(['all', 'trial', 'expired', 'starter', 'business'] as const).map(f => (
+          <div role="tablist" aria-label="Filtrer par formule" className="flex flex-wrap gap-1.5">
+            {FILTERS.map(({ key, label }) => (
               <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                  filter === f
-                    ? 'bg-primary text-white'
-                    : 'bg-white border border-line text-muted hover:bg-canvas'
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={filter === key}
+                onClick={() => setFilter(key)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-body-sm font-medium transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  filter === key ? 'border-primary bg-primary text-white shadow-xs' : 'border-line bg-surface text-muted hover:border-primary/40 hover:text-ink'
                 }`}
               >
-                {f === 'all' ? 'Tous' : f === 'expired' ? 'Expirés' : f.charAt(0).toUpperCase() + f.slice(1)}
-                <span className="ml-1 opacity-70">({counts[f]})</span>
+                {label}
+                <span className={`rounded-full px-1.5 text-caption ${filter === key ? 'bg-white/20' : 'bg-surface-muted'}`}>{counts[key]}</span>
               </button>
             ))}
           </div>
-          <button onClick={fetchHotels} className="px-4 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dark shrink-0">
-            ↻ Actualiser
-          </button>
-          <button
-            onClick={() => { setShowCreate(true); setCreateError(null); setCreateSuccess(null) }}
-            className="px-4 py-2 bg-success text-white text-sm font-semibold rounded-lg hover:bg-success shrink-0 flex items-center gap-1"
-          >
-            + Créer un compte
-          </button>
         </div>
 
-        {error && (
-          <div className="mb-4 bg-danger/10 border border-danger/30 text-danger rounded-xl px-4 py-3 text-sm">{error}</div>
-        )}
+        {error && <Alert tone="danger" className="mb-4">{error}</Alert>}
 
         {loading ? (
-          <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div>
+          <Card padding="none">
+            <div className="space-y-4 p-5">
+              {[0, 1, 2, 3, 4].map(i => <Skeleton key={i} className="h-10 w-full" rounded="rounded-control" />)}
+            </div>
+          </Card>
+        ) : filtered.length === 0 ? (
+          <Card padding="none">
+            <EmptyState compact illustration="list" title="Aucun résultat" description="Aucun établissement ne correspond à la recherche ou au filtre." />
+          </Card>
         ) : (
           <>
-            {/* Desktop table */}
-            <div className="hidden lg:block bg-white rounded-xl border border-line overflow-hidden">
-              <div className="px-5 py-3 border-b border-line text-sm text-muted">
+            {/* ── Desktop : tableau ── */}
+            <div className="hidden lg:block">
+              <p className="mb-2 text-caption text-muted" role="status">
                 {filtered.length} hôtel{filtered.length > 1 ? 's' : ''} affiché{filtered.length > 1 ? 's' : ''}
-              </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-line">
-                  <thead className="bg-canvas">
-                    <tr>
-                      {['Hôtel', 'Email', 'Plan', 'Statut', 'Créé le', 'Fin essai', 'Dernière connexion', 'Scans', 'Actions'].map(h => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-medium text-muted uppercase tracking-wide whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {filtered.map(hotel => {
-                      const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
-                      return (
-                        <tr key={hotel.id} className="hover:bg-canvas">
-                          <td className="px-4 py-3 text-sm font-medium text-ink max-w-[140px] truncate">{hotel.hotel_name || '—'}</td>
-                          <td className="px-4 py-3 text-sm text-muted max-w-[180px] truncate">{hotel.email}</td>
-                          <td className="px-4 py-3">{subBadge(hotel)}</td>
-                          <td className="px-4 py-3">{statusBadge(hotel.status)}</td>
-                          <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                            {new Date(hotel.created_at).toLocaleDateString('fr-FR')}
-                          </td>
-                          <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                            {hotel.trial_end ? new Date(hotel.trial_end).toLocaleDateString('fr-FR') : '—'}
-                          </td>
-                          <td className="px-4 py-3 text-xs text-muted whitespace-nowrap">
-                            {hotel.last_sign_in_at
-                              ? new Date(hotel.last_sign_in_at).toLocaleDateString('fr-FR')
-                              : 'Jamais'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-muted">{hotel.ocr_scans_used ?? 0}</td>
-                          <td className="px-4 py-3">
-                            <div className="flex gap-1 flex-wrap">
-                              {hotel.status === 'active' && !isExpiredTrial && (
-                                <button onClick={() => handleSuspend(hotel)}    className="px-2 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">Suspendre</button>
-                              )}
-                              {hotel.status === 'active' && !isExpiredTrial && (
-                                <button onClick={() => handleDeactivate(hotel)} className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary">Désactiver</button>
-                              )}
-                              {(hotel.status === 'suspended' || hotel.status === 'disabled' || isExpiredTrial) && (
-                                <button onClick={() => handleReactivate(hotel)} className="px-2 py-1 bg-success text-white text-xs rounded hover:bg-success">Réactiver</button>
-                              )}
-                              <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+7j</button>
-                              <button onClick={() => handleExtendTrial(hotel, 30)} className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+30j</button>
-                              <button onClick={() => handleDelete(hotel)}          className="px-2 py-1 bg-danger text-white text-xs rounded hover:bg-danger">Suppr.</button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-                {filtered.length === 0 && <p className="text-center py-10 text-muted text-sm">Aucun résultat</p>}
-              </div>
+              </p>
+              <Table caption="Établissements">
+                <THead>
+                  <tr>
+                    <TH>Hôtel</TH>
+                    <TH>Plan</TH>
+                    <TH>Statut</TH>
+                    <TH>Créé le</TH>
+                    <TH>Fin essai</TH>
+                    <TH>Dernière connexion</TH>
+                    <TH align="right">Scans</TH>
+                    <TH align="right"><span className="sr-only">Actions</span></TH>
+                  </tr>
+                </THead>
+                <TBody>
+                  {filtered.map(hotel => {
+                    const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
+                    return (
+                      <TR key={hotel.id}>
+                        <TD className="max-w-[16rem]">
+                          <p className="truncate font-semibold text-ink">{hotel.hotel_name || '—'}</p>
+                          <p className="truncate text-caption text-muted">{hotel.email}</p>
+                        </TD>
+                        <TD>{subBadge(hotel)}</TD>
+                        <TD>{statusBadge(hotel.status)}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">{new Date(hotel.created_at).toLocaleDateString('fr-FR')}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">{hotel.trial_end ? new Date(hotel.trial_end).toLocaleDateString('fr-FR') : '—'}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">
+                          {hotel.last_sign_in_at ? new Date(hotel.last_sign_in_at).toLocaleDateString('fr-FR') : 'Jamais'}
+                        </TD>
+                        <TD align="right" className="tabular-nums text-muted">{hotel.ocr_scans_used ?? 0}</TD>
+                        <TD align="right">
+                          <Dropdown
+                            trigger={<MoreHorizontal size={16} />}
+                            triggerLabel={`Actions pour ${hotel.hotel_name}`}
+                            triggerClassName={buttonClasses({ variant: 'ghost', size: 'sm' }) + ' !px-2'}
+                            items={rowActions(hotel, isExpiredTrial)}
+                          />
+                        </TD>
+                      </TR>
+                    )
+                  })}
+                </TBody>
+              </Table>
             </div>
 
-            {/* Mobile cards */}
-            <div className="lg:hidden space-y-3">
+            {/* ── Mobile : cartes ── */}
+            <ul className="space-y-3 lg:hidden">
               {filtered.map(hotel => {
                 const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < now
                 return (
-                  <div key={hotel.id} className="bg-white rounded-xl border border-line p-4">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="font-semibold text-ink">{hotel.hotel_name || '—'}</p>
-                        <p className="text-xs text-muted">{hotel.email}</p>
-                        <p className="text-xs text-muted mt-0.5">Inscrit le {new Date(hotel.created_at).toLocaleDateString('fr-FR')}</p>
+                  <li key={hotel.id} className="rounded-card border border-line bg-surface p-4 shadow-xs">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-ink">{hotel.hotel_name || '—'}</p>
+                        <p className="truncate text-caption text-muted">{hotel.email}</p>
+                        <p className="mt-0.5 text-caption text-muted">Inscrit le {new Date(hotel.created_at).toLocaleDateString('fr-FR')}</p>
                       </div>
-                      <div className="flex flex-col gap-1 items-end">
+                      <div className="flex flex-col items-end gap-1">
                         {subBadge(hotel)}
                         {statusBadge(hotel.status)}
                       </div>
                     </div>
-                    <div className="flex gap-2 text-xs text-muted mb-3">
-                      <span>{hotel.ocr_scans_used ?? 0} scans</span>
-                      {hotel.trial_end && <span>· Fin essai {new Date(hotel.trial_end).toLocaleDateString('fr-FR')}</span>}
+                    <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+                      <p className="text-caption text-muted">
+                        {hotel.ocr_scans_used ?? 0} scans
+                        {hotel.trial_end && <> · Fin essai {new Date(hotel.trial_end).toLocaleDateString('fr-FR')}</>}
+                      </p>
+                      <Dropdown
+                        trigger={<><MoreHorizontal size={16} /> Actions</>}
+                        triggerLabel={`Actions pour ${hotel.hotel_name}`}
+                        triggerClassName={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                        items={rowActions(hotel, isExpiredTrial)}
+                      />
                     </div>
-                    <div className="flex gap-1 flex-wrap">
-                      {hotel.status === 'active' && !isExpiredTrial && (
-                        <button onClick={() => handleSuspend(hotel)}    className="px-3 py-1.5 bg-yellow-500 text-white text-xs rounded">Suspendre</button>
-                      )}
-                      {(hotel.status === 'suspended' || hotel.status === 'disabled' || isExpiredTrial) && (
-                        <button onClick={() => handleReactivate(hotel)} className="px-3 py-1.5 bg-success text-white text-xs rounded">Réactiver</button>
-                      )}
-                      <button onClick={() => handleExtendTrial(hotel, 7)}  className="px-3 py-1.5 bg-primary text-white text-xs rounded">+7j trial</button>
-                      <button onClick={() => handleExtendTrial(hotel, 30)} className="px-3 py-1.5 bg-primary text-white text-xs rounded">+30j trial</button>
-                      <button onClick={() => handleDelete(hotel)}          className="px-3 py-1.5 bg-danger text-white text-xs rounded">Supprimer</button>
-                    </div>
-                  </div>
+                  </li>
                 )
               })}
-              {filtered.length === 0 && <p className="text-center py-10 text-muted text-sm">Aucun résultat</p>}
-            </div>
+            </ul>
           </>
         )}
-      </div>
+      </PageContainer>
 
-      {/* Modale création compte hôtel */}
-      {showCreate && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg my-4">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
-              <h2 className="text-lg font-bold text-ink">Créer un compte hôtel</h2>
-              <button onClick={() => setShowCreate(false)} className="text-muted hover:text-muted text-2xl leading-none">✕</button>
-            </div>
-
-            <form onSubmit={handleCreateAccount} className="px-6 py-5 space-y-4">
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Email *</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="hotel@exemple.com"
-                    value={createForm.email}
-                    onChange={e => setCreateForm(f => ({ ...f, email: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Mot de passe temporaire *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="MotDePasse123!"
-                    value={createForm.password}
-                    onChange={e => setCreateForm(f => ({ ...f, password: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Nom de l'hôtel *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Hôtel Terrou-Bi"
-                    value={createForm.hotel_name}
-                    onChange={e => setCreateForm(f => ({ ...f, hotel_name: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Téléphone *</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+221 33 123 45 67"
-                    value={createForm.phone}
-                    onChange={e => setCreateForm(f => ({ ...f, phone: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Ville</label>
-                  <input
-                    type="text"
-                    placeholder="Dakar"
-                    value={createForm.city}
-                    onChange={e => setCreateForm(f => ({ ...f, city: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Pays</label>
-                  <select
-                    value={createForm.country}
-                    onChange={e => setCreateForm(f => ({ ...f, country: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  >
-                    {["Sénégal","France","Belgique","Suisse","Maroc","Tunisie","Côte d'Ivoire","Mali","Autre"].map(c => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-muted mb-1">Adresse</label>
-                <input
-                  type="text"
-                  placeholder="123 Rue de la République"
-                  value={createForm.address}
-                  onChange={e => setCreateForm(f => ({ ...f, address: e.target.value }))}
-                  className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Plan</label>
-                  <select
-                    value={createForm.subscription_status}
-                    onChange={e => setCreateForm(f => ({ ...f, subscription_status: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  >
-                    <option value="trial">Trial</option>
-                    <option value="starter">Starter</option>
-                    <option value="business">Business</option>
-                    <option value="active">Active</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-muted mb-1">Durée trial (jours)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={365}
-                    value={createForm.trial_days}
-                    onChange={e => setCreateForm(f => ({ ...f, trial_days: Number(e.target.value) }))}
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
-                  />
-                </div>
-              </div>
-
-              {createError && (
-                <div className="bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-2.5 text-sm">{createError}</div>
-              )}
-              {createSuccess && (
-                <div className="bg-success/10 border border-success/30 text-success rounded-lg px-4 py-2.5 text-sm">{createSuccess}</div>
-              )}
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="submit"
-                  disabled={createLoading}
-                  className="flex-1 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary-dark disabled:opacity-50"
-                >
-                  {createLoading ? 'Création...' : 'Créer le compte'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreate(false)}
-                  className="flex-1 bg-canvas text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-line"
-                >
-                  Annuler
-                </button>
-              </div>
-            </form>
+      {/* ── Modale création compte hôtel ── */}
+      <Modal
+        open={showCreate}
+        onClose={() => setShowCreate(false)}
+        dismissible={!createLoading}
+        size="lg"
+        title="Créer un compte hôtel"
+        description="Le compte est créé immédiatement avec un mot de passe temporaire."
+      >
+        <form onSubmit={handleCreateAccount} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input label="Email" type="email" required placeholder="hotel@exemple.com" value={createForm.email} onChange={e => setCF('email', e.target.value)} />
+            <Input label="Mot de passe temporaire" type="text" required placeholder="MotDePasse123!" value={createForm.password} onChange={e => setCF('password', e.target.value)} />
+            <Input label="Nom de l'hôtel" required placeholder="Hôtel Terrou-Bi" value={createForm.hotel_name} onChange={e => setCF('hotel_name', e.target.value)} />
+            <Input label="Téléphone" type="tel" required placeholder="+221 33 123 45 67" value={createForm.phone} onChange={e => setCF('phone', e.target.value)} />
+            <Input label="Ville" placeholder="Dakar" value={createForm.city} onChange={e => setCF('city', e.target.value)} />
+            <Select
+              label="Pays"
+              value={createForm.country}
+              onChange={e => setCF('country', e.target.value)}
+              options={["Sénégal", "France", "Belgique", "Suisse", "Maroc", "Tunisie", "Côte d'Ivoire", "Mali", "Autre"].map(c => ({ value: c, label: c }))}
+            />
+            <Input label="Adresse" placeholder="123 Rue de la République" value={createForm.address} onChange={e => setCF('address', e.target.value)} containerClassName="sm:col-span-2" />
+            <Select
+              label="Plan"
+              value={createForm.subscription_status}
+              onChange={e => setCF('subscription_status', e.target.value)}
+              options={[
+                { value: 'trial', label: 'Trial' },
+                { value: 'starter', label: 'Starter' },
+                { value: 'business', label: 'Business' },
+                { value: 'active', label: 'Active' },
+              ]}
+            />
+            <Input label="Durée trial (jours)" type="number" min={1} max={365} value={createForm.trial_days} onChange={e => setCF('trial_days', Number(e.target.value))} />
           </div>
-        </div>
-      )}
+
+          {createError && <Alert tone="danger">{createError}</Alert>}
+          {createSuccess && <Alert tone="success">{createSuccess}</Alert>}
+
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" onClick={() => setShowCreate(false)} disabled={createLoading}>Annuler</Button>
+            <Button type="submit" icon={UserPlus} loading={createLoading} disabled={createLoading}>
+              {createLoading ? 'Création…' : 'Créer le compte'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

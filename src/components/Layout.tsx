@@ -3,25 +3,40 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Home, Camera, Clock, ClipboardList, BarChart3, Settings, MessageCircle, HelpCircle,
-  LogOut, Menu, X, Building2, Wifi, WifiOff, type LucideIcon,
+  LogOut, Menu, X, ScanLine, Wifi, WifiOff, type LucideIcon,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
 import Navigation from './Navigation'
 import LogoutConfirmModal from './LogoutConfirmModal'
 import { Disc, Ring } from './ui/Decor'
+import { motionTokens } from '../design/tokens'
 
 type NavItem = { path: string; label: string; Icon: LucideIcon; ownerOnly?: boolean }
 
-const NAV_ITEMS: NavItem[] = [
-  { path: '/dashboard', label: 'Accueil', Icon: Home },
-  { path: '/scan', label: 'Scanner', Icon: Camera },
-  { path: '/historique', label: 'Historique', Icon: Clock },
-  { path: '/fiches', label: 'Fiches de contrôle', Icon: ClipboardList },
-  { path: '/stats', label: 'Statistiques', Icon: BarChart3 },
-  { path: '/parametres', label: 'Paramètres', Icon: Settings, ownerOnly: true },
-  { path: '/support', label: 'Support', Icon: MessageCircle },
-  { path: '/aide', label: 'Aide', Icon: HelpCircle },
+// Mêmes entrées qu'auparavant, regroupées par usage.
+const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Activité',
+    items: [
+      { path: '/dashboard', label: 'Accueil', Icon: Home },
+      { path: '/scan', label: 'Scanner', Icon: Camera },
+      { path: '/historique', label: 'Historique', Icon: Clock },
+      { path: '/fiches', label: 'Fiches de contrôle', Icon: ClipboardList },
+      { path: '/stats', label: 'Statistiques', Icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'Compte',
+    items: [{ path: '/parametres', label: 'Paramètres', Icon: Settings, ownerOnly: true }],
+  },
+  {
+    title: 'Assistance',
+    items: [
+      { path: '/support', label: 'Support', Icon: MessageCircle },
+      { path: '/aide', label: 'Aide', Icon: HelpCircle },
+    ],
+  },
 ]
 
 function useOnline() {
@@ -39,53 +54,92 @@ function useOnline() {
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-black text-white">C</span>
-      <span className="text-base font-bold tracking-tight text-white">Check-in Express</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-gradient font-display text-sm font-extrabold text-white shadow-primary">C</span>
+      <span className="font-display text-base font-bold text-white">Check-in Express</span>
     </div>
   )
 }
 
 /** Menu + bloc établissement, partagé par la barre latérale desktop et le tiroir mobile. */
-function SidebarContent({ onNavigate, onLogout }: { onNavigate: () => void; onLogout: () => void }) {
+function SidebarContent({ onNavigate, onLogout, layoutId }: { onNavigate: () => void; onLogout: () => void; layoutId: string }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { hotelName, isEmployee } = useHotel()
   const online = useOnline()
-  const items = NAV_ITEMS.filter((i) => !(i.ownerOnly && isEmployee))
+  const go = (path: string) => { navigate(path); onNavigate() }
 
   return (
-    <div className="flex h-full flex-col">
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
-        {items.map(({ path, label, Icon }) => {
-          const active = pathname === path || (path === '/scan' && pathname === '/confirm')
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* Raccourci principal */}
+      <div className="px-3 pt-4">
+        <button
+          type="button"
+          onClick={() => go('/scan')}
+          className="flex w-full items-center justify-center gap-2 rounded-control bg-white px-3 py-2.5 text-body-sm font-semibold text-primary shadow-sm transition duration-base ease-smooth hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <ScanLine size={17} aria-hidden />
+          Nouveau scan
+        </button>
+      </div>
+
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Navigation principale">
+        {NAV_SECTIONS.map((section) => {
+          const items = section.items.filter((i) => !(i.ownerOnly && isEmployee))
+          if (items.length === 0) return null
           return (
-            <button
-              key={path}
-              type="button"
-              onClick={() => { navigate(path); onNavigate() }}
-              aria-current={active ? 'page' : undefined}
-              className={`flex w-full items-center gap-3 rounded-r-xl border-l-[3px] px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                active
-                  ? 'border-primary bg-white/5 text-white'
-                  : 'border-transparent text-white/60 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              <Icon size={18} strokeWidth={active ? 2.4 : 2} aria-hidden />
-              {label}
-            </button>
+            <div key={section.title}>
+              <p className="mb-1.5 px-3 text-overline uppercase text-white/40">{section.title}</p>
+              <div className="space-y-0.5">
+                {items.map(({ path, label, Icon }) => {
+                  const active = pathname === path || (path === '/scan' && pathname === '/confirm')
+                  return (
+                    <button
+                      key={path}
+                      type="button"
+                      onClick={() => go(path)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`relative flex w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                        active ? 'text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={layoutId}
+                          className="absolute inset-0 rounded-control bg-white/10 ring-1 ring-inset ring-white/10"
+                          transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                          aria-hidden
+                        />
+                      )}
+                      <span
+                        className={`relative flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                          active ? 'bg-brand-gradient text-white shadow-primary' : 'text-white/70'
+                        }`}
+                      >
+                        <Icon size={16} strokeWidth={active ? 2.4 : 2} aria-hidden />
+                      </span>
+                      <span className="relative">{label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           )
         })}
       </nav>
 
-      <div className="space-y-3 border-t border-white/10 p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary/20">
-            <Building2 size={18} className="text-primary" aria-hidden />
+      <div className="space-y-1 border-t border-white/10 p-3">
+        <div className="flex items-center gap-3 rounded-control bg-white/5 px-3 py-2.5">
+          <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control bg-white/10 font-display text-sm font-bold text-white">
+            {(hotelName || 'M').charAt(0).toUpperCase()}
+            <span
+              className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-ink ${online ? 'bg-success' : 'bg-danger'}`}
+              aria-hidden
+            />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{hotelName || 'Mon établissement'}</p>
-            <p className={`flex items-center gap-1 text-xs ${online ? 'text-white/60' : 'text-[#FF6B6B]'}`}>
-              {online ? <Wifi size={11} /> : <WifiOff size={11} />}
+            <p className="truncate text-body-sm font-semibold text-white">{hotelName || 'Mon établissement'}</p>
+            <p className="flex items-center gap-1 text-caption text-white/55">
+              {online ? <Wifi size={11} aria-hidden /> : <WifiOff size={11} aria-hidden />}
               {isEmployee ? 'Employé' : 'Propriétaire'} · {online ? 'En ligne' : 'Hors ligne'}
             </p>
           </div>
@@ -93,9 +147,9 @@ function SidebarContent({ onNavigate, onLogout }: { onNavigate: () => void; onLo
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+          className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-body-sm font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white"
         >
-          <LogOut size={18} aria-hidden />
+          <span className="flex h-7 w-7 items-center justify-center"><LogOut size={16} aria-hidden /></span>
           Déconnexion
         </button>
       </div>
@@ -127,15 +181,15 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="flex h-16 items-center border-b border-white/10 px-5">
           <Brand />
         </div>
-        <SidebarContent onNavigate={() => {}} onLogout={askLogout} />
+        <SidebarContent onNavigate={() => {}} onLogout={askLogout} layoutId="nav-active-desktop" />
       </aside>
 
       {/* ── Mobile / tablette : en-tête compact + menu hamburger ────────── */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-ink/95 px-4 backdrop-blur-md lg:hidden">
         <Brand />
         <div className="flex items-center gap-2">
           {!online && (
-            <span className="flex items-center gap-1 rounded-full bg-danger px-2 py-1 text-xs font-medium text-white">
+            <span role="status" className="flex items-center gap-1 rounded-full bg-danger px-2 py-1 text-caption font-medium text-white">
               <WifiOff size={11} /> Hors ligne
             </span>
           )}
@@ -155,15 +209,16 @@ export default function Layout({ children }: { children: ReactNode }) {
         {drawerOpen && (
           <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
             <motion.div
-              className="absolute inset-0 bg-ink/50"
+              className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
             />
             <motion.aside
-              className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-ink shadow-2xl"
+              className="absolute inset-y-0 right-0 isolate flex w-72 max-w-[85vw] flex-col overflow-hidden bg-ink shadow-xl"
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
+              transition={{ duration: motionTokens.slow, ease: motionTokens.ease }}
             >
+              <Disc size={280} tone="glow" className="-right-32 -top-32 opacity-50" />
               <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
                 <Brand />
                 <button
@@ -175,7 +230,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   <X size={20} />
                 </button>
               </div>
-              <SidebarContent onNavigate={() => setDrawerOpen(false)} onLogout={askLogout} />
+              <SidebarContent onNavigate={() => setDrawerOpen(false)} onLogout={askLogout} layoutId="nav-active-drawer" />
             </motion.aside>
           </div>
         )}
@@ -187,7 +242,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           key={pathname}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+          transition={{ duration: motionTokens.slow, ease: motionTokens.ease }}
         >
           {children}
         </motion.div>

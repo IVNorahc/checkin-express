@@ -1,8 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Users, Camera, TrendingUp, Clock, AlertCircle, BarChart2, Settings } from 'lucide-react'
+import {
+  Building2, Users, Camera, TrendingUp, Clock, AlertCircle, BarChart2, Settings, Download, RefreshCw,
+  MoreHorizontal, Pause, Play, CalendarPlus, Trash2, LayoutDashboard, ArrowRight, Briefcase, Rocket, type LucideIcon,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import LogoutConfirmModal from '../components/LogoutConfirmModal'
+import AdminHeader from '../components/AdminHeader'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Badge, Button, Card, Dropdown, EmptyState, Modal, Skeleton, Table, TBody, TD, TH, THead, TR, useToast, type DropdownItem } from '../components/ui'
+import { buttonClasses, cx, surfaceCard, toneSoft, type Tone } from '../components/ui/styles'
 import { formatFCFA } from '../utils/currency'
 
 // ── API helper ─────────────────────────────────────────────────────────────────
@@ -17,46 +23,33 @@ async function callAdminApi(action: string, params?: Record<string, unknown>) {
 
 // ── KPI Card ──────────────────────────────────────────────────────────────────
 
-type KPIColor = 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'indigo' | 'orange' | 'emerald'
-
-const COLOR_MAP: Record<KPIColor, { bg: string; border: string; text: string; icon: string }> = {
-  blue:    { bg: 'bg-primary-soft',    border: 'border-line',    text: 'text-primary',    icon: 'bg-primary' },
-  green:   { bg: 'bg-success/10',   border: 'border-success/30',   text: 'text-success',   icon: 'bg-success' },
-  yellow:  { bg: 'bg-yellow-50',  border: 'border-yellow-200',  text: 'text-yellow-700',  icon: 'bg-yellow-500' },
-  red:     { bg: 'bg-danger/10',     border: 'border-danger/30',     text: 'text-danger',     icon: 'bg-danger' },
-  purple:  { bg: 'bg-purple-50',  border: 'border-purple-200',  text: 'text-purple-700',  icon: 'bg-purple-500' },
-  indigo:  { bg: 'bg-primary-soft',  border: 'border-line',  text: 'text-primary',  icon: 'bg-primary' },
-  orange:  { bg: 'bg-primary-soft',  border: 'border-primary/30',  text: 'text-primary',  icon: 'bg-primary' },
-  emerald: { bg: 'bg-success/10', border: 'border-success/30', text: 'text-success', icon: 'bg-success' },
-}
-
 interface KPICardProps {
   title: string
   value: string | number
-  icon: React.ReactNode
-  color: KPIColor
+  icon: LucideIcon
+  tone?: Tone
   sub?: string
   loading?: boolean
 }
 
-const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color, sub, loading = false }) => {
-  const c = COLOR_MAP[color]
+const KPICard: React.FC<KPICardProps> = ({ title, value, icon: Icon, tone = 'primary', sub, loading = false }) => {
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-line p-5 animate-pulse">
-        <div className="h-3 bg-line rounded w-1/2 mb-3" />
-        <div className="h-7 bg-line rounded w-2/3" />
+      <div className={cx(surfaceCard, 'space-y-2.5 p-4')} aria-busy>
+        <Skeleton className="h-8 w-8" rounded="rounded-control" />
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-3 w-1/2" />
       </div>
     )
   }
   return (
-    <div className={`bg-white rounded-xl border ${c.border} p-5 flex items-start justify-between gap-3`}>
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-muted uppercase tracking-wide truncate">{title}</p>
-        <p className={`text-2xl font-bold mt-1 ${c.text}`}>{value}</p>
-        {sub && <p className="text-xs text-muted mt-0.5">{sub}</p>}
+    <div className={cx(surfaceCard, 'p-4 transition duration-base ease-smooth hover:-translate-y-0.5 hover:shadow-md')}>
+      <div className={cx('mb-3 flex h-8 w-8 items-center justify-center rounded-control', toneSoft[tone])}>
+        <Icon size={16} aria-hidden />
       </div>
-      <div className={`shrink-0 ${c.icon} rounded-xl p-2.5 text-white`}>{icon}</div>
+      <p className="truncate font-display text-h3 tabular-nums text-ink">{value}</p>
+      <p className="truncate text-caption text-muted">{title}</p>
+      {sub && <p className="mt-0.5 truncate text-caption text-subtle">{sub}</p>}
     </div>
   )
 }
@@ -93,9 +86,7 @@ interface DetailedKPIs {
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate()
-
-  const [showLogout, setShowLogout] = useState(false)
-  const doSignOut = async () => { await supabase.auth.signOut(); window.location.replace('/login') }
+  const toast = useToast()
 
   const [kpis, setKpis]             = useState<DetailedKPIs | null>(null)
   const [kpisLoading, setKpisLoading] = useState(true)
@@ -196,7 +187,7 @@ const AdminDashboard: React.FC = () => {
       await callAdminApi('updateHotel', { hotelId, updateData })
       void fetchAll()
     } catch (err) {
-      alert('Erreur : ' + String(err))
+      toast.error('Erreur', String(err))
     }
   }
 
@@ -210,7 +201,7 @@ const AdminDashboard: React.FC = () => {
       })
       void fetchAll()
     } catch (err) {
-      alert('Erreur : ' + String(err))
+      toast.error('Erreur', String(err))
     }
   }
 
@@ -220,7 +211,7 @@ const AdminDashboard: React.FC = () => {
       await callAdminApi('deleteHotel', { hotelId: hotel.id, userId: hotel.user_id })
       void fetchAll()
     } catch (err) {
-      alert('Erreur suppression : ' + String(err))
+      toast.error('Erreur de suppression', String(err))
     }
   }
 
@@ -257,333 +248,223 @@ const AdminDashboard: React.FC = () => {
   // ── Badges ────────────────────────────────────────────────────────────────
 
   const subBadge = (status: string) => {
-    const map: Record<string, string> = {
-      trial:    'bg-yellow-100 text-yellow-800',
-      starter:  'bg-success/10 text-success',
-      business: 'bg-primary-soft text-ink',
-    }
+    const tones: Record<string, 'warning' | 'success' | 'primary'> = { trial: 'warning', starter: 'success', business: 'primary' }
     const labels: Record<string, string> = { trial: 'Trial', starter: 'Starter', business: 'Business' }
-    return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-danger/10 text-danger'}`}>
-        {labels[status] ?? 'Expiré'}
-      </span>
-    )
+    return <Badge tone={tones[status] ?? 'danger'} size="sm">{labels[status] ?? 'Expiré'}</Badge>
   }
 
   const statusBadge = (status: string) => {
-    const map: Record<string, string> = {
-      active:    'bg-success/10 text-success',
-      suspended: 'bg-yellow-100 text-yellow-800',
-      disabled:  'bg-danger/10 text-danger',
-    }
+    const tones: Record<string, 'success' | 'warning' | 'danger'> = { active: 'success', suspended: 'warning', disabled: 'danger' }
     const labels: Record<string, string> = { active: 'Actif', suspended: 'Suspendu', disabled: 'Désactivé' }
-    return (
-      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${map[status] ?? 'bg-canvas text-ink'}`}>
-        {labels[status] ?? 'Inconnu'}
-      </span>
-    )
+    return <Badge tone={tones[status] ?? 'neutral'} size="sm" dot>{labels[status] ?? 'Inconnu'}</Badge>
   }
+
+  const rowActions = (hotel: HotelRow): DropdownItem[] => {
+    const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
+    const items: DropdownItem[] = []
+    if (hotel.status === 'active' && !isExpiredTrial) items.push({ label: 'Suspendre', icon: Pause, onSelect: () => handleAction(hotel.id, 'suspended') })
+    if (hotel.status === 'suspended' || isExpiredTrial) items.push({ label: 'Réactiver', icon: Play, onSelect: () => handleAction(hotel.id, 'active') })
+    items.push({ label: 'Prolonger le trial de 7 jours', icon: CalendarPlus, onSelect: () => handleExtendTrial(hotel.id, 7) })
+    items.push({ label: 'Prolonger le trial de 30 jours', icon: CalendarPlus, onSelect: () => handleExtendTrial(hotel.id, 30) })
+    items.push({ type: 'separator' })
+    items.push({ label: 'Supprimer le compte', icon: Trash2, danger: true, onSelect: () => handleDelete(hotel) })
+    return items
+  }
+
+  const realtime = {
+    connected: { tone: 'success' as const, label: 'Temps réel actif' },
+    error: { tone: 'danger' as const, label: 'Temps réel indisponible' },
+    connecting: { tone: 'warning' as const, label: 'Connexion temps réel…' },
+  }[realtimeStatus]
 
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div className="min-h-screen bg-canvas">
-      {showLogout && (
-        <LogoutConfirmModal onConfirm={() => void doSignOut()} onCancel={() => setShowLogout(false)} />
-      )}
+      <AdminHeader />
 
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-primary">
-        <div className="flex items-center gap-3">
-          <div className="bg-white/90 rounded-xl p-1.5">
-            <img src="/percepta-logo.png" className="grayscale h-8 w-auto object-contain" alt="Percepta" />
-          </div>
-          <div>
-            <h1 className="text-white font-bold text-lg leading-none">Admin — Check-in Express</h1>
-            <p className="text-white/70 text-xs mt-0.5 flex items-center gap-1">
-              Tableau de bord
-              <span className={`w-1.5 h-1.5 rounded-full inline-block ml-1 ${
-                realtimeStatus === 'connected' ? 'bg-success' :
-                realtimeStatus === 'error' ? 'bg-danger' : 'bg-yellow-400'
-              }`} title={`Realtime : ${realtimeStatus}`} />
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => setShowLogout(true)}
-          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 px-4 py-2 rounded-lg text-sm"
-        >
-          Déconnexion
-        </button>
-      </header>
+      <PageContainer>
+        <PageHeader
+          icon={LayoutDashboard}
+          eyebrow="Administration"
+          title="Tableau de bord"
+          subtitle={<Badge tone={realtime.tone} size="sm" dot>{realtime.label}</Badge>}
+          actions={
+            <>
+              <Button variant="secondary" icon={RefreshCw} onClick={fetchAll} loading={kpisLoading || hotelsLoading}>Actualiser</Button>
+              <Button variant="secondary" icon={Download} onClick={exportCSV} disabled={hotels.length === 0}>Exporter CSV</Button>
+            </>
+          }
+        />
 
-      {/* Sub-nav */}
-      <nav className="bg-white border-b border-line px-4">
-        <div className="flex gap-1 max-w-7xl mx-auto">
-          {[
-            { label: 'Tableau de bord', path: '/admin',             active: true },
-            { label: 'Utilisateurs',    path: '/admin/users',        active: false },
-            { label: 'Analytics',       path: '/admin/analytics',    active: false },
-            { label: 'Paiements',       path: '/admin/paiements',    active: false },
-            { label: 'Paramètres',      path: '/admin/parametres',   active: false },
-          ].map(item => (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                item.active
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted hover:text-ink hover:border-line'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
-
-        {/* KPIs */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-ink">Métriques en temps réel</h2>
-            <button
-              onClick={fetchAll}
-              className="text-sm text-primary hover:text-primary-dark font-medium flex items-center gap-1"
-            >
-              ↻ Actualiser
-            </button>
-          </div>
-
+        {/* ── KPIs ── */}
+        <section aria-label="Métriques en temps réel" className="mb-6">
           {kpisError && (
-            <div className="mb-3 bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-2.5 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>KPIs : {kpisError}</span>
-              <button onClick={fetchKPIs} className="ml-auto underline text-xs">Réessayer</button>
-            </div>
+            <Alert
+              tone="danger"
+              icon={AlertCircle}
+              className="mb-3"
+              action={<Button size="sm" variant="secondary" onClick={fetchKPIs}>Réessayer</Button>}
+            >
+              KPIs : {kpisError}
+            </Alert>
           )}
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <KPICard
-              title="Total hôtels"
-              value={kpis?.totalHotels ?? hotels.length}
-              icon={<Building2 className="w-5 h-5" />}
-              color="blue"
-              loading={kpisLoading && hotels.length === 0}
-            />
-            <KPICard
-              title="Trial actif"
-              value={kpis?.trialActive ?? 0}
-              icon={<Clock className="w-5 h-5" />}
-              color="yellow"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Trial expiré"
-              value={kpis?.trialExpired ?? 0}
-              icon={<AlertCircle className="w-5 h-5" />}
-              color="red"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Starter"
-              value={kpis?.starter ?? 0}
-              icon={<Users className="w-5 h-5" />}
-              color="green"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Business"
-              value={kpis?.business ?? 0}
-              icon={<Users className="w-5 h-5" />}
-              color="indigo"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Scans auj."
-              value={kpis?.todayScans ?? 0}
-              icon={<Camera className="w-5 h-5" />}
-              color="orange"
-              sub="depuis table clients"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Scans ce mois"
-              value={kpis?.monthScans ?? 0}
-              icon={<BarChart2 className="w-5 h-5" />}
-              color="purple"
-              loading={kpisLoading}
-            />
-            <KPICard
-              title="Revenus/mois"
-              value={kpis ? formatFCFA(kpis.monthlyRevenue) : '— FCFA'}
-              icon={<TrendingUp className="w-5 h-5" />}
-              color="emerald"
-              sub="40 000 FCFA × abonnés actifs"
-              loading={kpisLoading}
-            />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <KPICard title="Total hôtels" value={kpis?.totalHotels ?? hotels.length} icon={Building2} loading={kpisLoading && hotels.length === 0} />
+            <KPICard title="Trial actif" value={kpis?.trialActive ?? 0} icon={Clock} tone="warning" loading={kpisLoading} />
+            <KPICard title="Trial expiré" value={kpis?.trialExpired ?? 0} icon={AlertCircle} tone="danger" loading={kpisLoading} />
+            <KPICard title="Starter" value={kpis?.starter ?? 0} icon={Rocket} tone="success" loading={kpisLoading} />
+            <KPICard title="Business" value={kpis?.business ?? 0} icon={Briefcase} tone="primary" loading={kpisLoading} />
+            <KPICard title="Scans aujourd'hui" value={kpis?.todayScans ?? 0} icon={Camera} tone="info" sub="depuis table clients" loading={kpisLoading} />
+            <KPICard title="Scans ce mois" value={kpis?.monthScans ?? 0} icon={BarChart2} tone="info" loading={kpisLoading} />
+            <KPICard title="Revenus/mois" value={kpis ? formatFCFA(kpis.monthlyRevenue) : '— FCFA'} icon={TrendingUp} tone="success" sub="40 000 FCFA × abonnés actifs" loading={kpisLoading} />
           </div>
-        </div>
+        </section>
 
-        {/* Actions rapides */}
-        <div className="bg-white rounded-xl border border-line p-4 mb-6">
-          <h3 className="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Actions rapides</h3>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={exportCSV}                         className="px-4 py-2 bg-success text-white text-sm font-medium rounded-lg hover:bg-success">Exporter CSV</button>
-            <button onClick={() => navigate('/admin/users')}    className="px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-dark">Gérer utilisateurs</button>
-            <button onClick={() => navigate('/admin/analytics')} className="px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700">Analytics</button>
-            <button onClick={() => setShowSettingsModal(true)}  className="px-4 py-2 bg-muted text-white text-sm font-medium rounded-lg hover:bg-ink flex items-center gap-1">
-              <Settings className="w-4 h-4" />Paramètres
+        {/* ── Raccourcis ── */}
+        <section aria-label="Actions rapides" className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { label: 'Gérer les utilisateurs', desc: 'Comptes, statuts, création', Icon: Users, onClick: () => navigate('/admin/users') },
+            { label: 'Analytics', desc: 'Inscriptions et scans', Icon: BarChart2, onClick: () => navigate('/admin/analytics') },
+            { label: 'Paramètres', desc: 'Plateforme et diffusion', Icon: Settings, onClick: () => setShowSettingsModal(true) },
+          ].map(({ label, desc, Icon, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              className="group flex items-center gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-xs transition duration-base ease-smooth hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                <Icon size={18} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-sm font-semibold text-ink">{label}</span>
+                <span className="block text-caption text-muted">{desc}</span>
+              </span>
+              <ArrowRight size={16} aria-hidden className="text-subtle transition-transform duration-base group-hover:translate-x-0.5 group-hover:text-primary" />
             </button>
-          </div>
-        </div>
+          ))}
+        </section>
 
-        {/* Tableau utilisateurs */}
-        <div className="bg-white rounded-xl border border-line overflow-hidden">
-          <div className="px-5 py-4 border-b border-line flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-semibold text-ink">
-              Hôtels inscrits ({hotelsLoading ? '…' : hotels.length})
-            </h3>
-            <div className="flex gap-3 text-sm">
-              <span className="text-success">{kpis?.starter   ?? '…'} Starter</span>
-              <span className="text-primary">{kpis?.business ?? '…'} Business</span>
-              <span className="text-yellow-600">{kpis?.trialActive ?? '…'} Trial</span>
-              <span className="text-danger">{kpis?.trialExpired ?? '…'} Expirés</span>
+        {/* ── Hôtels inscrits ── */}
+        <Card
+          padding="none"
+          title={`Hôtels inscrits (${hotelsLoading ? '…' : hotels.length})`}
+          icon={Building2}
+          action={
+            <div className="hidden flex-wrap gap-1.5 sm:flex">
+              <Badge tone="success" size="sm">{kpis?.starter ?? '…'} Starter</Badge>
+              <Badge tone="primary" size="sm">{kpis?.business ?? '…'} Business</Badge>
+              <Badge tone="warning" size="sm">{kpis?.trialActive ?? '…'} Trial</Badge>
+              <Badge tone="danger" size="sm">{kpis?.trialExpired ?? '…'} Expirés</Badge>
             </div>
-          </div>
-
+          }
+        >
           {hotelsError && (
-            <div className="m-4 bg-danger/10 border border-danger/30 text-danger rounded-lg px-4 py-2.5 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <Alert
+              tone="danger"
+              icon={AlertCircle}
+              className="m-4"
+              action={<Button size="sm" variant="secondary" onClick={fetchHotels}>Réessayer</Button>}
+            >
               {hotelsError}
-              <button onClick={fetchHotels} className="ml-auto underline text-xs">Réessayer</button>
-            </div>
+            </Alert>
           )}
 
           {hotelsLoading ? (
-            <div className="text-center py-10">
-              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
-            </div>
+            <div className="space-y-3 p-5">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-10 w-full" rounded="rounded-control" />)}</div>
+          ) : hotels.length === 0 ? (
+            <EmptyState compact illustration="list" title="Aucun hôtel inscrit" description="Les nouveaux établissements apparaîtront ici en temps réel." />
           ) : (
             <>
-              {/* Desktop */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="min-w-full divide-y divide-line">
-                  <thead className="bg-canvas">
+              <div className="hidden md:block">
+                <Table bare caption="Hôtels inscrits">
+                  <THead>
                     <tr>
-                      {['Hôtel', 'Email', 'Abonnement', 'Statut', 'Créé le', 'Fin essai', 'Dernière co.', 'Scans mois', 'Actions'].map(h => (
-                        <th key={h} className="px-5 py-3 text-left text-xs font-medium text-muted uppercase tracking-wide">{h}</th>
-                      ))}
+                      <TH>Hôtel</TH>
+                      <TH>Abonnement</TH>
+                      <TH>Statut</TH>
+                      <TH>Créé le</TH>
+                      <TH>Fin essai</TH>
+                      <TH>Dernière co.</TH>
+                      <TH align="right">Scans mois</TH>
+                      <TH align="right"><span className="sr-only">Actions</span></TH>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {hotels.map((hotel) => {
-                      const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
-                      const canSuspend = hotel.status === 'active' && !isExpiredTrial
-                      return (
-                        <tr key={hotel.id} className="hover:bg-canvas">
-                          <td className="px-5 py-3 text-sm font-medium text-ink max-w-[140px] truncate">{hotel.hotel_name || '—'}</td>
-                          <td className="px-5 py-3 text-sm text-muted">{hotel.email}</td>
-                          <td className="px-5 py-3">{subBadge(hotel.subscription_status)}</td>
-                          <td className="px-5 py-3">{statusBadge(hotel.status)}</td>
-                          <td className="px-5 py-3 text-sm text-muted">{new Date(hotel.created_at).toLocaleDateString('fr-FR')}</td>
-                          <td className="px-5 py-3 text-sm text-muted">
-                            {hotel.trial_end ? new Date(hotel.trial_end).toLocaleDateString('fr-FR') : '—'}
-                          </td>
-                          <td className="px-5 py-3 text-sm text-muted whitespace-nowrap">
-                            {fmtLogin(hotel.last_login)}
-                          </td>
-                          <td className="px-5 py-3">
-                            <span className="text-sm font-semibold text-ink">{hotel.monthly_scans}</span>
-                            {hotel.ocr_scans_used > 0 && (
-                              <span className="text-xs text-muted ml-1">/ {hotel.ocr_scans_used} total</span>
-                            )}
-                          </td>
-                          <td className="px-5 py-3">
-                            <div className="flex gap-1 flex-wrap">
-                              {canSuspend && (
-                                <button onClick={() => handleAction(hotel.id, 'suspended')} className="px-2 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600">Suspendre</button>
-                              )}
-                              {(hotel.status === 'suspended' || isExpiredTrial) && (
-                                <button onClick={() => handleAction(hotel.id, 'active')} className="px-2 py-1 bg-success text-white text-xs rounded hover:bg-success">Réactiver</button>
-                              )}
-                              <button onClick={() => handleExtendTrial(hotel.id, 7)}  className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+7j</button>
-                              <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-2 py-1 bg-primary text-white text-xs rounded hover:bg-primary-dark">+30j</button>
-                              <button onClick={() => handleDelete(hotel)}             className="px-2 py-1 bg-danger text-white text-xs rounded hover:bg-danger">Suppr.</button>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-                {hotels.length === 0 && !hotelsLoading && (
-                  <p className="text-center py-10 text-muted text-sm">Aucun hôtel inscrit</p>
-                )}
+                  </THead>
+                  <TBody>
+                    {hotels.map((hotel) => (
+                      <TR key={hotel.id}>
+                        <TD className="max-w-[16rem]">
+                          <p className="truncate font-semibold text-ink">{hotel.hotel_name || '—'}</p>
+                          <p className="truncate text-caption text-muted">{hotel.email}</p>
+                        </TD>
+                        <TD>{subBadge(hotel.subscription_status)}</TD>
+                        <TD>{statusBadge(hotel.status)}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">{new Date(hotel.created_at).toLocaleDateString('fr-FR')}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">{hotel.trial_end ? new Date(hotel.trial_end).toLocaleDateString('fr-FR') : '—'}</TD>
+                        <TD className="whitespace-nowrap text-caption text-muted">{fmtLogin(hotel.last_login)}</TD>
+                        <TD align="right" className="whitespace-nowrap tabular-nums">
+                          <span className="font-semibold text-ink">{hotel.monthly_scans}</span>
+                          {hotel.ocr_scans_used > 0 && <span className="ml-1 text-caption text-muted">/ {hotel.ocr_scans_used}</span>}
+                        </TD>
+                        <TD align="right">
+                          <Dropdown
+                            trigger={<MoreHorizontal size={16} />}
+                            triggerLabel={`Actions pour ${hotel.hotel_name}`}
+                            triggerClassName={buttonClasses({ variant: 'ghost', size: 'sm' }) + ' !px-2'}
+                            items={rowActions(hotel)}
+                          />
+                        </TD>
+                      </TR>
+                    ))}
+                  </TBody>
+                </Table>
               </div>
 
-              {/* Mobile */}
-              <div className="md:hidden divide-y divide-line">
-                {hotels.map((hotel) => {
-                  const isExpiredTrial = hotel.subscription_status === 'trial' && new Date(hotel.trial_end) < new Date()
-                  return (
-                    <div key={hotel.id} className="p-4 space-y-3">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-semibold text-ink">{hotel.hotel_name || '—'}</p>
-                          <p className="text-xs text-muted">{hotel.email}</p>
-                          <p className="text-xs text-muted mt-0.5">{hotel.monthly_scans} scans ce mois</p>
-                          <p className="text-xs text-muted">Connexion : {fmtLogin(hotel.last_login)}</p>
-                        </div>
-                        <div className="flex gap-1 flex-col items-end">
-                          {subBadge(hotel.subscription_status)}
-                          {statusBadge(hotel.status)}
-                        </div>
+              <ul className="divide-y divide-line md:hidden">
+                {hotels.map((hotel) => (
+                  <li key={hotel.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-ink">{hotel.hotel_name || '—'}</p>
+                        <p className="truncate text-caption text-muted">{hotel.email}</p>
+                        <p className="mt-0.5 text-caption text-muted">{hotel.monthly_scans} scans ce mois · Connexion : {fmtLogin(hotel.last_login)}</p>
                       </div>
-                      <div className="flex gap-1 flex-wrap">
-                        {hotel.status === 'active' && !isExpiredTrial && (
-                          <button onClick={() => handleAction(hotel.id, 'suspended')} className="px-3 py-1.5 bg-yellow-500 text-white text-xs rounded">Suspendre</button>
-                        )}
-                        {(hotel.status === 'suspended' || isExpiredTrial) && (
-                          <button onClick={() => handleAction(hotel.id, 'active')} className="px-3 py-1.5 bg-success text-white text-xs rounded">Réactiver</button>
-                        )}
-                        <button onClick={() => handleExtendTrial(hotel.id, 7)}  className="px-3 py-1.5 bg-primary text-white text-xs rounded">+7j trial</button>
-                        <button onClick={() => handleExtendTrial(hotel.id, 30)} className="px-3 py-1.5 bg-primary text-white text-xs rounded">+30j trial</button>
-                        <button onClick={() => handleDelete(hotel)}             className="px-3 py-1.5 bg-danger text-white text-xs rounded">Supprimer</button>
+                      <div className="flex flex-col items-end gap-1">
+                        {subBadge(hotel.subscription_status)}
+                        {statusBadge(hotel.status)}
                       </div>
                     </div>
-                  )
-                })}
-                {hotels.length === 0 && <p className="text-center py-10 text-muted text-sm">Aucun hôtel</p>}
-              </div>
+                    <Dropdown
+                      trigger={<><MoreHorizontal size={16} /> Actions</>}
+                      triggerLabel={`Actions pour ${hotel.hotel_name}`}
+                      triggerClassName={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                      items={rowActions(hotel)}
+                      align="start"
+                    />
+                  </li>
+                ))}
+              </ul>
             </>
           )}
-        </div>
-      </div>
+        </Card>
+      </PageContainer>
 
-      {/* Modale Paramètres */}
-      {showSettingsModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-ink">Paramètres système</h2>
-              <button onClick={() => setShowSettingsModal(false)} className="text-muted hover:text-muted text-xl">✕</button>
-            </div>
-            <p className="text-sm text-muted mb-4">Les paramètres globaux sont gérés dans la page dédiée.</p>
-            <div className="flex gap-3">
-              <button onClick={() => { setShowSettingsModal(false); navigate('/admin/parametres') }}
-                className="flex-1 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium">
-                Ouvrir les paramètres
-              </button>
-              <button onClick={() => setShowSettingsModal(false)}
-                className="flex-1 bg-canvas text-ink px-4 py-2 rounded-lg text-sm font-medium">
-                Fermer
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Modale Paramètres ── */}
+      <Modal
+        open={showSettingsModal}
+        onClose={() => setShowSettingsModal(false)}
+        size="sm"
+        title="Paramètres système"
+        description="Les paramètres globaux sont gérés dans la page dédiée."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setShowSettingsModal(false)}>Fermer</Button>
+            <Button iconRight={ArrowRight} onClick={() => { setShowSettingsModal(false); navigate('/admin/parametres') }}>Ouvrir les paramètres</Button>
+          </>
+        }
+      />
     </div>
   )
 }

@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useHotel } from '../contexts/HotelContext'
-import { BarChart3, Calendar, CalendarRange, Users, Clock, Camera } from 'lucide-react'
+import { BarChart3, Calendar, CalendarRange, Users, Clock, Camera, TrendingUp } from 'lucide-react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import Card from '../components/ui/Card'
-import StatCard from '../components/ui/StatCard'
-import EmptyState from '../components/ui/EmptyState'
+import { Alert, Card, EmptyState, Skeleton, StatCard, Table, TBody, TD, TH, THead, TR } from '../components/ui'
+import { chartDefs, chartFill, chartTheme } from '../design/chartTheme'
 
 type ClientRow = {
   nom: string | null
@@ -25,6 +25,7 @@ export default function Stats() {
   const [scansTotal, setScansTotal] = useState(0)
   const [lastClients, setLastClients] = useState<ClientRow[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [periodDates, setPeriodDates] = useState<string[]>([])
 
   useEffect(() => {
     if (!hotelId) return
@@ -39,7 +40,9 @@ export default function Stats() {
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
         const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
 
-        const [todayRes, monthRes, totalRes, clientsRes] = await Promise.all([
+        const start30 = new Date(startOfToday); start30.setDate(start30.getDate() - 29)
+
+        const [todayRes, monthRes, totalRes, clientsRes, periodRes] = await Promise.all([
           supabase
             .from('clients')
             .select('*', { count: 'exact', head: true })
@@ -62,7 +65,17 @@ export default function Stats() {
             .eq('hotel_id', hotelId)
             .order('created_at', { ascending: false })
             .limit(10),
+          // Courbe 30 jours : dates de création uniquement
+          supabase
+            .from('clients')
+            .select('created_at')
+            .eq('hotel_id', hotelId)
+            .gte('created_at', start30.toISOString())
+            .limit(10000),
         ])
+        if (!periodRes.error && periodRes.data) {
+          setPeriodDates(periodRes.data.map((r) => r.created_at as string).filter(Boolean))
+        }
 
         if (!todayRes.error && todayRes.count !== null) setScansToday(todayRes.count)
         if (!monthRes.error && monthRes.count !== null) setScansThisMonth(monthRes.count)
@@ -83,6 +96,24 @@ export default function Stats() {
     void load()
   }, [hotelId])
 
+  const series = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const iso of periodDates) {
+      const d = new Date(iso)
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    return Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (29 - i))
+      return {
+        day: d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+        checkins: counts.get(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`) ?? 0,
+      }
+    })
+  }, [periodDates])
+  const periodTotal = series.reduce((s, d) => s + d.checkins, 0)
+  const busiest = series.reduce((m, d) => (d.checkins > m.checkins ? d : m), series[0])
+
   const formatDate = (iso: string | null) => {
     if (!iso) return '—'
     const d = new Date(iso)
@@ -94,13 +125,11 @@ export default function Stats() {
       <PageHeader icon={BarChart3} title="Statistiques" subtitle="Activité de votre établissement" />
 
       {!hotelId && (
-        <p className="py-12 text-center text-sm text-muted">Chargement du profil hôtel…</p>
+        <p className="py-12 text-center text-body-sm text-muted">Chargement du profil hôtel…</p>
       )}
 
       {hotelId && error && (
-        <div className="mb-6 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-          {error}
-        </div>
+        <Alert tone="danger" title="Statistiques indisponibles" className="mb-6">{error}</Alert>
       )}
 
       {hotelId && !error && (
@@ -111,11 +140,35 @@ export default function Stats() {
             <StatCard label="Check-ins au total" value={scansTotal} icon={Users} tone="success" loading={loading} />
           </div>
 
+          <Card
+            className="mb-6"
+            title="Check-ins des 30 derniers jours"
+            description={loading ? undefined : `${periodTotal} check-in${periodTotal > 1 ? 's' : ''}${busiest && busiest.checkins > 0 ? ` · pic le ${busiest.day} (${busiest.checkins})` : ''}`}
+            icon={TrendingUp}
+          >
+            {loading ? (
+              <Skeleton className="h-56 w-full" rounded="rounded-control" />
+            ) : (
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={series} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
+                    {chartDefs()}
+                    <CartesianGrid {...chartTheme.grid} />
+                    <XAxis dataKey="day" interval="preserveStartEnd" minTickGap={24} {...chartTheme.axis} />
+                    <YAxis allowDecimals={false} {...chartTheme.axis} />
+                    <Tooltip formatter={(v) => [v, 'Check-ins']} {...chartTheme.tooltip} cursor={chartTheme.cursorLine} />
+                    <Area dataKey="checkins" fill={chartFill.area} {...chartTheme.area} name="Check-ins" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </Card>
+
           <Card title="Derniers check-ins" icon={Clock} padding="none">
             {loading ? (
               <div className="space-y-4 p-5">
                 {[0, 1, 2].map(i => (
-                  <div key={i} className="h-10 animate-pulse rounded-xl bg-canvas" />
+                  <Skeleton key={i} className="h-10 w-full" rounded="rounded-control" />
                 ))}
               </div>
             ) : lastClients.length === 0 ? (
@@ -127,27 +180,27 @@ export default function Stats() {
                 action={{ label: 'Scanner un document', icon: Camera, onClick: () => navigate('/scan') }}
               />
             ) : (
-              <table className="w-full text-sm">
-                <thead className="bg-canvas text-left text-xs font-semibold uppercase tracking-wide text-muted">
+              <Table bare caption="Derniers check-ins">
+                <THead>
                   <tr>
-                    <th className="px-5 py-2.5">Client</th>
-                    <th className="px-5 py-2.5">Chambre</th>
-                    <th className="hidden px-5 py-2.5 sm:table-cell">Date</th>
+                    <TH>Client</TH>
+                    <TH>Chambre</TH>
+                    <TH className="hidden sm:table-cell">Date</TH>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
+                </THead>
+                <TBody>
                   {lastClients.map((c, i) => (
-                    <tr key={i} className="hover:bg-canvas">
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-ink">{c.nom ?? '—'} {c.prenoms ?? ''}</p>
-                        <p className="text-xs text-muted sm:hidden">{formatDate(c.created_at)}</p>
-                      </td>
-                      <td className="px-5 py-3 text-muted">{c.chambre ?? '—'}</td>
-                      <td className="hidden whitespace-nowrap px-5 py-3 text-muted sm:table-cell">{formatDate(c.created_at)}</td>
-                    </tr>
+                    <TR key={i}>
+                      <TD>
+                        <p className="font-semibold text-ink">{c.nom ?? '—'} {c.prenoms ?? ''}</p>
+                        <p className="text-caption text-muted sm:hidden">{formatDate(c.created_at)}</p>
+                      </TD>
+                      <TD className="text-muted">{c.chambre ?? '—'}</TD>
+                      <TD className="hidden whitespace-nowrap text-muted sm:table-cell">{formatDate(c.created_at)}</TD>
+                    </TR>
                   ))}
-                </tbody>
-              </table>
+                </TBody>
+              </Table>
             )}
           </Card>
         </>

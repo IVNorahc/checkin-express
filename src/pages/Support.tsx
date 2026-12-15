@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
-import { MessageCircle } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Bug, ChevronDown, HelpCircle, Lightbulb, Mail, MessageCircle, MoreHorizontal, Send } from 'lucide-react'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Badge, Button, Card, Input, LoadingState, Textarea } from '../components/ui'
+import { motionTokens } from '../design/tokens'
 import { useHotel } from '../contexts/HotelContext'
 interface User {
   id: string
@@ -125,183 +128,165 @@ export default function Support() {
     }
   ]
 
+  const SUBJECTS = [
+    { value: 'Bug', label: 'Bug', Icon: Bug },
+    { value: 'Question', label: 'Question', Icon: HelpCircle },
+    { value: 'Demande de fonctionnalité', label: 'Fonctionnalité', Icon: Lightbulb },
+    { value: 'Autre', label: 'Autre', Icon: MoreHorizontal },
+  ]
+
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted">Chargement du support...</p>
-        </div>
-      </div>
-    )
+    return <LoadingState label="Chargement du support…" className="min-h-[60vh]" />
   }
 
   return (
     <PageContainer>
       <PageHeader icon={MessageCircle} title="Support" subtitle="Une question, un problème ? Notre équipe vous répond sous 24 h." />
 
-        {/* Messages d'erreur/succès */}
-        {error && (
-          <div className="mb-6 bg-danger/10 border border-danger/30 text-danger px-4 py-3 rounded-xl">
-            {error}
-          </div>
+      <AnimatePresence>
+        {(error || success) && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+            className="mb-6"
+          >
+            {error && <Alert tone="danger">{error}</Alert>}
+            {success && <Alert tone="success" title="Message envoyé">{success}</Alert>}
+          </motion.div>
         )}
+      </AnimatePresence>
 
-        {success && (
-          <div className="mb-6 bg-success/10 border border-success/30 text-success px-4 py-3 rounded-xl">
-            {success}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Section 1 - Formulaire de contact */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
-            <h2 className="mb-5 text-lg font-semibold text-ink">Formulaire de contact</h2>
-            
-            <form onSubmit={handleSubmitContact} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-ink mb-1">
-                  Sujet *
-                </label>
-                <select
-                  name="sujet"
-                  value={formData.sujet}
-                  onChange={handleFormChange}
-                  required
-                  className="w-full border border-line rounded-xl px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-transparent"
-                >
-                  <option value="">Sélectionner un sujet</option>
-                  <option value="Bug">Bug</option>
-                  <option value="Question">Question</option>
-                  <option value="Demande de fonctionnalité">Demande de fonctionnalité</option>
-                  <option value="Autre">Autre</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-ink mb-1">
-                  Email de l'utilisateur
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="email"
-                    value={user?.email || ''}
-                    disabled
-                    className="flex-1 border border-line rounded-xl px-3 py-2 bg-canvas text-muted"
-                  />
-                  <span className="text-sm text-muted">Non éditable</span>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-ink mb-1">
-                  Message *
-                </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleFormChange}
-                  required
-                  rows={6}
-                  className="w-full border border-line rounded-xl px-3 py-2 focus:ring-2 focus:ring-primary/20 focus:border-transparent resize-none"
-                  placeholder="Décrivez votre question, votre problème ou votre demande..."
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={sending || !formData.sujet || !formData.message}
-                  className="bg-primary hover:bg-primary-dark disabled:bg-primary text-white px-6 py-2 rounded-xl font-medium transition-colors"
-                >
-                  {sending ? 'Envoi en cours...' : 'Envoyer'}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Section 2 - FAQ rapide */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-span-3">
-            <h2 className="mb-5 text-lg font-semibold text-ink">FAQ rapide</h2>
-            
-            <div className="space-y-3">
-              {faqData.map((faq) => (
-                <div key={faq.id} className="border border-line rounded-xl">
-                  <button
-                    onClick={() => toggleFAQ(faq.id)}
-                    className="w-full px-4 py-3 text-left flex items-center justify-between hover:bg-canvas transition-colors"
-                  >
-                    <span className="font-medium text-ink">{faq.question}</span>
-                    <svg
-                      className={`w-5 h-5 text-muted transition-transform ${expandedFAQ === faq.id ? 'rotate-180' : ''}`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* ── Formulaire de contact ── */}
+        <Card className="lg:col-span-2" title="Écrire à l’équipe" description="Votre message est rattaché à votre compte." icon={Send}>
+          <form onSubmit={handleSubmitContact} className="space-y-5">
+            <fieldset>
+              <legend className="mb-2 text-body-sm font-medium text-ink">
+                Sujet <span className="text-danger" aria-hidden>*</span>
+              </legend>
+              <div role="radiogroup" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {SUBJECTS.map(({ value, label, Icon }) => {
+                  const active = formData.sujet === value
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setFormData(prev => ({ ...prev, sujet: value }))}
+                      className={`flex flex-col items-center gap-1.5 rounded-control border px-3 py-3 text-caption font-semibold transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                        active ? 'border-primary bg-primary-soft text-primary shadow-xs' : 'border-line bg-surface text-muted hover:border-primary/30 hover:text-ink'
+                      }`}
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                      <Icon size={18} aria-hidden />
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <Input
+              label="Email du compte"
+              type="email"
+              value={user?.email || ''}
+              disabled
+              leftIcon={Mail}
+              hint="Non éditable : la réponse sera envoyée à cette adresse."
+            />
+
+            <Textarea
+              label="Message"
+              name="message"
+              value={formData.message}
+              onChange={handleFormChange}
+              required
+              rows={6}
+              className="resize-none"
+              placeholder="Décrivez votre question, votre problème ou votre demande..."
+              hint={`${formData.message.trim().length} caractère${formData.message.trim().length > 1 ? 's' : ''}`}
+            />
+
+            <div className="flex justify-end">
+              <Button type="submit" icon={Send} loading={sending} disabled={sending || !formData.sujet || !formData.message}>
+                {sending ? 'Envoi en cours…' : 'Envoyer'}
+              </Button>
+            </div>
+          </form>
+        </Card>
+
+        {/* ── Contact direct ── */}
+        <Card title="Contact direct" icon={MessageCircle} className="lg:col-start-3 lg:row-start-1">
+          <div className="space-y-3">
+            <a
+              href="https://wa.me/221711279503?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Check-in%20Express"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 rounded-control border border-line px-4 py-3 transition duration-base ease-smooth hover:border-success/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control bg-success-soft text-success">
+                <MessageCircle size={18} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-sm font-semibold text-ink">WhatsApp</span>
+                <span className="block text-caption text-muted">+221 71 127 95 03</span>
+              </span>
+              <Badge tone="success" size="sm" dot>7j/7</Badge>
+            </a>
+            <a
+              href="mailto:perceptasn@gmail.com"
+              className="group flex items-center gap-3 rounded-control border border-line px-4 py-3 transition duration-base ease-smooth hover:border-primary/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                <Mail size={18} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body-sm font-semibold text-ink">Email</span>
+                <span className="block truncate text-caption text-muted">perceptasn@gmail.com</span>
+              </span>
+              <ArrowRight size={16} aria-hidden className="text-subtle transition-transform duration-base group-hover:translate-x-0.5 group-hover:text-primary" />
+            </a>
+            <p className="pt-1 text-caption text-muted">Délai de réponse moyen : moins de 24 h ouvrées.</p>
+          </div>
+        </Card>
+
+        {/* ── FAQ rapide ── */}
+        <Card title="FAQ rapide" icon={HelpCircle} padding="none" className="lg:col-span-3">
+          <ul className="divide-y divide-line">
+            {faqData.map((faq) => {
+              const open = expandedFAQ === faq.id
+              return (
+                <li key={faq.id}>
+                  <button
+                    type="button"
+                    onClick={() => toggleFAQ(faq.id)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors duration-fast hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none"
+                  >
+                    <span className="text-body-sm font-semibold text-ink">{faq.question}</span>
+                    <ChevronDown size={18} aria-hidden className={`flex-shrink-0 text-muted transition-transform duration-base ease-smooth ${open ? 'rotate-180' : ''}`} />
                   </button>
-                  
-                  {expandedFAQ === faq.id && (
-                    <div className="px-4 py-3 bg-canvas border-t border-line">
-                      <p className="text-ink">{faq.reponse}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Section 3 - Contact direct */}
-          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 lg:col-start-3 lg:row-start-1">
-            <h2 className="mb-5 text-lg font-semibold text-ink">Contact direct</h2>
-
-            <div className="space-y-4">
-              {/* Email */}
-              <div className="flex items-center gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-12 h-12 bg-primary-soft rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-medium text-ink">Email</h3>
-                  <a
-                    href="mailto:perceptasn@gmail.com"
-                    className="text-primary hover:text-primary-dark underline"
-                  >
-                    perceptasn@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              {/* WhatsApp */}
-              <div className="flex items-center gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-success" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.555 4.118 1.529 5.845L0 24l6.335-1.502A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.88 9.88 0 01-5.031-1.374l-.36-.214-3.762.892.948-3.663-.235-.374A9.86 9.86 0 012.118 12C2.118 6.533 6.533 2.118 12 2.118S21.882 6.533 21.882 12 17.467 21.882 12 21.882z"/>
-                    </svg>
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-medium text-ink">WhatsApp</h3>
-                  <a
-                    href="https://wa.me/221711279503?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Check-in%20Express"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 mt-1 bg-success hover:bg-success text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
-                  >
-                    Contacter via WhatsApp
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-5 pb-4 text-body-sm leading-relaxed text-muted">{faq.reponse}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      </div>
     </PageContainer>
   )
 }

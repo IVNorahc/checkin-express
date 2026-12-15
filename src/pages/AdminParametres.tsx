@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
+import { AppWindow, Cpu, Info, LifeBuoy, Megaphone, Send, Settings } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import AdminHeader from '../components/AdminHeader'
+import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Button, Card, Input, Textarea } from '../components/ui'
 
 const APP_VERSION = '1.0.0'
 const SUPPORT_EMAIL = 'perceptasn@gmail.com'
@@ -21,23 +25,18 @@ interface InfoRow {
   mono?: boolean
 }
 
-function InfoCard({ title, rows }: { title: string; rows: InfoRow[] }) {
+function InfoCard({ title, icon, rows }: { title: string; icon: typeof Info; rows: InfoRow[] }) {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-line p-6">
-      <h2 className="text-base font-semibold text-ink mb-4 pb-3 border-b border-line">
-        {title}
-      </h2>
-      <dl className="space-y-3">
+    <Card title={title} icon={icon}>
+      <dl className="divide-y divide-line">
         {rows.map(({ label, value, mono }) => (
-          <div key={label} className="flex items-start justify-between gap-4">
-            <dt className="text-sm text-muted shrink-0">{label}</dt>
-            <dd className={`text-sm font-medium text-ink text-right ${mono ? 'font-mono' : ''}`}>
-              {value}
-            </dd>
+          <div key={label} className="flex items-start justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+            <dt className="shrink-0 text-body-sm text-muted">{label}</dt>
+            <dd className={`text-right text-body-sm font-medium text-ink ${mono ? 'font-mono' : ''}`}>{value}</dd>
           </div>
         ))}
       </dl>
-    </div>
+    </Card>
   )
 }
 
@@ -101,134 +100,94 @@ export default function AdminParametres() {
   ]
 
   return (
-    <div className="min-h-screen bg-canvas p-4 sm:p-8">
-      <div className="max-w-2xl mx-auto space-y-5">
+    <div className="min-h-screen bg-canvas">
+    <AdminHeader />
+    <PageContainer>
+      <PageHeader icon={Settings} eyebrow="Administration" title="Paramètres système" subtitle="Informations de la plateforme Check-in Express" />
 
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white text-xl">
-            ⚙️
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-ink">Paramètres système</h1>
-            <p className="text-sm text-muted">Informations de la plateforme Check-in Express</p>
-          </div>
-        </div>
-
-        <InfoCard title="Application" rows={appRows} />
-        <InfoCard title="Contact & Support" rows={contactRows} />
-        <InfoCard title="Stack technique" rows={techRows} />
-
-        {/* ── Broadcast email ─────────────────────────────────────────── */}
-        <div className="bg-white rounded-xl shadow-sm border border-line p-6">
-          <div className="flex items-center gap-3 mb-5 pb-3 border-b border-line">
-            <div className="w-9 h-9 bg-primary-soft rounded-lg flex items-center justify-center text-lg">
-              📢
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-ink">Envoyer un message aux hôtels</h2>
-              <p className="text-xs text-muted mt-0.5">Email envoyé via Resend à tous les destinataires sélectionnés</p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {/* Filtre destinataires */}
-            <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
-                Destinataires
-              </label>
-              <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        {/* ── Diffusion email ── */}
+        <Card
+          className="lg:col-span-3"
+          title="Envoyer un message aux hôtels"
+          description="Email envoyé via Resend à tous les destinataires sélectionnés."
+          icon={Megaphone}
+        >
+          <div className="space-y-5">
+            <fieldset>
+              <legend className="mb-2 text-body-sm font-medium text-ink">Destinataires</legend>
+              <div role="radiogroup" className="flex flex-wrap gap-2">
                 {(Object.entries(FILTER_LABELS) as [BroadcastFilter, string][]).map(([key, label]) => (
                   <button
                     key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={bFilter === key}
                     onClick={() => setBFilter(key)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+                    className={`rounded-full border px-3.5 py-1.5 text-body-sm font-medium transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                       bFilter === key
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-muted border-line hover:border-primary hover:text-primary'
+                        ? 'border-primary bg-primary text-white shadow-xs'
+                        : 'border-line bg-surface text-muted hover:border-primary/40 hover:text-primary'
                     }`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            {/* Sujet */}
-            <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
-                Sujet <span className="text-danger">*</span>
-              </label>
-              <input
-                type="text"
-                value={bSubject}
-                onChange={e => setBSubject(e.target.value)}
-                placeholder="Ex : Nouvelle fonctionnalité disponible"
-                className="w-full px-3 py-2.5 border border-line rounded-lg text-sm text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
-              />
-            </div>
+            <Input
+              label="Sujet"
+              required
+              value={bSubject}
+              onChange={e => setBSubject(e.target.value)}
+              placeholder="Ex : Nouvelle fonctionnalité disponible"
+            />
 
-            {/* Message */}
-            <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">
-                Message <span className="text-danger">*</span>
-              </label>
-              <textarea
-                value={bMessage}
-                onChange={e => setBMessage(e.target.value)}
-                rows={6}
-                placeholder="Rédigez votre message ici…"
-                className="w-full px-3 py-2.5 border border-line rounded-lg text-sm text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors resize-y"
-              />
-              <p className="text-xs text-muted mt-1">Les sauts de ligne sont préservés dans l'email.</p>
-            </div>
+            <Textarea
+              label="Message"
+              required
+              value={bMessage}
+              onChange={e => setBMessage(e.target.value)}
+              rows={7}
+              className="resize-y"
+              placeholder="Rédigez votre message ici…"
+              hint="Les sauts de ligne sont préservés dans l'email."
+            />
 
-            {/* Résultat / erreur */}
             {bResult && (
-              <div className="flex items-start gap-3 bg-success/10 border border-success/30 rounded-lg px-4 py-3">
-                <span className="text-success text-lg leading-none">✅</span>
-                <div>
-                  <p className="text-sm font-semibold text-success">Envoi terminé</p>
-                  <p className="text-sm text-success mt-0.5">
-                    {bResult.sent} email{bResult.sent > 1 ? 's' : ''} envoyé{bResult.sent > 1 ? 's' : ''}
-                    {bResult.failed > 0 && (
-                      <span className="text-primary"> · {bResult.failed} échec{bResult.failed > 1 ? 's' : ''}</span>
-                    )}
-                    {' '}sur {bResult.total} destinataire{bResult.total > 1 ? 's' : ''}
-                  </p>
-                </div>
-              </div>
+              <Alert tone={bResult.failed > 0 ? 'warning' : 'success'} title="Envoi terminé">
+                {bResult.sent} email{bResult.sent > 1 ? 's' : ''} envoyé{bResult.sent > 1 ? 's' : ''}
+                {bResult.failed > 0 && <> · {bResult.failed} échec{bResult.failed > 1 ? 's' : ''}</>}
+                {' '}sur {bResult.total} destinataire{bResult.total > 1 ? 's' : ''}
+              </Alert>
             )}
+            {bError && <Alert tone="danger">{bError}</Alert>}
 
-            {bError && (
-              <div className="flex items-start gap-3 bg-danger/10 border border-danger/30 rounded-lg px-4 py-3">
-                <span className="text-danger text-lg leading-none">⚠️</span>
-                <p className="text-sm text-danger">{bError}</p>
-              </div>
-            )}
-
-            {/* Bouton */}
-            <button
+            <Button
+              size="lg"
+              fullWidth
+              icon={Send}
+              loading={sending}
               onClick={() => void handleBroadcast()}
               disabled={sending || !bSubject.trim() || !bMessage.trim()}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-primary text-white font-semibold rounded-xl shadow hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {sending ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Envoi en cours…
-                </>
-              ) : (
-                <>📤 Envoyer à : {FILTER_LABELS[bFilter]}</>
-              )}
-            </button>
+              {sending ? 'Envoi en cours…' : `Envoyer à : ${FILTER_LABELS[bFilter]}`}
+            </Button>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-primary-soft border border-line rounded-xl p-4 text-sm text-primary">
-          Les paramètres de configuration avancés (limites de plans, webhooks, clés API) sont
-          gérés directement dans les variables d'environnement Supabase et Netlify.
+        {/* ── Informations plateforme ── */}
+        <div className="space-y-6 lg:col-span-2">
+          <InfoCard title="Application" icon={AppWindow} rows={appRows} />
+          <InfoCard title="Contact & Support" icon={LifeBuoy} rows={contactRows} />
+          <InfoCard title="Stack technique" icon={Cpu} rows={techRows} />
+          <Alert tone="info" icon={Info}>
+            Les paramètres avancés (limites de plans, webhooks, clés API) sont gérés dans les variables d'environnement Supabase et Netlify.
+          </Alert>
         </div>
       </div>
+    </PageContainer>
     </div>
   )
 }

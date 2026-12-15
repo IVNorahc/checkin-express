@@ -1,8 +1,8 @@
-﻿import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock, Camera } from 'lucide-react'
+import { Printer, Eye, EyeOff, FileText, ClipboardList, Clock, Camera, Search, BedDouble } from 'lucide-react'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
-import EmptyState from '../components/ui/EmptyState'
+import { Alert, Badge, Button, Card, EmptyState, Input, Skeleton, useToast } from '../components/ui'
 import { supabase } from '../lib/supabase'
 import { palette } from '../design/tokens'
 import { useHotel } from '../contexts/HotelContext'
@@ -75,9 +75,9 @@ async function fetchLogoDataUrl(logoUrl: string): Promise<string | undefined> {
 
 function Field({ label, value }: { label: string; value: string | null }) {
   return (
-    <div>
-      <span className="block text-[10px] text-muted uppercase tracking-wide leading-none mb-0.5">{label}</span>
-      <span className="text-primary font-medium text-sm truncate block">{value || '—'}</span>
+    <div className="min-w-0">
+      <dt className="mb-0.5 text-overline uppercase text-subtle">{label}</dt>
+      <dd className="truncate text-body-sm font-medium text-ink">{value || '—'}</dd>
     </div>
   )
 }
@@ -94,6 +94,8 @@ export default function FichesControle() {
   const [hotelPhone, setHotelPhone] = useState<string | undefined>(undefined)
   const [logoDataUrl, setLogoDataUrl] = useState<string | undefined>(undefined)
   const [minutesUntilAutoPrint, setMinutesUntilAutoPrint] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const toast = useToast()
 
   const loadClients = useCallback(async () => {
     if (!hotelId) { setLoading(false); return }
@@ -160,11 +162,11 @@ export default function FichesControle() {
     } catch (err) {
       console.error('Erreur impression groupée:', err)
       pdfWin?.close()
-      alert('Erreur lors de la génération du PDF.')
+      toast.error('Erreur lors de la génération du PDF.')
     } finally {
       setPrinting(false)
     }
-  }, [printing, displayedClients, hotelName, hotelPhone, logoDataUrl])
+  }, [printing, displayedClients, hotelName, hotelPhone, logoDataUrl, toast])
 
   const handleViewSingle = useCallback((client: ClientRow) => {
     try {
@@ -175,9 +177,9 @@ export default function FichesControle() {
       setTimeout(() => URL.revokeObjectURL(url), 15_000)
     } catch (err) {
       console.error('Erreur affichage fiche:', err)
-      alert('Erreur lors de la génération du PDF.')
+      toast.error('Erreur lors de la génération du PDF.')
     }
-  }, [hotelName, logoDataUrl])
+  }, [hotelName, hotelPhone, logoDataUrl, toast])
 
   const handlePrintAllRef = useRef(handlePrintAll)
   useEffect(() => { handlePrintAllRef.current = handlePrintAll }, [handlePrintAll])
@@ -224,107 +226,154 @@ export default function FichesControle() {
   const formatTime = (iso: string) =>
     new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
+  // Recherche locale (affichage seulement : l'impression groupée garde la sélection présents/tous)
+  const visibleClients = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return displayedClients
+    return displayedClients.filter(c =>
+      [c.nom, c.prenoms, c.chambre, c.numero_document, c.nationalite].some(v => (v ?? '').toLowerCase().includes(q))
+    )
+  }, [query, displayedClients])
+  const presentCount = clients.filter(c => (c.checkout_status ?? 'present') !== 'departed').length
+
   return (
     <PageContainer>
-        <PageHeader
-          icon={ClipboardList}
-          title="Fiches de contrôle"
-          subtitle={<span className="capitalize">Fiches du jour · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>}
-          actions={
-            <>
-          <button
+      <PageHeader
+        icon={ClipboardList}
+        title="Fiches de contrôle"
+        subtitle={<span className="capitalize">Fiches du jour · {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+        actions={
+          <Button
+            icon={Printer}
+            loading={printing}
             onClick={() => void handlePrintAll()}
             disabled={printing || displayedClients.length === 0}
-            className="flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-xl shadow hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {printing ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Génération en cours…
-              </>
-            ) : (
-              <><Printer size={16} /> Imprimer toutes les fiches du jour</>
-            )}
-          </button>
-          <button
-            onClick={() => setShowAll(v => !v)}
-            className="flex items-center gap-2 px-4 py-3 border border-line bg-white text-muted font-semibold rounded-2xl hover:bg-canvas transition-colors text-sm"
-          >
-            {showAll
-              ? <><Eye size={15} /> Voir uniquement les présents</>
-              : <><EyeOff size={15} /> Voir tous les clients</>}
-          </button>
-            </>
-          }
-        />
+            {printing ? 'Génération en cours…' : `Imprimer les fiches du jour${displayedClients.length ? ` (${displayedClients.length})` : ''}`}
+          </Button>
+        }
+      />
 
-        {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
-          <div className="mb-4 rounded-xl bg-primary-soft border border-primary/30 px-4 py-3 text-primary font-medium text-sm">
-            <span className="inline-flex items-center gap-1.5"><Clock size={14} /> Impression automatique dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''}</span>
+      {minutesUntilAutoPrint !== null && minutesUntilAutoPrint > 0 && (
+        <Alert tone="info" icon={Clock} className="mb-4" title="Impression automatique programmée">
+          Les fiches seront imprimées dans {minutesUntilAutoPrint} minute{minutesUntilAutoPrint > 1 ? 's' : ''} (20 h 00).
+        </Alert>
+      )}
+
+      {/* ── Barre d'outils : recherche + filtre présents/tous ── */}
+      {!loading && clients.length > 0 && (
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="w-full sm:max-w-xs">
+            <Input
+              aria-label="Rechercher une fiche"
+              placeholder="Nom, chambre, n° de pièce…"
+              leftIcon={Search}
+              size="sm"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
-        )}
-
-        {loading && (
-          <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          <div role="tablist" aria-label="Filtrer les clients" className="inline-flex rounded-control border border-line bg-surface p-1 text-body-sm font-semibold">
+            {[
+              { v: false, label: 'Présents', n: presentCount, Icon: Eye },
+              { v: true, label: 'Tous', n: clients.length, Icon: EyeOff },
+            ].map(({ v, label, n, Icon }) => (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={showAll === v}
+                onClick={() => setShowAll(v)}
+                className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 transition duration-base ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                  showAll === v ? 'bg-primary text-white shadow-xs' : 'text-muted hover:text-ink'
+                }`}
+              >
+                <Icon size={14} aria-hidden /> {label}
+                <span className={`rounded-full px-1.5 text-caption ${showAll === v ? 'bg-white/20' : 'bg-surface-muted'}`}>{n}</span>
+              </button>
+            ))}
           </div>
-        )}
+        </div>
+      )}
 
-        {!loading && displayedClients.length === 0 && (
-          <div className="rounded-2xl border border-line bg-white">
-            {clients.length > 0 ? (
-              <EmptyState
-                illustration="document"
-                title="Tous les clients sont partis"
-                description="Affichez tous les clients du jour pour consulter ou réimprimer leurs fiches."
-                action={{ label: 'Voir tous les clients', icon: Eye, onClick: () => setShowAll(true) }}
-              />
-            ) : (
-              <EmptyState
-                illustration="document"
-                title="Aucune fiche pour aujourd'hui"
-                description="Chaque check-in du jour génère une fiche de police, prête à imprimer ici."
-                action={{ label: 'Scanner un document', icon: Camera, onClick: () => navigate('/scan') }}
-              />
-            )}
-          </div>
-        )}
+      {loading && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {[0, 1, 2].map(i => (
+            <Card key={i}>
+              <Skeleton className="mb-2 h-5 w-2/3" />
+              <Skeleton className="mb-5 h-3 w-1/3" />
+              <div className="grid grid-cols-3 gap-4">
+                {[0, 1, 2, 3, 4, 5].map(j => <Skeleton key={j} className="h-8 w-full" />)}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
-        {!loading && displayedClients.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-            {displayedClients.map((c) => (
-              <div key={c.id} className="flex flex-col rounded-2xl border border-line bg-white px-5 py-4 shadow-sm">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="font-bold text-ink text-base leading-tight">
-                      {c.nom} {c.prenoms}
-                    </h3>
-                    <p className="text-xs text-muted mt-0.5">
-                      Enregistré à {formatTime(c.created_at)}
+      {!loading && displayedClients.length === 0 && (
+        <Card padding="none">
+          {clients.length > 0 ? (
+            <EmptyState
+              illustration="document"
+              title="Tous les clients sont partis"
+              description="Affichez tous les clients du jour pour consulter ou réimprimer leurs fiches."
+              action={{ label: 'Voir tous les clients', icon: Eye, onClick: () => setShowAll(true) }}
+            />
+          ) : (
+            <EmptyState
+              illustration="document"
+              title="Aucune fiche pour aujourd'hui"
+              description="Chaque check-in du jour génère une fiche de police, prête à imprimer ici."
+              action={{ label: 'Scanner un document', icon: Camera, onClick: () => navigate('/scan') }}
+            />
+          )}
+        </Card>
+      )}
+
+      {!loading && displayedClients.length > 0 && visibleClients.length === 0 && (
+        <Card padding="none">
+          <EmptyState compact illustration="list" title="Aucune fiche ne correspond" description={`Aucun résultat pour « ${query} ».`} action={{ label: 'Effacer la recherche', onClick: () => setQuery('') }} />
+        </Card>
+      )}
+
+      {!loading && visibleClients.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {visibleClients.map((c) => {
+            const departed = (c.checkout_status ?? 'present') === 'departed'
+            return (
+              <article key={c.id} className="group flex flex-col rounded-card border border-line bg-surface shadow-sm transition duration-base ease-smooth hover:border-primary/25 hover:shadow-md">
+                <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-h4 text-ink">{c.nom} {c.prenoms}</h3>
+                    <p className="mt-0.5 flex items-center gap-1 text-caption text-muted">
+                      <Clock size={12} aria-hidden /> Enregistré à {formatTime(c.created_at)}
                     </p>
                   </div>
-                </div>
+                  <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
+                    {c.chambre && <Badge tone="primary" icon={BedDouble} size="sm">Ch. {c.chambre}</Badge>}
+                    <Badge tone={departed ? 'neutral' : 'success'} dot size="sm">{departed ? 'Parti' : 'Présent'}</Badge>
+                  </div>
+                </header>
 
-                <div className="grid flex-1 content-start grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-2.5">
+                <dl className="grid flex-1 grid-cols-2 content-start gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-3">
                   <Field label="Nationalité" value={c.nationalite} />
-                  <Field label="Chambre" value={c.chambre} />
                   <Field label="Type pièce" value={c.document_type} />
                   <Field label="N° document" value={c.numero_document} />
                   <Field label="Venant de" value={c.venant_de} />
                   <Field label="Allant à" value={c.allant_a} />
-                </div>
+                  <Field label="Profession" value={c.profession} />
+                </dl>
 
-                <button
-                  onClick={() => handleViewSingle(c)}
-                  className="mt-4 w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary border border-primary/40 rounded-xl hover:bg-primary-soft transition-colors"
-                >
-                  <FileText size={14} /> Voir la fiche PDF
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+                <div className="px-5 pb-4">
+                  <Button variant="soft" size="sm" fullWidth icon={FileText} onClick={() => handleViewSingle(c)}>
+                    Voir la fiche PDF
+                  </Button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
     </PageContainer>
   )
 }
-

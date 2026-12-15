@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BackButton from '../components/BackButton'
-import AuthShell from '../components/AuthShell'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CheckCircle2, XCircle } from 'lucide-react'
+import AuthShell, { AuthCard } from '../components/AuthShell'
+import { Button, Spinner } from '../components/ui'
+import { motionTokens } from '../design/tokens'
 
 const ConfirmEmail = () => {
   const [searchParams] = useSearchParams()
@@ -74,79 +78,40 @@ const ConfirmEmail = () => {
     confirmEmail()
   }, [])
 
+  const STATES = {
+    loading: { icon: null, tone: 'text-primary bg-primary-soft', title: 'Activation en cours…', text: 'Confirmation de votre email et création de votre espace…' },
+    success: { icon: CheckCircle2, tone: 'text-success bg-success-soft', title: 'Compte activé !', text: 'Redirection vers la configuration de votre établissement…' },
+    error: { icon: XCircle, tone: 'text-danger bg-danger-soft', title: 'Erreur de confirmation', text: errorMsg },
+  } as const
+  const current = STATES[(status as keyof typeof STATES)] ?? STATES.loading
+  const Icon = current.icon
+
   return (
     <AuthShell title="Plus qu’une étape." subtitle="Confirmez votre adresse e-mail pour activer votre compte.">
-      <div className="flex w-full justify-center">
-
-        <div style={{
-          background: '#FFFFFF',
-          backdropFilter: 'blur(1px)',
-          borderRadius: '20px',
-          padding: '32px',
-          width: '100%',
-          maxWidth: '400px',
-          margin: '16px',
-          textAlign: 'center',
-          boxShadow: '0 10px 30px rgb(var(--color-ink) / 0.08)',
-        }}>
-          <div style={{ textAlign: 'left' }}>
-            <BackButton />
-          </div>
-
-          {status === 'loading' && (
-            <>
-              <div style={{
-                width: '60px', height: '60px',
-                border: '4px solid rgb(var(--color-line))', borderTop: '4px solid rgb(var(--color-primary))',
-                borderRadius: '50%', animation: 'spin 1s linear infinite',
-                margin: '0 auto 24px',
-              }} />
-              <h2 style={{ color: 'rgb(var(--color-ink))', fontWeight: '800', margin: '0 0 8px' }}>
-                Activation en cours…
-              </h2>
-              <p style={{ color: 'rgb(var(--color-muted))', margin: 0 }}>
-                Confirmation de votre email et création de votre espace…
-              </p>
-            </>
-          )}
-
-          {status === 'success' && (
-            <>
-              <div style={{ fontSize: '60px', marginBottom: '24px' }}>✅</div>
-              <h2 style={{ color: 'rgb(var(--color-success))', fontWeight: '800', margin: '0 0 8px' }}>
-                Compte activé !
-              </h2>
-              <p style={{ color: 'rgb(var(--color-success))', margin: 0 }}>
-                Redirection vers la configuration de votre établissement…
-              </p>
-            </>
-          )}
-
-          {status === 'error' && (
-            <>
-              <div style={{ fontSize: '60px', marginBottom: '24px' }}>❌</div>
-              <h2 style={{ color: 'rgb(var(--color-danger))', fontWeight: '800', margin: '0 0 8px' }}>
-                Erreur de confirmation
-              </h2>
-              <p style={{ color: 'rgb(var(--color-danger))', margin: '0 0 24px' }}>{errorMsg}</p>
-              <button
-                onClick={() => window.location.href = '/login'}
-                style={{
-                  background: 'rgb(var(--color-primary))',
-                  color: 'white', border: 'none', borderRadius: '12px',
-                  padding: '12px 24px', fontSize: '16px', fontWeight: '700',
-                  cursor: 'pointer', boxShadow: '0 4px 14px rgb(var(--color-primary) / 0.25)',
-                }}
-              >
+      <AuthCard topSlot={<BackButton />} title="Confirmation de votre email" showLogo={false}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={status}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+            className="text-center"
+            aria-live="polite"
+          >
+            <div className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full ${current.tone}`}>
+              {Icon ? <Icon size={30} aria-hidden /> : <Spinner size={28} />}
+            </div>
+            <h2 className={`text-h3 ${status === 'error' ? 'text-danger' : status === 'success' ? 'text-success' : 'text-ink'}`}>{current.title}</h2>
+            <p className="mt-1.5 text-body-sm text-muted">{current.text}</p>
+            {status === 'error' && (
+              <Button size="lg" fullWidth className="mt-6" onClick={() => (window.location.href = '/login')}>
                 Retour à la connexion
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-      <style>{`
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-      `}</style>
+              </Button>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </AuthCard>
     </AuthShell>
   )
 }

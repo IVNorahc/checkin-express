@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { Camera, FileText, Send } from 'lucide-react'
+import { Camera, FileText, Lock, Send, ShieldCheck, Zap } from 'lucide-react'
 import { BrandPanel, CurveEdge, Sphere } from './ui/Decor'
 import { motionTokens } from '../design/tokens'
 
@@ -16,6 +16,59 @@ const HIGHLIGHTS = [
   { icon: FileText, label: 'Fiches de police PDF en un clic' },
   { icon: Send, label: 'Export SYNEXIE vers la gendarmerie' },
 ]
+
+/**
+ * Carte de formulaire des écrans d'authentification : en-tête (logo, titre,
+ * sous-titre) puis contenu. Entrée animée en glissé, identique sur tous les
+ * écrans pour une transition fluide d'un formulaire à l'autre.
+ */
+export function AuthCard({
+  title,
+  subtitle,
+  showLogo = true,
+  children,
+  footer,
+  topSlot,
+}: {
+  /** Élément au-dessus de l'en-tête (bouton retour…). */
+  topSlot?: ReactNode
+  title: ReactNode
+  subtitle?: ReactNode
+  showLogo?: boolean
+  children: ReactNode
+  footer?: ReactNode
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: motionTokens.slow * 1.2, ease: motionTokens.ease }}
+      className="mx-4 w-full max-w-[440px] rounded-modal border border-line bg-surface p-6 shadow-xl sm:p-8"
+    >
+      {topSlot && <div className="-mt-2 mb-2">{topSlot}</div>}
+      <header className="mb-7 text-center">
+        {showLogo && (
+          <img src="/percepta-logo.png" alt="Check-in Express by Percepta" className="mx-auto mb-4 h-14 w-auto object-contain" />
+        )}
+        <h1 className="text-h2 text-ink">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-body-sm text-muted">{subtitle}</p>}
+      </header>
+      {children}
+      {footer && <footer className="mt-6 border-t border-line pt-5 text-center">{footer}</footer>}
+    </motion.div>
+  )
+}
+
+/** Mentions de confiance en pied de carte. */
+export function TrustRow() {
+  return (
+    <div className="flex items-center justify-center gap-4 text-caption text-muted">
+      <span className="inline-flex items-center gap-1.5"><ShieldCheck size={13} aria-hidden /> Sécurisé</span>
+      <span className="inline-flex items-center gap-1.5"><Lock size={13} aria-hidden /> Conforme RGPD</span>
+      <span className="inline-flex items-center gap-1.5"><Zap size={13} aria-hidden /> 30 secondes</span>
+    </div>
+  )
+}
 
 function Brand() {
   return (

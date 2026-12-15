@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import LegalShell, { LegalSection as Section } from '../components/LegalShell'
 
 const LAST_UPDATE = '20 mai 2026'
 const COMPANY = 'Percepta SUARL'
@@ -7,27 +7,8 @@ const EMAIL = 'perceptasn@gmail.com'
 const WEBSITE = 'checkinexpress.app'
 
 export default function CGU() {
-  const navigate = useNavigate()
-
   return (
-    <div className="min-h-screen bg-canvas">
-      {/* Header */}
-      <header className="bg-white border-b border-line px-4 py-4">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-primary font-medium text-sm">
-            ← Retour
-          </button>
-          <img src="/percepta-logo.png" alt="Percepta" className="grayscale h-8 w-auto object-contain" />
-        </div>
-      </header>
-
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-line p-6 sm:p-10">
-
-          <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-2">
-            Conditions Générales d'Utilisation
-          </h1>
-          <p className="text-sm text-muted mb-8">Dernière mise à jour : {LAST_UPDATE}</p>
+    <LegalShell title="Conditions Générales d'Utilisation" lastUpdate={LAST_UPDATE}>
 
           <Section title="1. Objet">
             <p>
@@ -175,27 +156,6 @@ export default function CGU() {
             </p>
           </Section>
 
-        </div>
-      </main>
-
-      <Footer />
-    </div>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-8">
-      <h2 className="text-base font-bold text-ink mb-3 pb-1 border-b border-line">{title}</h2>
-      <div className="text-sm text-ink leading-relaxed space-y-3">{children}</div>
-    </section>
-  )
-}
-
-function Footer() {
-  return (
-    <footer className="text-center py-6 text-xs text-muted">
-      © {new Date().getFullYear()} {COMPANY} · {APP}
-    </footer>
+    </LegalShell>
   )
 }

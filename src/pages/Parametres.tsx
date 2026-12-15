@@ -1,7 +1,14 @@
-﻿import { useState, useEffect, useRef } from 'react'
-import { X, Settings } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import {
+  Settings, Building2, ShieldCheck, Users, CreditCard, History, Upload, RefreshCw, KeyRound, Mail,
+  UserPlus, Monitor, Smartphone, Save, Power, Trash2, ImageIcon, Lock,
+} from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { supabase } from '../lib/supabase'
 import PageHeader, { PageContainer } from '../components/ui/PageHeader'
+import { Alert, Badge, Button, Card, EmptyState, Input, LoadingState, Spinner } from '../components/ui'
+import { buttonClasses } from '../components/ui/styles'
+import { motionTokens } from '../design/tokens'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface LoginLog {
@@ -44,7 +51,7 @@ const isValidPhone = (phone: string): boolean => {
 }
 
 function FieldRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
+  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
 }
 
 function Field({
@@ -56,30 +63,17 @@ function Field({
   type?: string; required?: boolean; placeholder?: string; hint?: string; span?: boolean
 }) {
   return (
-    <div className={span ? 'sm:col-span-2' : ''}>
-      <label className="block text-sm font-medium text-ink mb-1">
-        {label}{required && <span className="text-danger ml-0.5">*</span>}
-      </label>
-      <input
-        type={type}
-        name={name}
-        value={value}
-        onChange={onChange}
-        required={required}
-        placeholder={placeholder}
-        className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none transition"
-      />
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
-    </div>
-  )
-}
-
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="mb-5 border-b border-line pb-3 text-lg font-semibold text-ink">{title}</h2>
-      {children}
-    </div>
+    <Input
+      label={label}
+      name={name}
+      value={value}
+      onChange={onChange}
+      type={type}
+      required={required}
+      placeholder={placeholder}
+      hint={hint || undefined}
+      containerClassName={span ? 'sm:col-span-2' : undefined}
+    />
   )
 }
 
@@ -87,16 +81,24 @@ function StatusBanner({ text, type, onDismiss }: {
   text: string; type: 'error' | 'success'; onDismiss: () => void
 }) {
   return (
-    <div className={`flex items-start justify-between gap-3 px-4 py-3 rounded-xl mb-4 text-sm ${
-      type === 'error'
-        ? 'bg-danger/10 border border-danger/30 text-danger'
-        : 'bg-success/10 border border-success/30 text-success'
-    }`}>
-      <span>{text}</span>
-      <button onClick={onDismiss} className="text-current opacity-50 hover:opacity-100 shrink-0"><X size={15} /></button>
-    </div>
+    <Alert
+      tone={type === 'error' ? 'danger' : 'success'}
+      className="mb-4"
+      action={<Button variant="ghost" size="sm" onClick={onDismiss}>Fermer</Button>}
+    >
+      {text}
+    </Alert>
   )
 }
+
+type TabKey = 'hotel' | 'securite' | 'employes' | 'abonnement' | 'connexions'
+const TABS: { key: TabKey; label: string; desc: string; Icon: typeof Settings }[] = [
+  { key: 'hotel', label: 'Établissement', desc: 'Coordonnées, logo, mentions légales', Icon: Building2 },
+  { key: 'securite', label: 'Compte & sécurité', desc: 'Email, mot de passe, 2FA', Icon: ShieldCheck },
+  { key: 'employes', label: 'Employés', desc: 'Invitations et accès', Icon: Users },
+  { key: 'abonnement', label: 'Abonnement', desc: 'Formule et statut', Icon: CreditCard },
+  { key: 'connexions', label: 'Connexions', desc: 'Activité récente', Icon: History },
+]
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -130,6 +132,7 @@ export default function Parametres() {
   const [empError, setEmpError]         = useState<string | null>(null)
   const [empSuccess, setEmpSuccess]     = useState<string | null>(null)
 
+  const [tab, setTab] = useState<TabKey>('hotel')
   const [form, setForm] = useState({
     hotel_name:       '',
     address:          '',
@@ -478,7 +481,7 @@ export default function Parametres() {
     const expired = s === 'expired'
       || (s === 'trial' && (!trial_end || new Date(trial_end) <= new Date()))
     const isTrial = !expired && s === 'trial'
-    const color = expired ? 'bg-danger/10 text-danger' : isTrial ? 'bg-primary-soft text-primary-dark' : 'bg-success/10 text-success'
+    const tone = expired ? 'danger' : isTrial ? 'primary' : 'success'
     const label = expired ? 'Expiré'
       : isTrial ? 'Essai gratuit'
       : s === 'starter' ? 'Starter'
@@ -487,22 +490,16 @@ export default function Parametres() {
     const expiry = (!expired && s === 'trial' && trial_end)
       ? ` · jusqu'au ${new Date(trial_end).toLocaleDateString('fr-FR')}`
       : ''
-    return (
-      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${color}`}>
-        {label}{expiry}
-      </span>
-    )
+    return <Badge tone={tone} dot>{label}{expiry}</Badge>
   }
 
   // ── Loading ───────────────────────────────────────────────────────────────────
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
-      </div>
-    )
+    return <LoadingState label="Chargement des paramètres…" className="min-h-[60vh]" />
   }
+
+  const pendingCount = employees.filter(e => e.status === 'pending').length
 
   // ── Render ────────────────────────────────────────────────────────────────────
 
@@ -513,393 +510,351 @@ export default function Parametres() {
       {error   && <StatusBanner text={error}   type="error"   onDismiss={() => setError(null)} />}
       {success && <StatusBanner text={success} type="success" onDismiss={() => setSuccess(null)} />}
 
-      {/* Sections réparties sur deux colonnes en desktop */}
-      <div className="gap-6 lg:columns-2 [&>*]:mb-6 [&>*]:break-inside-avoid">
-
-        {/* ── 1. Informations hôtel ─────────────────────────────────────────── */}
-        <SectionCard title="Informations hôtel">
-          <form onSubmit={handleSave} className="space-y-4">
-            <FieldRow>
-              <Field label="Nom de l'hôtel" name="hotel_name" value={form.hotel_name}
-                onChange={onChange} required placeholder="Hôtel de la Paix" />
-              <Field label="Téléphone" name="phone" value={form.phone}
-                onChange={onChange} required type="tel"
-                placeholder="+221 77 000 00 00"
-                hint="Format : +221XXXXXXXXX ou 7XXXXXXXX" />
-            </FieldRow>
-            <Field label="Adresse complète" name="address" value={form.address}
-              onChange={onChange} placeholder="123 Rue Carnot" span />
-            <FieldRow>
-              <Field label="Ville" name="city" value={form.city}
-                onChange={onChange} placeholder="Dakar" />
-              <Field label="Email de contact" name="email" value={form.email}
-                onChange={onChange} type="email" placeholder="contact@monhotel.sn" />
-            </FieldRow>
-            <Field label="Site web" name="website" value={form.website}
-              onChange={onChange} type="url" placeholder="https://monhotel.sn"
-              hint="Optionnel" span />
-
-            {/* ── 3. Informations légales (dans le même formulaire) ──────────── */}
-            <div className="pt-4 border-t border-line">
-              <p className="text-sm font-medium text-ink mb-3">Informations légales</p>
-              <FieldRow>
-                <Field label="N° registre de commerce" name="numero_registre"
-                  value={form.numero_registre} onChange={onChange}
-                  placeholder="RCCM SN-DKR-…" hint="Optionnel" />
-                <Field label="N° agrément hôtelier" name="numero_agrement"
-                  value={form.numero_agrement} onChange={onChange}
-                  placeholder="AGR-…" hint="Optionnel" />
-              </FieldRow>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-6 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
-              >
-                {saving ? 'Enregistrement…' : 'Enregistrer'}
-              </button>
-            </div>
-          </form>
-        </SectionCard>
-
-        {/* ── 2. Logo hôtel ─────────────────────────────────────────────────── */}
-        <SectionCard title="Logo de l'hôtel">
-          <div className="flex items-start gap-5">
-            {/* Prévisualisation */}
-            <div className="shrink-0 w-24 h-24 rounded-xl border border-line bg-canvas flex items-center justify-center overflow-hidden">
-              {hotel?.logo_url ? (
-                <img
-                  src={`${hotel.logo_url}?cb=${logoCacheBust}`}
-                  alt="Logo hôtel"
-                  className="w-full h-full object-contain p-1"
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
-                />
-              ) : (
-                <span className="text-3xl">🏨</span>
-              )}
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-muted mb-3">
-                Le logo s'affiche dans l'en-tête des fiches de police PDF générées.
-              </p>
-              <label className={`inline-flex items-center gap-2 cursor-pointer px-4 py-2 rounded-xl text-sm font-medium transition-colors border ${
-                logoUploading
-                  ? 'opacity-50 pointer-events-none bg-canvas border-line text-muted'
-                  : 'bg-white hover:bg-canvas border-line text-ink'
-              }`}>
-                {logoUploading ? (
-                  <><div className="w-4 h-4 border-2 border-line border-t-transparent rounded-full animate-spin" />Téléchargement…</>
-                ) : (
-                  <>{hotel?.logo_url ? '🔄 Changer le logo' : '📤 Choisir un logo'}</>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleLogoUpload}
-                  disabled={logoUploading}
-                />
-              </label>
-              <p className="mt-2 text-xs text-muted">JPG, PNG ou WebP · max 2 Mo</p>
-            </div>
-          </div>
-        </SectionCard>
-
-        {/* ── 4. Compte utilisateur ─────────────────────────────────────────── */}
-        <SectionCard title="Compte utilisateur">
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-ink mb-1">Adresse email</label>
-              <input
-                type="email" value={userEmail} disabled
-                className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-canvas text-muted cursor-not-allowed"
-              />
-              <p className="mt-1 text-xs text-muted">Non modifiable</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleChangePassword}
-              className="px-5 py-2 bg-muted hover:bg-ink text-white text-sm font-medium rounded-xl transition-colors"
-            >
-              Envoyer un lien de réinitialisation du mot de passe
-            </button>
-          </div>
-        </SectionCard>
-
-        {/* ── 4.5. Sécurité ─────────────────────────────────────────────────── */}
-        <SectionCard title="Sécurité">
-          <div className="space-y-4">
-            {/* Status badge */}
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-ink">Double authentification (2FA)</p>
-                <p className="text-xs text-muted mt-0.5">Protégez votre compte avec Google Authenticator ou Authy</p>
-              </div>
-              <span className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                mfaEnabled ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
-              }`}>
-                {mfaEnabled ? '● Activé' : '● Inactif'}
-              </span>
-            </div>
-
-            {mfaError && (
-              <p className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl px-3 py-2">{mfaError}</p>
-            )}
-
-            {/* Non inscrit → bouton activer */}
-            {!mfaEnabled && !mfaEnrolling && (
-              <button
-                type="button"
-                onClick={() => void handleStartEnroll()}
-                className="w-full px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl transition-colors"
-              >
-                Activer la double authentification
-              </button>
-            )}
-
-            {/* Enrollment en cours → QR code + saisie code */}
-            {mfaEnrolling && enrollData && (
-              <div className="space-y-4">
-                <div className="text-center">
-                  <p className="text-sm text-muted mb-3">
-                    Scannez ce QR code avec <strong>Google Authenticator</strong> ou <strong>Authy</strong>, puis entrez le code généré ci-dessous.
-                  </p>
-                  <div className="inline-block border border-line rounded-2xl p-3 bg-white shadow-sm">
-                    <img src={enrollData.qr_code} alt="QR Code 2FA" className="w-48 h-48 mx-auto" />
-                  </div>
-                  <details className="mt-3 text-left">
-                    <summary className="text-xs text-muted cursor-pointer hover:text-muted text-center">Afficher le code secret (saisie manuelle)</summary>
-                    <p className="mt-1.5 font-mono text-xs text-muted bg-canvas border border-line rounded-xl px-3 py-2 break-all select-all">{enrollData.secret}</p>
-                  </details>
-                </div>
-                <form onSubmit={e => void handleVerifyEnroll(e)} className="space-y-3">
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1">Code de vérification (6 chiffres)</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      placeholder="000000"
-                      value={mfaCode}
-                      onChange={e => setMfaCode(e.target.value.replace(/\D/g, ''))}
-                      autoFocus
-                      className="w-full border border-line rounded-xl px-3 py-3 text-center text-2xl font-mono tracking-widest bg-white text-ink focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none transition"
-                    />
-                  </div>
-                  <div className="flex gap-3">
-                    <button
-                      type="button"
-                      onClick={() => { setMfaEnrolling(false); setEnrollData(null); setMfaCode(''); setMfaError(null) }}
-                      className="flex-1 px-4 py-2.5 border border-line text-muted text-sm font-medium rounded-xl hover:bg-canvas transition-colors"
-                    >
-                      Annuler
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={mfaVerifying || mfaCode.length !== 6}
-                      className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
-                    >
-                      {mfaVerifying ? 'Vérification…' : 'Confirmer'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            )}
-
-            {/* Déjà activé → bouton désactiver */}
-            {mfaEnabled && !mfaEnrolling && (
-              <button
-                type="button"
-                onClick={() => void handleUnenroll()}
-                disabled={mfaDisabling}
-                className="w-full px-4 py-2.5 border border-danger/30 text-danger text-sm font-medium rounded-xl hover:bg-danger/10 disabled:opacity-50 transition-colors"
-              >
-                {mfaDisabling ? 'Désactivation…' : 'Désactiver le 2FA'}
-              </button>
-            )}
-          </div>
-        </SectionCard>
-
-        {/* ── 5. Employés ───────────────────────────────────────────────────── */}
-        <SectionCard title="Employés">
-
-          {/* Invite form */}
-          <form onSubmit={handleInvite} className="space-y-3 mb-5">
-            <p className="text-sm text-muted mb-3">
-              Invitez vos réceptionnistes. Ils pourront scanner, consulter l'historique et générer des fiches, mais n'auront pas accès aux paramètres ni à la facturation.
-            </p>
-            {empError   && <p className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl px-3 py-2">{empError}</p>}
-            {empSuccess && <p className="text-sm text-success bg-success/10 border border-success/30 rounded-xl px-3 py-2">{empSuccess}</p>}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-ink mb-1">Nom complet</label>
-                <input
-                  type="text"
-                  placeholder="Marie Diop"
-                  value={inviteNom}
-                  onChange={e => setInviteNom(e.target.value)}
-                  className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-ink mb-1">Email</label>
-                <input
-                  type="email"
-                  placeholder="marie@monhotel.sn"
-                  value={inviteEmail}
-                  onChange={e => setInviteEmail(e.target.value)}
-                  className="w-full border border-line rounded-xl px-3 py-2 text-sm bg-white text-ink placeholder-muted focus:ring-2 focus:ring-primary/20 focus:border-transparent outline-none"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={inviting}
-                className="px-5 py-2 bg-primary hover:bg-primary-dark disabled:bg-line text-white text-sm font-semibold rounded-xl transition-colors"
-              >
-                {inviting ? 'Envoi…' : '+ Inviter un employé'}
-              </button>
-            </div>
-          </form>
-
-          {/* Employee list */}
-          {empLoading ? (
-            <div className="flex justify-center py-4">
-              <div className="w-5 h-5 border-2 border-line border-t-primary rounded-full animate-spin" />
-            </div>
-          ) : employees.length === 0 ? (
-            <p className="text-sm text-muted text-center py-3">Aucun employé pour le moment.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {employees.map(emp => (
-                <li key={emp.id} className="flex items-center justify-between py-3 gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-ink truncate">{emp.nom}</p>
-                    <p className="text-xs text-muted truncate">{emp.email}</p>
-                    <span className={`inline-flex items-center mt-0.5 px-2 py-0.5 rounded-full text-xs font-medium ${
-                      emp.status === 'active'   ? 'bg-success/10 text-success' :
-                      emp.status === 'pending'  ? 'bg-yellow-100 text-yellow-700' :
-                                                  'bg-canvas text-muted'
-                    }`}>
-                      {emp.status === 'active' ? 'Actif' : emp.status === 'pending' ? 'Invitation envoyée' : 'Inactif'}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[15rem_1fr]">
+        {/* ── Navigation des sections ── */}
+        <nav aria-label="Sections des paramètres" className="lg:sticky lg:top-6 lg:self-start">
+          <ul role="tablist" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+            {TABS.map(({ key, label, desc, Icon }) => {
+              const active = tab === key
+              return (
+                <li key={key} className="flex-shrink-0">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(key)}
+                    className={`relative flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left transition-colors duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                      active ? 'text-primary' : 'text-muted hover:bg-surface-muted hover:text-ink'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="settings-tab"
+                        className="absolute inset-0 rounded-control border border-primary/15 bg-primary-soft"
+                        transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+                      />
+                    )}
+                    <Icon size={18} className="relative flex-shrink-0" aria-hidden />
+                    <span className="relative min-w-0">
+                      <span className="block whitespace-nowrap text-body-sm font-semibold">{label}</span>
+                      <span className="hidden truncate text-caption text-muted lg:block">{desc}</span>
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {emp.status !== 'pending' && (
-                      <button
-                        onClick={() => handleToggleEmployee(emp)}
-                        className={`text-xs px-3 py-1.5 rounded-xl font-medium border transition-colors ${
-                          emp.status === 'active'
-                            ? 'border-primary/30 text-primary hover:bg-primary-soft'
-                            : 'border-success/30 text-success hover:bg-success/10'
-                        }`}
-                      >
-                        {emp.status === 'active' ? 'Désactiver' : 'Réactiver'}
-                      </button>
+                    {key === 'employes' && pendingCount > 0 && (
+                      <span className="relative ml-auto rounded-full bg-warning-soft px-1.5 text-caption font-semibold text-warning">{pendingCount}</span>
                     )}
-                    <button
-                      onClick={() => handleDeleteEmployee(emp)}
-                      className="text-xs px-3 py-1.5 rounded-xl font-medium border border-danger/30 text-danger hover:bg-danger/10 transition-colors"
-                    >
-                      Supprimer
-                    </button>
-                  </div>
+                  </button>
                 </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+              )
+            })}
+          </ul>
+        </nav>
 
-        {/* ── 6. Abonnement ─────────────────────────────────────────────────── */}
-        <SectionCard title="Abonnement">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="space-y-1">
-              <p className="text-sm text-muted">Statut de l'accès</p>
-              {subBadge()}
-            </div>
-            {hotel && ['trial', 'expired'].includes(hotel.subscription_status) ? (
-              <a
-                href="/subscribe"
-                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-xl transition-colors"
-              >
-                Passer à l'abonnement
-              </a>
-            ) : (
-              <a
-                href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express"
-                className="px-5 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-xl transition-colors"
-              >
-                Nous contacter
-              </a>
-            )}
-          </div>
-        </SectionCard>
+        {/* ── Contenu ── */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={tab}
+            role="tabpanel"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: motionTokens.base, ease: motionTokens.ease }}
+            className="min-w-0 space-y-6"
+          >
+            {tab === 'hotel' && (
+              <>
+                <Card title="Informations de l'établissement" description="Ces informations figurent sur vos fiches de police." icon={Building2}>
+                  <form onSubmit={handleSave} className="space-y-4">
+                    <FieldRow>
+                      <Field label="Nom de l'hôtel" name="hotel_name" value={form.hotel_name}
+                        onChange={onChange} required placeholder="Hôtel de la Paix" />
+                      <Field label="Téléphone" name="phone" value={form.phone}
+                        onChange={onChange} required type="tel"
+                        placeholder="+221 77 000 00 00"
+                        hint="Format : +221XXXXXXXXX ou 7XXXXXXXX" />
+                    </FieldRow>
+                    <Field label="Adresse complète" name="address" value={form.address}
+                      onChange={onChange} placeholder="123 Rue Carnot" span />
+                    <FieldRow>
+                      <Field label="Ville" name="city" value={form.city}
+                        onChange={onChange} placeholder="Dakar" />
+                      <Field label="Email de contact" name="email" value={form.email}
+                        onChange={onChange} type="email" placeholder="contact@monhotel.sn" />
+                    </FieldRow>
+                    <Field label="Site web" name="website" value={form.website}
+                      onChange={onChange} type="url" placeholder="https://monhotel.sn"
+                      hint="Optionnel" span />
 
-        {/* ── 7. Connexions récentes ─────────────────────────────────────── */}
-        <SectionCard title="Connexions récentes">
-          {logsLoading ? (
-            <div className="flex justify-center py-4">
-              <div className="w-5 h-5 border-2 border-line border-t-primary rounded-full animate-spin" />
-            </div>
-          ) : loginLogs.length === 0 ? (
-            <p className="text-sm text-muted text-center py-3">Aucune connexion enregistrée.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {loginLogs.map((log, idx) => {
-                const deviceIcon = log.device === 'mobile' ? '📱' : '💻'
-                const browserIcon =
-                  log.browser === 'Chrome'  ? '🌐' :
-                  log.browser === 'Firefox' ? '🦊' :
-                  log.browser === 'Safari'  ? '🧭' :
-                  log.browser === 'Edge'    ? '🔷' : '🌍'
-                const date = new Date(log.created_at)
-                const label = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-                  + ' à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-                return (
-                  <li key={log.id} className="flex items-center justify-between py-3 gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xl shrink-0">{deviceIcon}</span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-ink">
-                          {browserIcon} {log.browser ?? 'Navigateur inconnu'} · {log.device === 'mobile' ? 'Mobile' : 'Bureau'}
-                        </p>
-                        <p className="text-xs text-muted">{label}</p>
-                      </div>
+                    <fieldset className="border-t border-line pt-4">
+                      <legend className="sr-only">Informations légales</legend>
+                      <p className="mb-3 text-overline uppercase text-subtle">Informations légales</p>
+                      <FieldRow>
+                        <Field label="N° registre de commerce" name="numero_registre"
+                          value={form.numero_registre} onChange={onChange}
+                          placeholder="RCCM SN-DKR-…" hint="Optionnel" />
+                        <Field label="N° agrément hôtelier" name="numero_agrement"
+                          value={form.numero_agrement} onChange={onChange}
+                          placeholder="AGR-…" hint="Optionnel" />
+                      </FieldRow>
+                    </fieldset>
+
+                    <div className="flex justify-end pt-2">
+                      <Button type="submit" icon={Save} loading={saving} disabled={saving}>
+                        {saving ? 'Enregistrement…' : 'Enregistrer'}
+                      </Button>
                     </div>
-                    {idx === 0 && (
-                      <span className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-success/10 text-success">
-                        Actuelle
-                      </span>
+                  </form>
+                </Card>
+
+                <Card title="Logo de l'hôtel" icon={ImageIcon}>
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-card border border-line bg-surface-muted">
+                      {hotel?.logo_url ? (
+                        <img
+                          src={`${hotel.logo_url}?cb=${logoCacheBust}`}
+                          alt="Logo hôtel"
+                          className="h-full w-full object-contain p-1"
+                          onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+                        />
+                      ) : (
+                        <Building2 size={32} className="text-subtle" aria-hidden />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="mb-3 text-body-sm text-muted">
+                        Le logo s'affiche dans l'en-tête des fiches de police PDF générées.
+                      </p>
+                      <label className={buttonClasses({ variant: 'secondary' }) + ` cursor-pointer ${logoUploading ? 'pointer-events-none opacity-50' : ''}`}>
+                        {logoUploading ? (
+                          <><Spinner size={16} /> Téléchargement…</>
+                        ) : (
+                          <>{hotel?.logo_url ? <RefreshCw size={16} aria-hidden /> : <Upload size={16} aria-hidden />} {hotel?.logo_url ? 'Changer le logo' : 'Choisir un logo'}</>
+                        )}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          onChange={handleLogoUpload}
+                          disabled={logoUploading}
+                        />
+                      </label>
+                      <p className="mt-2 text-caption text-muted">JPG, PNG ou WebP · max 2 Mo</p>
+                    </div>
+                  </div>
+                </Card>
+              </>
+            )}
+
+            {tab === 'securite' && (
+              <>
+                <Card title="Compte utilisateur" icon={KeyRound}>
+                  <div className="space-y-4">
+                    <Input label="Adresse email" type="email" value={userEmail} disabled leftIcon={Mail} hint="Non modifiable" />
+                    <Button variant="secondary" icon={Lock} onClick={handleChangePassword}>
+                      Envoyer un lien de réinitialisation du mot de passe
+                    </Button>
+                  </div>
+                </Card>
+
+                <Card
+                  title="Double authentification (2FA)"
+                  description="Protégez votre compte avec Google Authenticator ou Authy."
+                  icon={ShieldCheck}
+                  action={<Badge tone={mfaEnabled ? 'success' : 'danger'} dot>{mfaEnabled ? 'Activé' : 'Inactif'}</Badge>}
+                >
+                  <div className="space-y-4">
+                    {mfaError && <Alert tone="danger">{mfaError}</Alert>}
+
+                    {!mfaEnabled && !mfaEnrolling && (
+                      <Button icon={ShieldCheck} onClick={() => void handleStartEnroll()}>
+                        Activer la double authentification
+                      </Button>
                     )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </SectionCard>
+
+                    {mfaEnrolling && enrollData && (
+                      <div className="grid grid-cols-1 gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
+                        <div className="text-center">
+                          <div className="inline-block rounded-card border border-line bg-surface p-3 shadow-sm">
+                            <img src={enrollData.qr_code} alt="QR Code 2FA" className="mx-auto h-44 w-44" />
+                          </div>
+                          <details className="mt-3 max-w-[13rem] text-left">
+                            <summary className="cursor-pointer text-center text-caption text-muted hover:text-ink">Code secret (saisie manuelle)</summary>
+                            <p className="mt-1.5 select-all break-all rounded-control border border-line bg-surface-muted px-3 py-2 font-mono text-caption text-muted">{enrollData.secret}</p>
+                          </details>
+                        </div>
+                        <form onSubmit={e => void handleVerifyEnroll(e)} className="space-y-4">
+                          <p className="text-body-sm text-muted">
+                            Scannez ce QR code avec <strong className="text-ink">Google Authenticator</strong> ou <strong className="text-ink">Authy</strong>, puis entrez le code généré.
+                          </p>
+                          <Input
+                            label="Code de vérification (6 chiffres)"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={6}
+                            placeholder="000000"
+                            value={mfaCode}
+                            onChange={e => setMfaCode(e.target.value.replace(/\D/g, ''))}
+                            autoFocus
+                            className="h-14 text-center font-display text-2xl tracking-[0.4em]"
+                          />
+                          <div className="flex gap-3">
+                            <Button
+                              variant="secondary"
+                              className="flex-1"
+                              onClick={() => { setMfaEnrolling(false); setEnrollData(null); setMfaCode(''); setMfaError(null) }}
+                            >
+                              Annuler
+                            </Button>
+                            <Button type="submit" className="flex-1" loading={mfaVerifying} disabled={mfaVerifying || mfaCode.length !== 6}>
+                              {mfaVerifying ? 'Vérification…' : 'Confirmer'}
+                            </Button>
+                          </div>
+                        </form>
+                      </div>
+                    )}
+
+                    {mfaEnabled && !mfaEnrolling && (
+                      <Button variant="secondary" icon={Power} className="text-danger" loading={mfaDisabling} disabled={mfaDisabling} onClick={() => void handleUnenroll()}>
+                        {mfaDisabling ? 'Désactivation…' : 'Désactiver le 2FA'}
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              </>
+            )}
+
+            {tab === 'employes' && (
+              <>
+                <Card
+                  title="Inviter un employé"
+                  description="Vos réceptionnistes pourront scanner, consulter l'historique et générer des fiches, sans accès aux paramètres ni à la facturation."
+                  icon={UserPlus}
+                >
+                  <form onSubmit={handleInvite} className="space-y-4">
+                    {empError   && <Alert tone="danger">{empError}</Alert>}
+                    {empSuccess && <Alert tone="success">{empSuccess}</Alert>}
+                    <FieldRow>
+                      <Input label="Nom complet" placeholder="Marie Diop" value={inviteNom} onChange={e => setInviteNom(e.target.value)} />
+                      <Input label="Email" type="email" placeholder="marie@monhotel.sn" leftIcon={Mail} value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} />
+                    </FieldRow>
+                    <div className="flex justify-end">
+                      <Button type="submit" icon={UserPlus} loading={inviting} disabled={inviting}>
+                        {inviting ? 'Envoi…' : 'Inviter un employé'}
+                      </Button>
+                    </div>
+                  </form>
+                </Card>
+
+                <Card title="Équipe" description={employees.length ? `${employees.length} membre${employees.length > 1 ? 's' : ''}` : undefined} icon={Users} padding="none">
+                  {empLoading ? (
+                    <div className="flex justify-center py-8"><Spinner size={20} className="text-primary" /></div>
+                  ) : employees.length === 0 ? (
+                    <EmptyState compact illustration="list" title="Aucun employé pour le moment" description="Invitez votre première réceptionniste avec le formulaire ci-dessus." />
+                  ) : (
+                    <ul className="divide-y divide-line">
+                      {employees.map(emp => (
+                        <li key={emp.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary-soft font-display text-body-sm font-bold text-primary">
+                              {(emp.nom || emp.email).charAt(0).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-body-sm font-semibold text-ink">{emp.nom}</p>
+                              <p className="truncate text-caption text-muted">{emp.email}</p>
+                            </div>
+                            <Badge
+                              size="sm"
+                              dot
+                              className="ml-1 flex-shrink-0"
+                              tone={emp.status === 'active' ? 'success' : emp.status === 'pending' ? 'warning' : 'neutral'}
+                            >
+                              {emp.status === 'active' ? 'Actif' : emp.status === 'pending' ? 'Invitation envoyée' : 'Inactif'}
+                            </Badge>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {emp.status !== 'pending' && (
+                              <Button size="sm" variant={emp.status === 'active' ? 'secondary' : 'soft'} icon={Power} onClick={() => handleToggleEmployee(emp)}>
+                                {emp.status === 'active' ? 'Désactiver' : 'Réactiver'}
+                              </Button>
+                            )}
+                            <Button size="sm" variant="ghost" icon={Trash2} className="text-danger hover:bg-danger-soft" onClick={() => handleDeleteEmployee(emp)}>
+                              Supprimer
+                            </Button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              </>
+            )}
+
+            {tab === 'abonnement' && (
+              <Card title="Abonnement" icon={CreditCard}>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-body-sm text-muted">Statut de l'accès</p>
+                    {subBadge()}
+                  </div>
+                  {hotel && ['trial', 'expired'].includes(hotel.subscription_status) ? (
+                    <a href="/subscribe" className={buttonClasses()}>
+                      <CreditCard size={16} aria-hidden /> Passer à l'abonnement
+                    </a>
+                  ) : (
+                    <a href="mailto:perceptasn@gmail.com?subject=Abonnement%20Check-in%20Express" className={buttonClasses({ variant: 'secondary' })}>
+                      <Mail size={16} aria-hidden /> Nous contacter
+                    </a>
+                  )}
+                </div>
+              </Card>
+            )}
+
+            {tab === 'connexions' && (
+              <Card title="Connexions récentes" icon={History} padding="none">
+                {logsLoading ? (
+                  <div className="flex justify-center py-8"><Spinner size={20} className="text-primary" /></div>
+                ) : loginLogs.length === 0 ? (
+                  <EmptyState compact illustration="list" title="Aucune connexion enregistrée" description="Vos prochaines connexions apparaîtront ici." />
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {loginLogs.map((log, idx) => {
+                      const DeviceIcon = log.device === 'mobile' ? Smartphone : Monitor
+                      const date = new Date(log.created_at)
+                      const label = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+                        + ' à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                      return (
+                        <li key={log.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface-muted text-muted">
+                              <DeviceIcon size={17} aria-hidden />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-body-sm font-medium text-ink">
+                                {log.browser ?? 'Navigateur inconnu'} · {log.device === 'mobile' ? 'Mobile' : 'Bureau'}
+                              </p>
+                              <p className="text-caption text-muted">{label}</p>
+                            </div>
+                          </div>
+                          {idx === 0 && <Badge tone="success" size="sm" dot>Actuelle</Badge>}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </Card>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-        {/* Footer légal */}
-        <footer className="pt-2 pb-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted">
-          <a href="/cgu" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-            CGU
-          </a>
-          <span>·</span>
-          <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-            Politique de confidentialité
-          </a>
-          <span>·</span>
-          <a href="mailto:perceptasn@gmail.com" className="hover:text-primary transition-colors">
-            perceptasn@gmail.com
-          </a>
-        </footer>
+      {/* Footer légal */}
+      <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line pt-4 pb-4 text-caption text-muted">
+        <a href="/cgu" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">CGU</a>
+        <span aria-hidden>·</span>
+        <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">Politique de confidentialité</a>
+        <span aria-hidden>·</span>
+        <a href="mailto:perceptasn@gmail.com" className="transition-colors hover:text-primary">perceptasn@gmail.com</a>
+      </footer>
     </PageContainer>
   )
 }
-
